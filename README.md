@@ -1,0 +1,35 @@
+# Axiom Mobile 1.0
+
+Eine eigenständige, mobil optimierte Progressive Web App (PWA) ohne API, Ollama, Python-Backend, Datenbankserver oder externe Bibliotheken. Das Startpaket enthält 16 Fragen und 10 Begriffe zu Abschnitt 2.4 des Algebra-Skripts von Christoph Schweigert (Stand 21.10.2026), gedruckte Seiten 35–37. Das Skript selbst ist nicht Bestandteil der App.
+
+## Schnell ausprobieren (Windows)
+
+ZIP entpacken und `index.html` in einem normalen Browser öffnen. Die Inhalte sind eingebettet. Für verlässliche Speicherung und Service Worker sollte die App unter einer festen HTTP(S)-Adresse laufen. Lokal zum Testen (Python vorhanden): PowerShell in diesem Ordner öffnen, dann `py -3 -m http.server 8766 --bind 127.0.0.1`. Browser: `http://127.0.0.1:8766/index.html`. Beenden mit Strg+C. Keine pip-Installation nötig. Der lokale PC-Test ist noch keine mobile Installation.
+
+## Auf dem Smartphone installieren
+
+Die Dateien müssen einmal über einen HTTPS-Webhost bereitgestellt werden. Danach kann die App als Web-App installiert und nach vollständigem ersten Laden und erfolgreicher Service-Worker-Installation offline benutzt werden. Der PC muss dann nicht weiterlaufen.
+
+Ein möglicher kostenloser Weg ist GitHub Pages:
+
+1. Eigenes GitHub-Konto verwenden, neues öffentliches Repository (z. B. `axiom-mobile`) anlegen.
+2. Die entpackten Dateien direkt in dessen Hauptordner hochladen (nicht die ZIP selbst). Die `index.html` muss im Hauptordner liegen. Keine Skripte oder persönlichen Backups hochladen. Ein öffentliches Repository und die ausgelieferte App einschließlich des Startpakets sind für andere sichtbar; falls das nicht erwünscht ist, stattdessen einen geeigneten privaten HTTPS-Webhost wählen.
+3. Repository → Settings → Pages → Source: Deploy from a branch → `main`, `/(root)` → Save. Die dort angezeigte Website-Adresse öffnen. Siehe https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site
+4. iPhone/iPad: URL in Safari öffnen → Teilen → Zum Home-Bildschirm → ggf. „Als Web-App öffnen“ aktivieren → Hinzufügen. Android: im Browser-Menü „App installieren“ oder „Zum Startbildschirm hinzufügen“. Menütexte sind versionsabhängig.
+5. App einmal vollständig laden, dann Flugmodus einschalten und erneut öffnen, um die Offline-Funktion auf dem eigenen Gerät zu prüfen.
+
+## Neue Fragen und Begriffe
+
+ChatGPT im Algebra-Projekt z. B. beauftragen: „Erstelle mir ein Axiom-Lernpaket im Format axiom-pack-v1 zu Kapitel 2.5 meines Skripts: 30 Fragen, Definitionen, Intuition, Beweisideen, Beispiele, typische Fehler und Verknüpfungen. Nutze das Skript und liefere eine JSON-Datei.“
+
+In der App auf Import → JSON-Datei auswählen, die Datei öffnen. Keine Neuinstallation notwendig. Identische Fragen-IDs und identischer Inhalt werden nicht dupliziert; geänderte Fragen mit derselben ID werden nach Bestätigung ersetzt und deren alter Lernstand zurückgesetzt. Begriffe mit gleicher ID werden aktualisiert. IDs sollen über Pakete hinweg stabil und eindeutig sein. Neue IDs möglichst mit Kapitelpräfix versehen. Verwandte Begriffe dürfen aus dem neuen oder bereits importierten Paket stammen. Jeder Frage muss eine vorhandene Begriffs-ID zugeordnet sein.
+
+`starter.json` enthält ein vollständiges Beispiel. Format: Objekt mit `format: "axiom-pack-v1"`, `id`, `title`, `source`, `concepts` und `questions`. Begriffe: `id`, `title`, `chapter`, `source`, `definition`, `intuition`, `example`, `pitfall`, `related` (Array von Begriffs-IDs). Fragen: `id`, `concept`, `chapter`, `category`, `source`, `question`, `options` (2–4 Texte), `correct` (nullbasierte richtige Indizes; mindestens eine, nicht alle Optionen), `option_notes` (eine Erklärung pro Option), `explanation`. Alle Textfelder sind Klartext, mathematische Zeichen in Unicode. Die App prüft Struktur und Zuordnung, nicht die fachliche Wahrheit.
+
+## Lernfortschritt und Datenschutz
+
+Lernfortschritt, importierte Inhalte und Wiederholungsdaten werden im lokalen Browser-Speicher gespeichert. Die App hat keine KI-Verbindung, keine Cloud-Synchronisierung und keinen automatischen Zugriff auf ChatGPT. Ein Import ist notwendig. Backups unter Import → Backup exportieren sichern und auf anderen Geräten über Backup wiederherstellen einspielen (ersetzt den aktuellen Stand). Browserdaten können gelöscht werden; deshalb regelmäßig sichern. Die vorherige Axiom-2.0-SQLite-Datenbank wird nicht automatisch übernommen. Bestehende App und Datenordner bleiben unberührt.
+
+## Tests / Grenzen
+
+Die JavaScript-Logik wurde mit Node und simulierten DOM-/Speicherobjekten getestet (Startdaten, Fragen, Antworten, Begriffsansicht, Import, Duplikate, Backup-Validierung, Wiederholungsplanung). Ein vollständiger Browser- und Mobilgerätetest war hier nicht möglich: Der Browser blockiert lokale URLs. HTTPS-Hosting wurde nicht eingerichtet. Keine native iOS-/Android-App und kein App-Store-Paket. Service Worker und Manifest sind enthalten, die Offline-Funktion muss nach Installation auf einem echten Gerät verifiziert werden.
