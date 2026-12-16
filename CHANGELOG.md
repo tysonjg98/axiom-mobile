@@ -1,0 +1,27 @@
+# Änderungsprotokoll
+
+Wichtige Änderungen pro veröffentlichter Axiom-Version. Versionsnummern folgen `MAJOR.MINOR.PATCH`.
+
+## 1.2.0 — 16. Dezember 2026
+
+### Lernpaketverwaltung
+
+- Importierte Pakete zeigen Titel, Kapitel, Version, Importdatum und Fragenzahl.
+- Lernpakete können ergänzt, durch eine höhere Version ersetzt oder nach Bestätigung gelöscht werden.
+- Vor dem Löschen lässt sich ein vollständiges Backup exportieren.
+- Reviews gleicher Fragen-IDs bleiben beim Ergänzen und Ersetzen erhalten. Veraltete Fragen und Begriffe werden nur entfernt, wenn kein anderes Paket oder verbleibender Inhalt sie benötigt.
+- Paketbesitz und Versionsmetadaten werden im lokalen Zustand und in Backups gespeichert.
+- Ältere lokale Zustände werden nach Möglichkeit zugeordnet. Mehrdeutige Altinhalte bleiben geschützt und werden als nicht zugeordnet angezeigt.
+- Das Lernpaket-Schema beschreibt Paketversionen, stabile IDs und Ersetzungsverhalten. Der Service-Worker-Cache wurde aktualisiert.
+
+## 1.1.0 — 16. Dezember 2026
+
+- Die Lexikon-Suche findet Teilwörter, ignoriert Groß-/Kleinschreibung und Akzentunterschiede und durchsucht Definitionen, Intuitionen, Beispiele, Denkfehler und Quellen.
+- Das versionierte `axiom-pack-v1`-Format und die technische Roadmap wurden dokumentiert.
+- Die App-Version wird im Kopfbereich angezeigt.
+- Service-Worker-Caching und Aktualisierung installierter PWAs wurden verbessert.
+
+## 1.0.0 — 15. Dezember 2026
+
+- Erste eigenständige PWA mit lokalem Quiz, Lexikon, JSON-Import, Wiederholungsplanung, Backups und Offline-Unterstützung.
+- Startpaket zu Normalteilern und Isomorphiesätzen mit 16 Fragen und 10 Begriffen.
