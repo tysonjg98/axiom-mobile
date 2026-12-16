@@ -2,6 +2,17 @@
 
 Wichtige Änderungen pro veröffentlichter Axiom-Version. Versionsnummern folgen `MAJOR.MINOR.PATCH`.
 
+## 2.0.0 — 16. Dezember 2026
+
+### Mein Hero
+
+- Fügt einen fünften Navigationstab mit einem animierten, eigenständigen SVG-Trainingscharakter und vier sichtbaren Entwicklungsstufen hinzu. Körperbau, Kleidung, Gewichte, Ausrüstung, Aura und Trainingsumgebung verändern sich mit dem Level.
+- Richtige neue Fragen geben 10 XP, fällige Wiederholungen 15 XP und Comebacks nach falschen Antworten 25 XP. Nicht fällige Sofortwiederholungen geben keine XP; falsche Antworten ziehen keine XP ab.
+- Lernkategorien trainieren passende Fähigkeiten. Richtige Antworten bauen Combos auf; Wiederholungen stärken zusätzlich die Ausdauer.
+- XP, Fähigkeiten und Einstellungen werden lokal gespeichert und in Backups übernommen. Alte Backups bleiben kompatibel.
+- Animationen und kurze Soundeffekte können deaktiviert werden; Sound ist standardmäßig aus. Der Service-Worker-Cache wurde auf v7 angehoben.
+- 25 automatisierte Tests bestehen. Echte iPhone-/Safari- und Offline-Tests stehen noch aus.
+
 ## 1.4.0 — 16. Dezember 2026
 
 ### Hierarchisches Lexikon
