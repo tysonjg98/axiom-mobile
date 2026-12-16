@@ -14,6 +14,7 @@ Axiom ist eine offlinefähige, mobile-first Lern-PWA für Mathematik. Lerninhalt
 - Keine externen Abhängigkeiten hinzufügen, wenn eine kleine native Lösung genügt.
 - Such- und Importfunktionen als reine Funktionen halten, wo praktikabel, damit sie gezielt getestet werden können.
 - Keine persönlichen Backups oder lokalen Browserdaten ins Repository aufnehmen.
+- Die sichtbare Versionsnummer im App-Kopf bei einem Release aktualisieren und die Service-Worker-Cacheversion mitändern, damit installierte Apps das neue HTML neu laden.
 
 ## Tests und Änderungen
 
