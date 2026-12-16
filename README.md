@@ -26,7 +26,7 @@ In der App auf Import → Importaktion wählen → JSON-Datei auswählen. „Erg
 
 `starter.json` enthält ein vollständiges Beispiel. Format: Objekt mit `format: "axiom-pack-v1"`, stabiler Paket-`id`, `version` (SemVer, z. B. `1.2.0`), `title`, `source`, `concepts` und `questions`. Begriffe: `id`, `title`, `chapter`, `source`, `definition`, `intuition`, `example`, `pitfall`, `related` (Array von Begriffs-IDs). Fragen: `id`, `concept`, `chapter`, `category`, `source`, `question`, `options` (2–4 Texte), `correct` (nullbasierte richtige Indizes; mindestens eine, nicht alle Optionen), `option_notes` (eine Erklärung pro Option), `explanation`. Alle Textfelder sind Klartext, mathematische Zeichen in Unicode. Die App prüft Struktur und Zuordnung, nicht die fachliche Wahrheit.
 
-Das vollständige Format mit Beispiel und JSON Schema steht in [LEARNING_PACKAGE_SCHEMA.md](LEARNING_PACKAGE_SCHEMA.md). Technische Bestandsaufnahme und priorisierte Entwicklungsschritte: [ROADMAP.md](ROADMAP.md). Arbeitsregeln für Änderungen: [AGENTS.md](AGENTS.md).
+Das vollständige Format mit Beispiel und JSON Schema steht in [LEARNING_PACKAGE_SCHEMA.md](LEARNING_PACKAGE_SCHEMA.md). Die Änderungen pro App-Version stehen im [CHANGELOG.md](CHANGELOG.md). Technische Bestandsaufnahme und priorisierte Entwicklungsschritte: [ROADMAP.md](ROADMAP.md). Arbeitsregeln für Änderungen: [AGENTS.md](AGENTS.md).
 
 ## Lernfortschritt und Datenschutz
 
