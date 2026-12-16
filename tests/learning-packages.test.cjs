@@ -13,7 +13,7 @@ const appScript = html.match(/<script>\s*([\s\S]*?)<\/script>/)[1];
 const packageFunctions = appScript.slice(appScript.indexOf('const emptyHero='), appScript.indexOf('function packageContents'));
 
 function api() {
-  const context = { FORMAT: 'axiom-pack-v1', starter, Date, Intl, JSON, Set, Object, Array, Number, String, Error };
+  const context = { FORMAT: 'axiom-pack-v1', starter, Date, Intl, JSON, Set, Object, Array, Number, String, Error, AxiomPixelAssets: { bossesMeta: { frostwarden: {} } }, AxiomCombat: { LEVELS: { normal: { bossHp: 150 }, beginner: { bossHp: 100 }, hard: { bossHp: 200 }, legendary: { bossHp: 300 } } } };
   vm.createContext(context);
   vm.runInContext('let state;', context);
   vm.runInContext(`${packageFunctions};globalThis.packageApi={empty,importPack,deletePackageFromState,validBackup};`, context);
@@ -36,7 +36,7 @@ test('app JavaScript, starter data and embedded starter stay in sync', () => {
   new vm.Script(appScript);
   const serviceWorker = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
   new vm.Script(serviceWorker);
-  assert.match(serviceWorker, /axiom-mobile-2026-12-16-v9/);
+  assert.match(serviceWorker, /axiom-mobile-2026-12-16-v10/);
   const embedded = JSON.parse(html.match(/<script id="starter" type="application\/json">([\s\S]*?)<\/script>/)[1]);
   assert.equal(embedded.version, starter.version);
   assert.deepEqual(embedded.concepts.map(x => x.id), starter.concepts.map(x => x.id));
@@ -223,4 +223,26 @@ test('legacy backups without an active quiz remain compatible', () => {
   const withRepeat = a.validBackup({ ...legacy, lastQuizSelection: { chapters: ['2.4'], category: 'Definition', mode: 'due', count: 5 } });
   assert.equal(withRepeat.lastQuizSelection.category, 'Definition');
   assert.deepEqual(Array.from(withRepeat.lastQuizSelection.chapters), ['2.4']);
+});
+
+test('active boss fight snapshots pause on restore and keep its answer and review state', () => {
+  const a = api();
+  let state = a.importPack(pack('fight-save', '1.0.0', [concept('term', '2.4 Normalteiler')], [question('qa', 'term', 'Frozen fight question', '2.4 Normalteiler')]), a.empty()).next;
+  const snapshot = { ...state.questions.qa, question: 'Frozen fight question' };
+  state.questions.qa.question = 'Updated package wording';
+  state.battle = {
+    status: 'active', config: { course: 'Algebra', chapters: ['2.4 Normalteiler'], category: 'Definition', boss: 'frostwarden', difficulty: 'normal' },
+    questions: [snapshot], reviewSnapshots: { qa: { tries: 2, correct: 1, streak: 1, due: 123 } }, questionIndex: 0,
+    heroHp: 88, heroMaxHp: 100, bossHp: 132, bossMaxHp: 150, combo: 1, special: 25, specialArmed: false,
+    usedQuestionIds: ['qa'], round: { questionId: 'qa', heroAnswered: true, heroCorrect: true, heroOption: 0, bossAnswered: false, bossCorrect: null, bossOption: null, thinkMs: 18000, remainingMs: 6400, effects: [] }, outcome: null
+  };
+  const restored = a.validBackup(state);
+  assert.equal(restored.battle.status, 'paused');
+  assert.equal(restored.battle.questions[0].question, 'Frozen fight question');
+  assert.equal(restored.battle.round.heroAnswered, true);
+  assert.equal(restored.battle.round.heroCorrect, true);
+  assert.equal(restored.battle.round.remainingMs, 6400);
+  assert.equal(restored.battle.heroHp, 88);
+  assert.equal(restored.battle.bossHp, 132);
+  assert.equal(restored.battle.reviewSnapshots.qa.tries, 2);
 });

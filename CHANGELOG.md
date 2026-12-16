@@ -2,6 +2,17 @@
 
 Wichtige Änderungen pro veröffentlichter Axiom-Version. Versionsnummern folgen `MAJOR.MINOR.PATCH`.
 
+## 2.3.0 — 16. Dezember 2026
+
+### Pixel-Art-Hero und Bosskämpfe
+
+- Fügt drei eigenständige Pixel-Art-Bosse, passende Arenen und einen weiterentwickelbaren Hero hinzu. Die Grafiken bestehen aus lokalen Sprite-Daten; der Canvas rendert auf einem festen 320×180-Pixelraster mit deaktivierter Bildglättung.
+- Ergänzt vier lokale Bossstufen mit abgestimmter Trefferchance, Denkzeit und Lebenspunkten. Frageumfang und Kategorie beeinflussen die simulierte Denkzeit.
+- Angriffe, Treffer, Ausweichen, Combos, Spezialangriffe und Ergebniszustände werden animiert. Die Arena bleibt offline nutzbar und benötigt keine externen Grafiken oder Dienste.
+- Bosskämpfe können pausiert, über Tabwechsel gesichert und nach dem Neuladen fortgesetzt werden. Alle Lernantworten, Kampfsnapshots und ausstehenden Erklärungen bleiben erhalten. Multiple-Choice-Fragen mit mehreren richtigen Antworten werden unterstützt.
+- Nach jeder Runde zeigt die App die vollständige Lösung und die Erklärung jeder Antwortoption, bevor die nächste Runde beginnt.
+- Der Service-Worker-Cache wurde auf v10 angehoben. Tests decken Kampfregeln, Canvas-Zeichnung und Wiederherstellung pausierter Kämpfe ab. Echter iPhone-/Safari- und Offline-Test bleibt offen.
+
 ## 2.2.0 — 16. Dezember 2026
 
 ### Quizsteuerung
