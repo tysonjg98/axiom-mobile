@@ -2,6 +2,17 @@
 
 Wichtige Änderungen pro veröffentlichter Axiom-Version. Versionsnummern folgen `MAJOR.MINOR.PATCH`.
 
+## 2.1.0 — 16. Dezember 2026
+
+### Quiz fortsetzen
+
+- Ein laufendes Quiz bleibt bei Wechseln zu Heute, Lexikon, Mein Hero oder Import erhalten und kann nach Schließen oder Neuladen fortgesetzt werden.
+- Quizfragen, Antwortreihenfolge, Auswahl, Erklärungen, Treffer, Fehler, Auswahlfilter und XP werden gemeinsam gespeichert. Das Dashboard bietet „Quiz fortsetzen“ an.
+- Ein neues Quiz während einer laufenden Runde verlangt eine Bestätigung. Bereits ausgewertete Antworten werden nach dem Wiederherstellen nicht erneut gewertet.
+- Laufende Quizrunden nutzen gespeicherte Fragen-Snapshots und bleiben bei Paketänderungen möglichst unverändert. Quizstatus wird auch in Backups übernommen; ältere Backups bleiben kompatibel.
+- Tests prüfen Wiederherstellung, idempotente Antwortauswertung, Backup-Rundlauf und XP-Sicherheit. Der Service-Worker-Cache wurde auf v8 angehoben.
+- Echte iPhone-/Safari- und Offline-Tests stehen noch aus.
+
 ## 2.0.0 — 16. Dezember 2026
 
 ### Mein Hero
