@@ -7,7 +7,7 @@ const vm = require('node:vm');
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 const appScript = html.match(/<script>\s*([\s\S]*?)<\/script>/)[1];
 const heroFunctions = appScript.slice(appScript.indexOf('const HERO_SKILLS='), appScript.indexOf('function navigate'));
-const heroUiFunctions = appScript.slice(appScript.indexOf('function heroCharacterSvg'), appScript.indexOf('function normalizeSearch'));
+const heroUiFunctions = appScript.slice(appScript.indexOf('function heroPixelCanvasMarkup'), appScript.indexOf('function normalizeSearch'));
 const answerFunction = appScript.match(/function answer\(\)\{[^\n]*\}/)[0];
 
 function api() {
@@ -76,21 +76,24 @@ test('navigation, opt-out controls, offline visuals and backup integration are p
   assert.match(html, /data-hero-setting="animations"/);
   assert.match(html, /data-hero-setting="sounds"/);
   assert.match(html, /prefers-reduced-motion:reduce/);
-  assert.match(html, /heroCharacterSvg/);
+  assert.match(html, /hero-pixel-canvas/);
+  assert.match(html, /AxiomPixelGame\.mount/);
+  assert.match(html, /Bosskampf konfigurieren/);
+  assert.match(html, /battle-arena-canvas/);
   assert.match(html, /clean\.hero=validHero\(b\.hero\)/);
-  assert.match(html, /VERSION 2\.2\.0/);
+  assert.match(html, /VERSION 2\.3\.0/);
   const sw = fs.readFileSync(path.join(__dirname, '..', 'sw.js'), 'utf8');
-  assert.match(sw, /axiom-mobile-2026-12-16-v9/);
+  assert.match(sw, /axiom-mobile-2026-12-16-v10/);
 });
 
-test('Hero page renders the evolving SVG character, XP progress, skills and future placeholders', () => {
-  const context = { Math, Date, String, Number };
+test('Hero page renders the pixel character, XP progress, skills and the boss arena entry', () => {
+  const context = { Math, Date, String, Number, AxiomPixelAssets: { bossesMeta: {} }, AxiomPixelGame: { mount() { return { destroy() {} }; } } };
   vm.createContext(context);
-  vm.runInContext(`let heroTransition=null,state={hero:{xp:0,skills:{strength:0,intelligence:0,defense:0,dexterity:0,magic:0,endurance:0},totalCorrect:0,combo:0,bestCombo:0,settings:{animations:true,sounds:false}}},view={innerHTML:''};function title(label,headline,sub){return '<h1>'+headline+'</h1>'}${heroFunctions}${heroUiFunctions};heroPage();globalThis.markup=view.innerHTML;`, context);
-  assert.match(context.markup, /aria-label="Mein Hero, Entwicklungsstufe 1"/);
+  vm.runInContext(`let heroTransition=null,heroView='home',tab='hero',state={hero:{xp:0,skills:{strength:0,intelligence:0,defense:0,dexterity:0,magic:0,endurance:0},totalCorrect:0,combo:0,bestCombo:0,settings:{animations:true,sounds:false}},battle:null},view={innerHTML:''},pixelSceneHandle=null;function title(label,headline,sub){return '<h1>'+headline+'</h1>'}function button(text,action){return '<button data-action="'+action+'">'+text+'</button>'}function $(selector){return {}}function mountPixelCanvas(){}${heroFunctions}${heroUiFunctions};heroPage();globalThis.markup=view.innerHTML;`, context);
+  assert.match(context.markup, /id="hero-pixel-canvas"/);
   assert.match(context.markup, /role="progressbar"/);
   assert.match(context.markup, /Fähigkeiten/);
-  assert.match(context.markup, /Bosskämpfe/);
+  assert.match(context.markup, /Bosskampf/);
+  assert.match(context.markup, /data-action="battle-setup"/);
   assert.match(context.markup, /data-hero-setting="sounds"/);
-  assert.match(context.markup, /2 KG/);
 });
