@@ -2,6 +2,16 @@
 
 Wichtige Änderungen pro veröffentlichter Axiom-Version. Versionsnummern folgen `MAJOR.MINOR.PATCH`.
 
+## 1.4.0 — 16. Dezember 2026
+
+### Hierarchisches Lexikon
+
+- Das Lexikon gruppiert mathematische Begriffe in aufklappbare Vorlesungen, Hauptkapitel, Unterkapitel und Begriffe. Die Gliederung und Vorlesungsnamen werden aus den importierten Paketmetadaten und Kapitelangaben abgeleitet.
+- Kapitelzahlen werden numerisch sortiert; neben Vorlesungen und Kapiteln steht die Anzahl ihrer Begriffe.
+- Die Suche bleibt global, zeigt den vollständigen Kapitelpfad und funktioniert unabhängig von geöffneten Ebenen.
+- Geöffnete Vorlesungen und Kapitel werden lokal gemerkt. JSON-Pakete, Inhalte und Lernfortschritte bleiben unverändert.
+- Automatisierte Hierarchie- und Suchtests sind ergänzt; echte iPhone-/Safari- und Offline-Tests stehen noch aus. Der Service-Worker-Cache wurde auf v6 angehoben.
+
 ## 1.3.0 — 16. Dezember 2026
 
 ### Kapitelübergreifendes Quiz
