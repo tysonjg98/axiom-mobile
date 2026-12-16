@@ -2,6 +2,16 @@
 
 Wichtige Änderungen pro veröffentlichter Axiom-Version. Versionsnummern folgen `MAJOR.MINOR.PATCH`.
 
+## 1.3.0 — 16. Dezember 2026
+
+### Kapitelübergreifendes Quiz
+
+- Die Kapitelauswahl bildet aus den Kapitelangaben importierter Inhalte eine auf- und zuklappbare Hierarchie. Hauptkapitel, einzelne Unterkapitel und mehrere Kapitel lassen sich direkt auswählen; „Gesamtes Skript“ umfasst alle Inhalte.
+- Verfügbare Fragenzahlen reagieren auf die gewählte Kategorie und den Fragenpool.
+- Kapitelübergreifende Quizrunden verteilen Fragen möglichst gleichmäßig auf verfügbare Unterkapitel.
+- JSON-Pakete, importierte Inhalte und Lernfortschritte bleiben unverändert. Der Service-Worker-Cache wurde auf v5 angehoben.
+- Die automatisierten Tests prüfen Kapitelhierarchie, Kategorie- und Reviewfilter sowie die ausgewogene Verteilung. Echte iPhone-/Safari- und Offline-Tests stehen noch aus.
+
 ## 1.2.0 — 16. Dezember 2026
 
 ### Lernpaketverwaltung
