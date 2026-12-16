@@ -26,10 +26,12 @@ In der App auf Import → JSON-Datei auswählen, die Datei öffnen. Keine Neuins
 
 `starter.json` enthält ein vollständiges Beispiel. Format: Objekt mit `format: "axiom-pack-v1"`, `id`, `title`, `source`, `concepts` und `questions`. Begriffe: `id`, `title`, `chapter`, `source`, `definition`, `intuition`, `example`, `pitfall`, `related` (Array von Begriffs-IDs). Fragen: `id`, `concept`, `chapter`, `category`, `source`, `question`, `options` (2–4 Texte), `correct` (nullbasierte richtige Indizes; mindestens eine, nicht alle Optionen), `option_notes` (eine Erklärung pro Option), `explanation`. Alle Textfelder sind Klartext, mathematische Zeichen in Unicode. Die App prüft Struktur und Zuordnung, nicht die fachliche Wahrheit.
 
+Das vollständige Format mit Beispiel und JSON Schema steht in [LEARNING_PACKAGE_SCHEMA.md](LEARNING_PACKAGE_SCHEMA.md). Technische Bestandsaufnahme und priorisierte Entwicklungsschritte: [ROADMAP.md](ROADMAP.md). Arbeitsregeln für Änderungen: [AGENTS.md](AGENTS.md).
+
 ## Lernfortschritt und Datenschutz
 
 Lernfortschritt, importierte Inhalte und Wiederholungsdaten werden im lokalen Browser-Speicher gespeichert. Die App hat keine KI-Verbindung, keine Cloud-Synchronisierung und keinen automatischen Zugriff auf ChatGPT. Ein Import ist notwendig. Backups unter Import → Backup exportieren sichern und auf anderen Geräten über Backup wiederherstellen einspielen (ersetzt den aktuellen Stand). Browserdaten können gelöscht werden; deshalb regelmäßig sichern. Die vorherige Axiom-2.0-SQLite-Datenbank wird nicht automatisch übernommen. Bestehende App und Datenordner bleiben unberührt.
 
 ## Tests / Grenzen
 
-Die JavaScript-Logik wurde mit Node und simulierten DOM-/Speicherobjekten getestet (Startdaten, Fragen, Antworten, Begriffsansicht, Import, Duplikate, Backup-Validierung, Wiederholungsplanung). Ein vollständiger Browser- und Mobilgerätetest war hier nicht möglich: Der Browser blockiert lokale URLs. HTTPS-Hosting wurde nicht eingerichtet. Keine native iOS-/Android-App und kein App-Store-Paket. Service Worker und Manifest sind enthalten, die Offline-Funktion muss nach Installation auf einem echten Gerät verifiziert werden.
+Das Repository enthält keinen Test-Runner. Bei Änderungen werden Syntax und JSON-Dateien separat validiert und betroffene Logik gezielt geprüft. Echter Safari-/iOS- und Offline-Test muss auf einem HTTPS-Deployment und Gerät erfolgen. Keine native iOS-/Android-App und kein App-Store-Paket. Service Worker und Manifest sind enthalten; die Offline-Funktion muss nach Installation auf einem echten Gerät verifiziert werden.
