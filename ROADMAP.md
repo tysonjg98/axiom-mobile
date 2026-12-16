@@ -8,7 +8,8 @@ Stand: 16. Dezember 2026. Grundlage ist die Prüfung des gesamten eingecheckten 
 - **Lerninhalte:** `starter.json` und die eingebetteten Startdaten enthalten dasselbe Paket `algebra-2-4-v1` mit 10 Begriffen und 16 Fragen zu Normalteilern und Isomorphiesätzen. Weitere Pakete werden aus JSON importiert.
 - **Lernfunktionen:** Dashboard, Kapitel-/Kategorie-Quiz, Mehrfachauswahl, individuelles Feedback je Antwort, Begriffskarten, Related-Links und ein einfaches intervallbasiertes Wiederholungssystem sind im Code vorhanden.
 - **Speicherung:** Paketmetadaten, Begriffe, Fragen und Review-Zähler/Fälligkeiten liegen im `localStorage` des jeweiligen Browsers unter `axiom-mobile-v1`. Ein Backup exportiert/restauriert den Gesamtzustand; Wiederherstellen ersetzt den aktuellen Zustand.
-- **Import:** `axiom-pack-v1` prüft Pflichtfelder, IDs, Referenzen, Antwortoptionen, richtige Indizes und Größenlimits. Neue Fragen ergänzen den Bestand. Unveränderte Fragen werden übersprungen. Geänderte Frage mit gleicher ID wird nach Bestätigung ersetzt und setzt genau deren Review zurück. Begriffe mit gleicher ID werden überschrieben. Das Paketformat prüft keine mathematische Wahrheit.
+- **Paketverwaltung (1.2.0):** Pakete haben eine stabile ID, SemVer-Version, Importzeit und gespeicherte Zuordnung zu Fragen und Begriffen. Die UI zeigt Kapitel, zuletzt importiert, Version und Fragenzahl, bietet Ergänzen/Ersetzen sowie Löschen mit Bestätigung und Backup-Export. Reviews gleicher Fragen-IDs bleiben bei Updates erhalten. Neue Zustände erfassen Besitz; Altzustände werden anhand des Startpakets und eindeutiger Kapitel migriert. Mehrdeutige Altinhalte bleiben beim Löschen geschützt.
+- **Import:** `axiom-pack-v1` prüft Pflichtfelder, IDs, Referenzen, Antwortoptionen, richtige Indizes, SemVer und Größenlimits. Ergänzen aktualisiert bekannte IDs; bei Inhaltsänderungen muss eine Paketversion steigen. Ersetzen verlangt dieselbe Paket-ID und eine höhere Version. Nicht mehr genutzte Inhalte werden entfernt; von anderen Paketen genutzte oder referenzierte Begriffe bleiben erhalten. Das Paketformat prüft keine mathematische Wahrheit.
 - **PWA:** Web-App-Manifest und Service Worker sind vorhanden. Navigationen sind netzwerkzuerst mit Offline-Fallback; andere GET-Ressourcen sind cachezuerst. Bei Aktivierung wird der vorherige `axiom-mobile-*`-Cache gelöscht. Installation und Offline-Verhalten auf echten Geräten sind aus dem Quellcode allein nicht verifiziert.
 - **Deployment/Synchronisierung:** Quellcode nennt GitHub Pages als Bereitstellungsmöglichkeit, enthält aber keine Deployment-Konfiguration. Es gibt keine Anmeldung oder geräteübergreifende Synchronisierung.
 - **Mobile UI:** Responsive Layout, Safe-Area-Padding, große Touch-Ziele, sichtbarer Tastaturfokus, reduzierte Animation und beschriftete Navigation sind vorhanden. Es wurde hier kein echter iPhone-/iPad-Browserlauf ausgeführt.
@@ -22,12 +23,12 @@ Die Suche verwendet nun `input` und das `search`-Ereignis (etwa für das Lösche
 ## Einschränkungen und technische Risiken
 
 1. **Lokale Daten sind browsergebunden.** `localStorage` synchronisiert nicht und kann durch Nutzende oder Browserbereinigung verloren gehen. Backups bleiben wichtig.
-2. **Konfliktverhalten beim Import:** Inhalt unter einer vorhandenen Fragen-ID ersetzt die Frage und löscht deren Review nach Bestätigung. Begriffsänderungen werden dagegen ohne separate Bestätigung übernommen. IDs müssen daher stabil und eindeutig sein.
+2. **Altimporte ohne Besitzliste:** Frühere Versionen speicherten Paketmetadaten, aber keine Zuordnung jeder Frage/jedes Begriffs zu einem Paket. Eindeutige Altbestände lassen sich migrieren; bei mehrdeutigen Importen bleiben Inhalte beim Löschen erhalten und werden als nicht zugeordnet angezeigt.
 3. **Lexikonmodell ist flach.** Formaldefinition, Intuition, Beispiel und Denkfehler sind einfache Textfelder. Es gibt noch keine typisierten Eigenschaften, Gegenbeispiele, Beweisstrategien, semantischen Relationsarten oder anklickbaren Begriffsverweise im Fließtext.
 4. **Mathematische Formeln** werden als Text mit Unicode-Zeichen gespeichert; KaTeX/MathJax ist nicht eingebunden.
 5. **Wissenslandkarte** und adaptive Auswahl nach Begriffskompetenz sind nicht implementiert. Die Wiederholung arbeitet auf Fragen und einfachen Antwortstreaks.
 6. **Service-Worker-Strategie:** HTML-Navigation fragt online zuerst ab; offline greift der Cache. Cacheversionen werden beim Aktivieren rotiert. Ein echtes Geräte-Update-/Offline-Szenario muss trotzdem geprüft werden.
-7. **Qualitätssicherung:** Im Repository ist kein Test-Runner und keine automatisierte CI-Konfiguration vorhanden. Der Umfang der im README erwähnten früheren Tests ist im aktuellen Repository nicht reproduzierbar dokumentiert.
+7. **Qualitätssicherung:** Paketverwaltungslogik hat jetzt reproduzierbare Tests mit Node's eingebautem Test-Runner. Automatisierte CI und echte iPhone-/Safari-/Offline-Tests sind nicht eingerichtet.
 
 ## Priorisierte Roadmap
 
@@ -35,7 +36,7 @@ Die Suche verwendet nun `input` und das `search`-Ereignis (etwa für das Lösche
 
 - Das bestehende `axiom-pack-v1` samt Regeln und Importfolgen dokumentieren (siehe [LEARNING_PACKAGE_SCHEMA.md](LEARNING_PACKAGE_SCHEMA.md)).
 - Automatisierte Validierung für repräsentative Lernpakete und regressionssichere Suche etablieren.
-- Importkonflikte für überschreibende Begriffe sichtbar machen und eine sichere Zusammenführung bzw. Vorschau entwerfen, ohne Review-Daten unbeabsichtigt zu löschen.
+- Importkonflikte und Paketlöschungen mit Tests für gemeinsam genutzte Inhalte und alte Backups regressionssicher halten.
 
 ### P1 – Lexikon und mathematische Darstellung
 
@@ -62,4 +63,6 @@ Die Suche verwendet nun `input` und das `search`-Ereignis (etwa für das Lösche
 - Suchnormalisierung ist clientseitig und ohne Bibliothek, sodass sie offline und ohne zusätzliche Downloadkosten funktioniert.
 - Der Cache erhält eine neue Version, damit installierte Clients bei Aktivierung den alten App-Cache ablösen können.
 - Das JSON-Schema dokumentiert die tatsächlich unterstützte `axiom-pack-v1`-Struktur; es behauptet keine UI-Unterstützung für geplante, noch nicht implementierte Rich-Content-Funktionen.
+- Paketbesitz wird zusätzlich zu den bisherigen globalen Frage-/Begriffs-Maps gespeichert. Das Backup-Format bleibt `axiom-backup-v1`; die neue `packContents`-Zuordnung und der Marker `suppressedStarter` sind optionale Felder, sodass alte Backups weiterhin ladbar sind.
+- Bei nicht eindeutig migrierbaren Altimports löscht die App nur nachweislich zugeordnete Inhalte. Unzugeordnete Inhalte werden separat angezeigt und bleiben erhalten.
 
