@@ -7,7 +7,7 @@ Axiom ist eine offlinefähige, mobile-first Lern-PWA für Mathematik. Lerninhalt
 ## Regeln für Änderungen
 
 - Bestehende Lerninhalte und mathematische Aussagen nicht ohne belegbaren Grund ändern.
-- Lernfortschritt nicht stillschweigend verwerfen. Ein geänderter Frageninhalt mit derselben ID löscht aktuell absichtlich den zugehörigen Review-Datensatz; diese Verhaltensänderung muss vorab in Oberfläche und Dokumentation sichtbar sein.
+- Lernfortschritt nicht stillschweigend verwerfen. Reviews gleicher stabiler Fragen-IDs bleiben bei Ergänzung und Ersetzen erhalten. Reviews dürfen nur entfernt werden, wenn die Frage endgültig gelöscht und von keinem anderen Paket benötigt wird; dies in Oberfläche und Dokumentation erklären.
 - Bestehende Pakete im Format `axiom-pack-v1` weiter importierbar halten. Schema- und Importänderungen zusammen dokumentieren.
 - Die App bleibt ohne kostenpflichtige API und soll ohne Netzwerkzugriff nach dem ersten Laden funktionieren.
 - Mobilgeräte, Safari/iOS, Tastaturbedienung und barrierearme Beschriftungen bei UI-Änderungen berücksichtigen.
@@ -18,5 +18,5 @@ Axiom ist eine offlinefähige, mobile-first Lern-PWA für Mathematik. Lerninhalt
 
 ## Tests und Änderungen
 
-Es gibt derzeit keinen deklarierten Test-Runner. Vor dem PR mindestens JavaScript-Syntax und JSON-Dateien validieren. Neue Logik gezielt mit reproduzierbaren Fällen prüfen; bei UI- oder PWA-Änderungen Einschränkungen echter iOS-/Safari- und Offline-Tests im PR benennen.
+Es gibt keine externen Testabhängigkeiten. Die Paketverwaltungstests laufen mit `node --test tests/learning-packages.test.cjs`. Vor dem PR zusätzlich JavaScript-Syntax und JSON-Dateien validieren. Bei UI- oder PWA-Änderungen Einschränkungen echter iOS-/Safari- und Offline-Tests im PR benennen.
 

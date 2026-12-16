@@ -1,0 +1,178 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+
+const root = path.resolve(__dirname, '..');
+const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const starter = JSON.parse(fs.readFileSync(path.join(root, 'starter.json'), 'utf8'));
+const schemaDoc = fs.readFileSync(path.join(root, 'LEARNING_PACKAGE_SCHEMA.md'), 'utf8');
+const packageSchema = JSON.parse(schemaDoc.match(/## Maschinenlesbares Schema[\s\S]*?```json\r?\n([\s\S]*?)\r?\n```/)[1]);
+const appScript = html.match(/<script>\s*([\s\S]*?)<\/script>/)[1];
+const packageFunctions = appScript.slice(appScript.indexOf('const empty='), appScript.indexOf('function packageContents'));
+
+function api() {
+  const context = { FORMAT: 'axiom-pack-v1', starter, Date, Intl, JSON, Set, Object, Array, Number, String, Error };
+  vm.createContext(context);
+  vm.runInContext('let state;', context);
+  vm.runInContext(`${packageFunctions};globalThis.packageApi={empty,importPack,deletePackageFromState,validBackup};`, context);
+  return context.packageApi;
+}
+
+function concept(id, chapter = 'Algebra', related = []) {
+  return { id, title: id, chapter, source: 'Satz 1', definition: `Definition ${id}`, intuition: 'Intuition', example: 'Beispiel', pitfall: 'Fehler', related };
+}
+
+function question(id, conceptId, text = id, chapter = 'Algebra') {
+  return { id, concept: conceptId, chapter, category: 'Definition', source: 'Satz 1', question: text, options: ['Ja', 'Nein'], correct: [0], option_notes: ['Richtig', 'Falsch'], explanation: 'Begründung' };
+}
+
+function pack(id, version, concepts, questions, title = id) {
+  return { format: 'axiom-pack-v1', id, version, title, source: 'Skript', concepts, questions };
+}
+
+test('app JavaScript, starter data and embedded starter stay in sync', () => {
+  new vm.Script(appScript);
+  const serviceWorker = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
+  new vm.Script(serviceWorker);
+  assert.match(serviceWorker, /axiom-mobile-2026-12-16-v4/);
+  const embedded = JSON.parse(html.match(/<script id="starter" type="application\/json">([\s\S]*?)<\/script>/)[1]);
+  assert.equal(embedded.version, starter.version);
+  assert.deepEqual(embedded.concepts.map(x => x.id), starter.concepts.map(x => x.id));
+  assert.deepEqual(embedded.questions.map(x => x.id), starter.questions.map(x => x.id));
+  assert.ok(packageSchema.properties.version);
+});
+
+test('appending changed content requires a higher package version and preserves matching reviews', () => {
+  const a = api();
+  const initial = pack('chapter-a', '1.0.0', [concept('a')], [question('qa', 'a')]);
+  let state = a.importPack(initial, a.empty()).next;
+  state.reviews.qa = { tries: 4, correct: 3, streak: 2, due: 123 };
+  assert.throws(() => a.importPack(pack('chapter-a', '1.0.0', [concept('a')], [question('qa', 'a', 'Revised')]), state), /Paketversion/);
+  state = a.importPack(pack('chapter-a', '1.1.0', [concept('a')], [question('qa', 'a', 'Revised')]), state).next;
+  assert.equal(state.reviews.qa.tries, 4);
+  assert.equal(state.questions.qa.question, 'Revised');
+});
+
+test('package library renders version, chapter, import date, question count and actions', () => {
+  const context = {
+    view: { innerHTML: '' },
+    state: {
+      packs: { 'chapter-a': { id: 'chapter-a', title: 'Algebra A', source: 'Skript', version: '1.2.0', updatedAt: '2026-12-16T00:00:00.000Z' } },
+      packContents: { 'chapter-a': { concepts: ['a'], questions: ['qa'], legacyUntracked: false } },
+      concepts: { a: concept('a', 'Kapitel 2.4') },
+      questions: { qa: question('qa', 'a', 'Frage A', 'Kapitel 2.4') }
+    },
+    importMode: 'append',
+    title: () => '',
+    alertHtml: () => '',
+    packageContents: id => context.state.packContents[id],
+    packageChapters: id => ['Kapitel 2.4'],
+    packageDate: () => '16. Dez. 2026',
+    unassignedCounts: () => ({ concepts: 0, questions: 0 }),
+    esc: value => String(value),
+    button: (text, action, cls) => `<button class="${cls}" data-action="${action}">${text}</button>`,
+    $: () => ({ onchange: null })
+  };
+  vm.createContext(context);
+  const libraryFunction = appScript.slice(appScript.indexOf('function library()'), appScript.indexOf('function download('));
+  vm.runInContext(libraryFunction, context);
+  vm.runInContext('library()', context);
+  assert.match(context.view.innerHTML, /Algebra A/);
+  assert.match(context.view.innerHTML, /Kapitel 2\.4/);
+  assert.match(context.view.innerHTML, /Importiert: 16\. Dez\. 2026/);
+  assert.match(context.view.innerHTML, /zuletzt aktualisiert: 16\. Dez\. 2026/);
+  assert.match(context.view.innerHTML, /1 Fragen/);
+  assert.match(context.view.innerHTML, /value="replace"/);
+  assert.match(context.view.innerHTML, /data-delete-pack="chapter-a"/);
+  assert.match(context.view.innerHTML, /Backup exportieren/);
+});
+
+test('replacement removes obsolete content but retains reviews and shared or referenced concepts', () => {
+  const a = api();
+  let state = a.importPack(pack('first', '1.0.0', [concept('a'), concept('b'), concept('c')], [question('qa', 'a'), question('qb', 'b'), question('qc', 'c')]), a.empty()).next;
+  state = a.importPack(pack('second', '1.0.0', [concept('b', 'Algebra', ['a'])], [question('qx', 'b')]), state).next;
+  state.reviews.qa = { tries: 3, correct: 2, streak: 1, due: 123 };
+  state.reviews.qb = { tries: 1, correct: 0, streak: 0, due: 123 };
+  const revised = a.importPack(pack('first', '1.1.0', [concept('a')], [question('qa', 'a', 'Reworded')]), state, 'replace');
+  assert.equal(revised.next.reviews.qa.tries, 3);
+  assert.equal(revised.next.reviews.qb, undefined);
+  assert.equal(revised.next.questions.qb, undefined);
+  assert.equal(revised.next.questions.qc, undefined);
+  assert.equal(revised.next.concepts.c, undefined);
+  assert.ok(revised.next.concepts.b);
+  assert.ok(revised.next.concepts.a, 'concept a is still referenced by package second');
+  const deleted = a.deletePackageFromState(revised.next, 'first');
+  assert.equal(deleted.next.questions.qa, undefined);
+  assert.equal(deleted.next.reviews.qa, undefined);
+  assert.ok(deleted.next.concepts.a);
+  assert.ok(deleted.next.questions.qx);
+});
+
+test('legacy backup migration maps starter and a uniquely attributable older package', () => {
+  const a = api();
+  const old = {
+    format: 'axiom-backup-v1',
+    packs: {
+      [starter.id]: { id: starter.id, title: starter.title, source: starter.source },
+      legacy: { id: 'legacy', title: 'Other Chapter', source: 'Old source' }
+    },
+    concepts: Object.fromEntries([...starter.concepts, concept('old-c', 'Other Chapter')].map(x => [x.id, x])),
+    questions: Object.fromEntries([...starter.questions, question('old-q', 'old-c', 'Old question', 'Other Chapter')].map(x => [x.id, x])),
+    reviews: {}
+  };
+  const migrated = a.validBackup(old);
+  assert.equal(migrated.packs.legacy.version, '1.0.0');
+  assert.equal(migrated.packContents[starter.id].questions.length, starter.questions.length);
+  assert.deepEqual(Array.from(migrated.packContents.legacy.questions), ['old-q']);
+});
+
+test('ambiguous legacy content is retained when an old package is deleted', () => {
+  const a = api();
+  const old = {
+    format: 'axiom-backup-v1',
+    packs: {
+      one: { id: 'one', title: 'First package', source: 'Old source' },
+      two: { id: 'two', title: 'Second package', source: 'Old source' }
+    },
+    concepts: { x: concept('x', 'Unmapped'), y: concept('y', 'Unmapped') },
+    questions: { qx: question('qx', 'x', 'Question X', 'Unmapped'), qy: question('qy', 'y', 'Question Y', 'Unmapped') },
+    reviews: { qx: { tries: 1, correct: 1, streak: 1, due: 123 } }
+  };
+  const migrated = a.validBackup(old);
+  assert.equal(migrated.packContents.one.legacyUntracked, true);
+  const deleted = a.deletePackageFromState(migrated, 'one');
+  assert.ok(deleted.next.questions.qx);
+  assert.equal(deleted.next.reviews.qx.tries, 1);
+  assert.equal(deleted.unassigned.questions, 2);
+});
+
+test('mapped content is protected while another package has unresolved legacy ownership', () => {
+  const a = api();
+  let state = a.importPack(pack('known', '1.0.0', [concept('known-concept')], [question('known-question', 'known-concept')]), a.empty()).next;
+  state.packs.ambiguous = { id: 'ambiguous', title: 'Older package', source: 'Old source', version: '1.0.0' };
+  state.packContents.ambiguous = { concepts: [], questions: [], legacyUntracked: true };
+  const deleted = a.deletePackageFromState(state, 'known');
+  assert.equal(deleted.removedQuestions, 0);
+  assert.ok(deleted.next.questions['known-question']);
+  assert.ok(deleted.next.concepts['known-concept']);
+  assert.equal(deleted.unassigned.questions, 1);
+});
+
+test('backup round-trip preserves package ownership and starter deletion choice', () => {
+  const a = api();
+  let state = a.importPack(pack('starter-test', '1.0.0', [concept('a')], [question('qa', 'a')]), a.empty()).next;
+  state.reviews.qa = { tries: 2, correct: 1, streak: 0, due: 123 };
+  const restored = a.validBackup(state);
+  assert.deepEqual(Array.from(restored.packContents['starter-test'].questions), ['qa']);
+  assert.equal(restored.reviews.qa.tries, 2);
+  const builtIn = a.validBackup({
+    format: 'axiom-backup-v1',
+    packs: { [starter.id]: { id: starter.id, title: starter.title, source: starter.source } },
+    concepts: Object.fromEntries(starter.concepts.map(x => [x.id, x])),
+    questions: Object.fromEntries(starter.questions.map(x => [x.id, x])),
+    reviews: {}
+  });
+  assert.equal(a.deletePackageFromState(builtIn, starter.id).next.suppressedStarter, true);
+});

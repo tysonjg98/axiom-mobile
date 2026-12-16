@@ -1,4 +1,4 @@
-# Axiom Mobile 1.1.0
+# Axiom Mobile 1.2.0
 
 Eine eigenständige, mobil optimierte Progressive Web App (PWA) ohne API, Ollama, Python-Backend, Datenbankserver oder externe Bibliotheken. Das Startpaket enthält 16 Fragen und 10 Begriffe zu Abschnitt 2.4 des Algebra-Skripts von Christoph Schweigert (Stand 21.10.2026), gedruckte Seiten 35–37. Das Skript selbst ist nicht Bestandteil der App.
 
@@ -22,9 +22,9 @@ Ein möglicher kostenloser Weg ist GitHub Pages:
 
 ChatGPT im Algebra-Projekt z. B. beauftragen: „Erstelle mir ein Axiom-Lernpaket im Format axiom-pack-v1 zu Kapitel 2.5 meines Skripts: 30 Fragen, Definitionen, Intuition, Beweisideen, Beispiele, typische Fehler und Verknüpfungen. Nutze das Skript und liefere eine JSON-Datei.“
 
-In der App auf Import → JSON-Datei auswählen, die Datei öffnen. Keine Neuinstallation notwendig. Identische Fragen-IDs und identischer Inhalt werden nicht dupliziert; geänderte Fragen mit derselben ID werden nach Bestätigung ersetzt und deren alter Lernstand zurückgesetzt. Begriffe mit gleicher ID werden aktualisiert. IDs sollen über Pakete hinweg stabil und eindeutig sein. Neue IDs möglichst mit Kapitelpräfix versehen. Verwandte Begriffe dürfen aus dem neuen oder bereits importierten Paket stammen. Jeder Frage muss eine vorhandene Begriffs-ID zugeordnet sein.
+In der App auf Import → Importaktion wählen → JSON-Datei auswählen. „Ergänzen“ fügt Inhalte hinzu bzw. aktualisiert bekannte IDs; „Bestehendes Lernpaket ersetzen“ verlangt dieselbe Paket-ID und eine höhere SemVer-Version. Reviews gleicher Fragen-IDs bleiben erhalten. Nicht mehr genutzte Inhalte werden beim Ersetzen oder Löschen entfernt, gemeinsam genutzte Begriffe und Fragen bleiben bestehen. Vor dem Löschen steht ein Backup-Export zur Verfügung. Paket- und Fragen-IDs sollen stabil bleiben; neue Fragen erhalten neue IDs. Verwandte Begriffe dürfen aus dem neuen oder bereits importierten Paket stammen. Jeder Frage muss eine vorhandene Begriffs-ID zugeordnet sein.
 
-`starter.json` enthält ein vollständiges Beispiel. Format: Objekt mit `format: "axiom-pack-v1"`, `id`, `title`, `source`, `concepts` und `questions`. Begriffe: `id`, `title`, `chapter`, `source`, `definition`, `intuition`, `example`, `pitfall`, `related` (Array von Begriffs-IDs). Fragen: `id`, `concept`, `chapter`, `category`, `source`, `question`, `options` (2–4 Texte), `correct` (nullbasierte richtige Indizes; mindestens eine, nicht alle Optionen), `option_notes` (eine Erklärung pro Option), `explanation`. Alle Textfelder sind Klartext, mathematische Zeichen in Unicode. Die App prüft Struktur und Zuordnung, nicht die fachliche Wahrheit.
+`starter.json` enthält ein vollständiges Beispiel. Format: Objekt mit `format: "axiom-pack-v1"`, stabiler Paket-`id`, `version` (SemVer, z. B. `1.2.0`), `title`, `source`, `concepts` und `questions`. Begriffe: `id`, `title`, `chapter`, `source`, `definition`, `intuition`, `example`, `pitfall`, `related` (Array von Begriffs-IDs). Fragen: `id`, `concept`, `chapter`, `category`, `source`, `question`, `options` (2–4 Texte), `correct` (nullbasierte richtige Indizes; mindestens eine, nicht alle Optionen), `option_notes` (eine Erklärung pro Option), `explanation`. Alle Textfelder sind Klartext, mathematische Zeichen in Unicode. Die App prüft Struktur und Zuordnung, nicht die fachliche Wahrheit.
 
 Das vollständige Format mit Beispiel und JSON Schema steht in [LEARNING_PACKAGE_SCHEMA.md](LEARNING_PACKAGE_SCHEMA.md). Technische Bestandsaufnahme und priorisierte Entwicklungsschritte: [ROADMAP.md](ROADMAP.md). Arbeitsregeln für Änderungen: [AGENTS.md](AGENTS.md).
 
@@ -34,4 +34,4 @@ Lernfortschritt, importierte Inhalte und Wiederholungsdaten werden im lokalen Br
 
 ## Tests / Grenzen
 
-Das Repository enthält keinen Test-Runner. Bei Änderungen werden Syntax und JSON-Dateien separat validiert und betroffene Logik gezielt geprüft. Echter Safari-/iOS- und Offline-Test muss auf einem HTTPS-Deployment und Gerät erfolgen. Keine native iOS-/Android-App und kein App-Store-Paket. Service Worker und Manifest sind enthalten; die Offline-Funktion muss nach Installation auf einem echten Gerät verifiziert werden.
+Paketverwaltungstests laufen ohne zusätzliche Abhängigkeiten mit `node --test tests/learning-packages.test.cjs`. Echter Safari-/iOS- und Offline-Test muss auf einem HTTPS-Deployment und Gerät erfolgen. Keine native iOS-/Android-App und kein App-Store-Paket. Service Worker und Manifest sind enthalten; die Offline-Funktion muss nach Installation auf einem echten Gerät verifiziert werden.

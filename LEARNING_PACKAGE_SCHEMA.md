@@ -1,14 +1,15 @@
 # Axiom Learning Package Schema
 
-Version `axiom-pack-v1` – kompatibel mit dem Import in Axiom Mobile 1.0.
+Format `axiom-pack-v1` – kompatibel mit Axiom Mobile 1.2.0. Jedes neue Paket soll eine SemVer-Version wie `1.0.0` enthalten; ältere Pakete ohne Versionsfeld werden als `1.0.0` behandelt.
 
 Dieses Dokument beschreibt das aktuelle Importformat und enthält ein JSON-Schema nach Draft 2020-12. ChatGPT kann damit Lernpakete erstellen, die Axiom lokal importiert. Axiom benötigt dafür keine KI-API.
 
 ## Regeln für Ersteller
 
-- Ein Paket ist ein JSON-Objekt mit `format`, `id`, `title`, `source`, `concepts` und `questions`.
+- Ein Paket ist ein JSON-Objekt mit `format`, stabiler `id`, `version`, `title`, `source`, `concepts` und `questions`.
+- Paket-IDs identifizieren den fortlaufenden Lerninhalt und bleiben bei Überarbeitungen unverändert. Erhöhe `version` im Format `MAJOR.MINOR.PATCH`, wenn du ein bestehendes Paket überarbeitest.
+- Frage-IDs bleiben für dieselbe Frage stabil. Neue Fragen bekommen neue IDs. So kann Axiom den Lernfortschritt beim Ersetzen weiterführen.
 - Jede ID muss mit einem Buchstaben oder einer Ziffer beginnen und darf danach Buchstaben, Ziffern, `_`, `.` oder `-` enthalten (maximal 101 Zeichen). `__proto__`, `constructor` und `prototype` sind reserviert.
-- IDs von Begriffen und Fragen müssen innerhalb ihrer jeweiligen Liste eindeutig und über Pakete hinweg stabil sein. Verwende beispielsweise `alg-2-5-normal-core`.
 - Jede Frage verweist mit `concept` auf einen Begriff im selben Paket oder auf einen bereits in Axiom importierten Begriff.
 - Jeder Related-Verweis muss auf einen Begriff desselben oder eines bereits importierten Pakets zeigen.
 - Ein Begriff benötigt `title`, `chapter`, `source`, `definition`, `intuition`, `example`, `pitfall` und `related`. Ein Frageobjekt braucht `concept`, `chapter`, `category`, `source`, `question`, `options`, `correct`, `option_notes` und `explanation`.
@@ -16,11 +17,14 @@ Dieses Dokument beschreibt das aktuelle Importformat und enthält ein JSON-Schem
 - Alle Pflichttexte müssen nichtleer sein. Formeln als Unicode-Klartext eingeben. Fachliche Richtigkeit muss anhand des Skripts geprüft werden; der Importer kann sie nicht beurteilen.
 - Maximal 2.000 Begriffe, 5.000 Fragen und 20 MB pro Importdatei.
 
-## Importverhalten und Lernstand
+## Import, Ersetzen und Lernstand
 
-Ein normales Paket ergänzt Inhalte im vorhandenen lokalen Zustand. Eine neue Fragen-ID fügt die Frage hinzu. Eine bereits vorhandene, identische Frage wird übersprungen. Geänderter Inhalt unter einer vorhandenen Fragen-ID erfordert eine Bestätigung; nach Bestätigung wird die Frage ersetzt und nur ihr zugehöriger Review-Datensatz gelöscht. Ein Begriff mit vorhandener ID wird direkt aktualisiert. Andere Fragen und Reviews bleiben erhalten. Ein Backup ist ein anderes Format (`axiom-backup-v1`) und dessen Wiederherstellung ersetzt den gesamten aktuellen lokalen Zustand.
+- **Ergänzen:** Inhalte werden hinzugefügt oder unter derselben stabilen ID aktualisiert. Geänderte Fragen und Begriffe erfordern eine Bestätigung. Der Review einer Frage bleibt erhalten, wenn ihre ID gleich bleibt.
+- **Bestehendes Lernpaket ersetzen:** Paket-ID muss übereinstimmen und die eingehende SemVer-Version muss höher sein. Nicht mehr enthaltene Fragen und Begriffe werden entfernt, sofern sie nicht von anderen Paketen verwendet oder referenziert werden. Reviews gleicher Fragen-IDs bleiben erhalten; Reviews tatsächlich entfernter Fragen werden gelöscht.
+- Paketmetadaten speichern die erste Importzeit, letzte Aktualisierung, Version und bekannten Inhalt. Bei alten Installationen versucht Axiom, die Zuordnung anhand des Startpakets und eindeutiger Kapitel zu rekonstruieren. Nicht sicher zuordenbare Altinhalte bleiben beim Löschen geschützt und werden als Altbestand ausgewiesen.
+- Ein Backup (`axiom-backup-v1`) enthält Inhalte, Reviews und – bei neuen Backups – die Paketzuordnungen. Alte Backups ohne Zuordnungen bleiben importierbar; die Zuordnung wird nach Möglichkeit rekonstruiert. Backup-Wiederherstellung ersetzt weiterhin den gesamten lokalen Zustand.
 
-Wegen dieses Verhaltens IDs nicht für neue Fragen wiederverwenden. Bei einer inhaltlichen Korrektur dieselbe ID nur beibehalten, wenn der Review zurückgesetzt werden soll.
+Stabile IDs sind entscheidend: Eine neue Frage darf nicht die ID einer entfernten oder inhaltlich anderen Frage übernehmen.
 
 ## Vollständiges Beispiel
 
@@ -28,6 +32,7 @@ Wegen dieses Verhaltens IDs nicht für neue Fragen wiederverwenden. Bei einer in
 {
   "format": "axiom-pack-v1",
   "id": "algebra-2-5-v1",
+  "version": "1.0.0",
   "title": "Algebra · 2.5 Gruppenwirkungen",
   "source": "Vorlesungsskript, Abschnitt 2.5, S. 38–40",
   "concepts": [
@@ -83,6 +88,7 @@ Das Schema bildet die Pflichtfelder und Typen des aktuellen Importers ab. IDs un
   "properties": {
     "format": { "const": "axiom-pack-v1" },
     "id": { "$ref": "#/$defs/id" },
+    "version": { "type": "string", "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$", "default": "1.0.0", "description": "Für neue Pakete verpflichtend empfohlen; fehlt das Feld in einem Altpaket, setzt Axiom 1.0.0 ein." },
     "title": { "$ref": "#/$defs/text" },
     "source": { "$ref": "#/$defs/text" },
     "concepts": {
