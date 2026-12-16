@@ -2,6 +2,16 @@
 
 Wichtige Änderungen pro veröffentlichter Axiom-Version. Versionsnummern folgen `MAJOR.MINOR.PATCH`.
 
+## 2.2.0 — 16. Dezember 2026
+
+### Quizsteuerung
+
+- Ein laufendes Quiz kann pausiert und mit allen Antworten, Erklärungen, Filtern und XP fortgesetzt werden.
+- „Quiz beenden“ verlangt eine Sicherheitsabfrage und kehrt ohne Neustart zur vollständigen Quizkonfiguration zurück. Nicht beantwortete Fragen werden nicht als falsch gewertet; bereits gespeicherte Reviews und XP bleiben bestehen.
+- „Wiederholen“ erscheint nach Abschluss oder bewusstem Beenden und nutzt dieselben Einstellungen. „Neues Quiz“ öffnet eine frische Konfiguration.
+- Die letzte Quizkonfiguration ist Teil des Backups; der Service-Worker-Cache wurde auf v9 angehoben.
+- Automatisierte Übergangstests decken Pausieren, Fortsetzen, Abbruch, Beenden, Wiederholen und Abschluss ab. Echter iPhone-/Safari-Test bleibt offen.
+
 ## 2.1.0 — 16. Dezember 2026
 
 ### Quiz fortsetzen

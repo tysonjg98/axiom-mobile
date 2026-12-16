@@ -78,9 +78,9 @@ test('navigation, opt-out controls, offline visuals and backup integration are p
   assert.match(html, /prefers-reduced-motion:reduce/);
   assert.match(html, /heroCharacterSvg/);
   assert.match(html, /clean\.hero=validHero\(b\.hero\)/);
-  assert.match(html, /VERSION 2\.1\.0/);
+  assert.match(html, /VERSION 2\.2\.0/);
   const sw = fs.readFileSync(path.join(__dirname, '..', 'sw.js'), 'utf8');
-  assert.match(sw, /axiom-mobile-2026-12-16-v8/);
+  assert.match(sw, /axiom-mobile-2026-12-16-v9/);
 });
 
 test('Hero page renders the evolving SVG character, XP progress, skills and future placeholders', () => {

@@ -36,7 +36,7 @@ test('app JavaScript, starter data and embedded starter stay in sync', () => {
   new vm.Script(appScript);
   const serviceWorker = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
   new vm.Script(serviceWorker);
-  assert.match(serviceWorker, /axiom-mobile-2026-12-16-v8/);
+  assert.match(serviceWorker, /axiom-mobile-2026-12-16-v9/);
   const embedded = JSON.parse(html.match(/<script id="starter" type="application\/json">([\s\S]*?)<\/script>/)[1]);
   assert.equal(embedded.version, starter.version);
   assert.deepEqual(embedded.concepts.map(x => x.id), starter.concepts.map(x => x.id));
@@ -212,10 +212,15 @@ test('active quiz snapshots, selected answers, explanation state and selection s
   assert.equal(restored.activeQuiz.incorrect, 1);
   assert.equal(restored.activeQuiz.selection.category, 'Zusammenhang');
   assert.equal(restored.activeQuiz.combo, 1);
+  assert.equal(restored.activeQuiz.status, 'paused', 'a reloaded round is ready to resume');
 });
 
 test('legacy backups without an active quiz remain compatible', () => {
   const a = api();
   const legacy = a.validBackup({ format: 'axiom-backup-v1', packs: {}, concepts: {}, questions: {}, reviews: {} });
   assert.equal(legacy.activeQuiz, null);
+  assert.equal(legacy.lastQuizSelection, null);
+  const withRepeat = a.validBackup({ ...legacy, lastQuizSelection: { chapters: ['2.4'], category: 'Definition', mode: 'due', count: 5 } });
+  assert.equal(withRepeat.lastQuizSelection.category, 'Definition');
+  assert.deepEqual(Array.from(withRepeat.lastQuizSelection.chapters), ['2.4']);
 });
