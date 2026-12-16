@@ -36,7 +36,7 @@ test('app JavaScript, starter data and embedded starter stay in sync', () => {
   new vm.Script(appScript);
   const serviceWorker = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
   new vm.Script(serviceWorker);
-  assert.match(serviceWorker, /axiom-mobile-2026-12-16-v7/);
+  assert.match(serviceWorker, /axiom-mobile-2026-12-16-v8/);
   const embedded = JSON.parse(html.match(/<script id="starter" type="application\/json">([\s\S]*?)<\/script>/)[1]);
   assert.equal(embedded.version, starter.version);
   assert.deepEqual(embedded.concepts.map(x => x.id), starter.concepts.map(x => x.id));
@@ -191,4 +191,31 @@ test('hero state survives backups and older backups receive fresh hero defaults'
   const upgraded = a.validBackup(old);
   assert.equal(upgraded.hero.xp, 0);
   assert.equal(upgraded.hero.settings.animations, true);
+});
+
+test('active quiz snapshots, selected answers, explanation state and selection survive backup restore', () => {
+  const a = api();
+  let state = a.importPack(pack('quiz-save', '1.0.0', [concept('term', '2.4 Normalteiler')], [question('qa', 'term', 'Original question', '2.4 Normalteiler')]), a.empty()).next;
+  const snapshot = { ...state.questions.qa, question: 'Frozen quiz wording' };
+  state.questions.qa.question = 'Updated package wording';
+  state.activeQuiz = {
+    ids: ['qa'], i: 0, correct: 2, incorrect: 1, selected: [1], answered: true, ok: false, order: [1, 0],
+    questions: { qa: snapshot }, concepts: { term: state.concepts.term }, reviewSnapshots: {},
+    selection: { chapters: ['2.4 Normalteiler'], category: 'Zusammenhang', mode: 'due', count: 10 },
+    combo: 1, heroEvent: { kind: 'wrong', xp: 0, combo: 0 }
+  };
+  const restored = a.validBackup(state);
+  assert.equal(restored.activeQuiz.questions.qa.question, 'Frozen quiz wording');
+  assert.deepEqual(Array.from(restored.activeQuiz.order), [1, 0]);
+  assert.deepEqual(Array.from(restored.activeQuiz.selected), [1]);
+  assert.equal(restored.activeQuiz.answered, true);
+  assert.equal(restored.activeQuiz.incorrect, 1);
+  assert.equal(restored.activeQuiz.selection.category, 'Zusammenhang');
+  assert.equal(restored.activeQuiz.combo, 1);
+});
+
+test('legacy backups without an active quiz remain compatible', () => {
+  const a = api();
+  const legacy = a.validBackup({ format: 'axiom-backup-v1', packs: {}, concepts: {}, questions: {}, reviews: {} });
+  assert.equal(legacy.activeQuiz, null);
 });
