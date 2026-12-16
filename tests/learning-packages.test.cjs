@@ -10,7 +10,7 @@ const starter = JSON.parse(fs.readFileSync(path.join(root, 'starter.json'), 'utf
 const schemaDoc = fs.readFileSync(path.join(root, 'LEARNING_PACKAGE_SCHEMA.md'), 'utf8');
 const packageSchema = JSON.parse(schemaDoc.match(/## Maschinenlesbares Schema[\s\S]*?```json\r?\n([\s\S]*?)\r?\n```/)[1]);
 const appScript = html.match(/<script>\s*([\s\S]*?)<\/script>/)[1];
-const packageFunctions = appScript.slice(appScript.indexOf('const empty='), appScript.indexOf('function packageContents'));
+const packageFunctions = appScript.slice(appScript.indexOf('const emptyHero='), appScript.indexOf('function packageContents'));
 
 function api() {
   const context = { FORMAT: 'axiom-pack-v1', starter, Date, Intl, JSON, Set, Object, Array, Number, String, Error };
@@ -36,7 +36,7 @@ test('app JavaScript, starter data and embedded starter stay in sync', () => {
   new vm.Script(appScript);
   const serviceWorker = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
   new vm.Script(serviceWorker);
-  assert.match(serviceWorker, /axiom-mobile-2026-12-16-v6/);
+  assert.match(serviceWorker, /axiom-mobile-2026-12-16-v7/);
   const embedded = JSON.parse(html.match(/<script id="starter" type="application\/json">([\s\S]*?)<\/script>/)[1]);
   assert.equal(embedded.version, starter.version);
   assert.deepEqual(embedded.concepts.map(x => x.id), starter.concepts.map(x => x.id));
@@ -175,4 +175,20 @@ test('backup round-trip preserves package ownership and starter deletion choice'
     reviews: {}
   });
   assert.equal(a.deletePackageFromState(builtIn, starter.id).next.suppressedStarter, true);
+});
+
+test('hero state survives backups and older backups receive fresh hero defaults', () => {
+  const a = api();
+  let state = a.importPack(pack('hero-test', '1.0.0', [concept('hero-term')], [question('hero-question', 'hero-term')]), a.empty()).next;
+  state.hero = { xp: 165, skills: { strength: 10, intelligence: 15, defense: 0, dexterity: 0, magic: 0, endurance: 15 }, totalCorrect: 8, combo: 2, bestCombo: 3, settings: { animations: false, sounds: true } };
+  const restored = a.validBackup(state);
+  assert.equal(restored.hero.xp, 165);
+  assert.equal(restored.hero.skills.endurance, 15);
+  assert.equal(restored.hero.settings.animations, false);
+  assert.equal(restored.hero.settings.sounds, true);
+  const old = { ...state };
+  delete old.hero;
+  const upgraded = a.validBackup(old);
+  assert.equal(upgraded.hero.xp, 0);
+  assert.equal(upgraded.hero.settings.animations, true);
 });
