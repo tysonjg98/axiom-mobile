@@ -2,6 +2,14 @@
 
 Wichtige Änderungen pro veröffentlichter Axiom-Version. Versionsnummern folgen `MAJOR.MINOR.PATCH`.
 
+## 2.7.1 — 17. Dezember 2026
+
+### iOS-Audiofreigabe
+
+- Aktiviert den AudioContext bereits beim Berühren der Audioeinstellungen und spielt angeforderte Quiz-Sounds nach, falls iOS den Context noch freigibt.
+- Ergänzt einen Testton mit Statushinweis zur Diagnose der Audioausgabe.
+- Aktualisiert die Appversion auf 2.7.1 und den Offline-Cache auf v16.
+
 ## 2.7.0 — 17. Dezember 2026
 
 ### Zentrales Offline-Audio

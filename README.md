@@ -1,4 +1,4 @@
-# Axiom Mobile 2.7.0
+# Axiom Mobile 2.7.1
 
 Eine eigenständige, mobil optimierte Progressive Web App (PWA) ohne API, Ollama, Python-Backend, Datenbankserver oder externe Bibliotheken. Das Startpaket enthält 16 Fragen und 10 Begriffe zu Abschnitt 2.4 des Algebra-Skripts von Christoph Schweigert (Stand 21.10.2026), gedruckte Seiten 35–37. Das Skript selbst ist nicht Bestandteil der App.
 
@@ -34,7 +34,7 @@ Laufende Quizrunden werden mit Fragen-Snapshots dauerhaft gespeichert, über Tab
 
 ## Zentrales Audio-System
 
-„Mein Hero“ bietet separate Schalter für Musik, Effekte und Dialogsounds sowie drei Lautstärkeregler. Die Einstellungen werden im lokalen Spielstand gespeichert und kommen in Backups mit. Audio bleibt standardmäßig aus und startet in Safari/iOS erst nach einer Berührung oder Taste.
+„Mein Hero“ bietet separate Schalter für Musik, Effekte und Dialogsounds sowie drei Lautstärkeregler. Die Einstellungen werden im lokalen Spielstand gespeichert und kommen in Backups mit. Audio bleibt standardmäßig aus und startet in Safari/iOS erst nach einer Berührung oder Taste. Der Schalter „Testton abspielen“ prüft die Freigabe und zeigt einen Hinweis, falls der Browser Audio blockiert.
 
 Der AudioManager spielt elf eigene, kompakte 64-kbit/s-Musikschleifen aus `game/audio/` über die Web Audio API ab. Die Service-Worker-Liste lädt sie für Offlinebetrieb vor. Übergänge werden überblendet; bei Hintergrundwechsel oder App-Verlassen pausiert die Wiedergabe. Kurze Antwort-, Navigations-, Dialog-, Kampf-, Level-, Quest-, Sieg- und Niederlageeffekte erzeugt der AudioManager lokal mit Web Audio. IDs für Story-Szenen und verfügbare Tracks/Effekte stehen in [LEARNING_PACKAGE_SCHEMA.md](LEARNING_PACKAGE_SCHEMA.md).
 
