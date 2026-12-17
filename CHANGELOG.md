@@ -2,6 +2,16 @@
 
 Wichtige Änderungen pro veröffentlichter Axiom-Version. Versionsnummern folgen `MAJOR.MINOR.PATCH`.
 
+## 2.6.0 — 17. Dezember 2026
+
+### Kapitel-1-Storypaket und Importkompatibilität
+
+- Der normale JSON-Import akzeptiert jetzt auch Story-only-Pakete und einzelne `axiom-story-v1`-Dateien. Story-only-Pakete hinterlegen keine leeren Lernpakete und verändern keine vorhandenen Fragen, Begriffe, Reviews oder Spielstände.
+- Überführt das gelieferte Story-Erstellungsformat in die kanonische Schnittstelle, einschließlich `challenge`-Fragen, Antwortnotizen und numerischen Versionsnummern. Kapitel 1.1, 1.2 und 1.3 werden anhand der Namen aus dem Paket zugeordnet.
+- Ergänzt passende lokale Pixel-Art-Orte und eigenständige Figuren für Ruinen, Archiv und Schmiede. Erzählertexte, Dialoge, Formeln, mathematische Erklärungen, Anwendungshinweise und Quellen bleiben erhalten.
+- Ergänzt das importierbare Beispielpaket mit drei Geschichten, 24 Szenen und elf Verständnisfragen. Das Storyformat und die erlaubte Story-only-Paketform sind in [LEARNING_PACKAGE_SCHEMA.md](LEARNING_PACKAGE_SCHEMA.md) dokumentiert.
+- Die sichtbare Appversion wurde auf 2.6.0 und der Offline-Cache auf v13 aktualisiert. Automatisierte Inhalts-/Rendererprüfungen laufen lokal; echtes iPhone-/Safari-Verhalten und Offline-Neuinstallation müssen auf einem Gerät geprüft werden.
+
 ## 2.5.0 — 17. Dezember 2026
 
 ### Story-Modus – Die Chroniken der Algebra

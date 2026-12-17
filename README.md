@@ -1,4 +1,4 @@
-# Axiom Mobile 2.5.0
+# Axiom Mobile 2.6.0
 
 Eine eigenständige, mobil optimierte Progressive Web App (PWA) ohne API, Ollama, Python-Backend, Datenbankserver oder externe Bibliotheken. Das Startpaket enthält 16 Fragen und 10 Begriffe zu Abschnitt 2.4 des Algebra-Skripts von Christoph Schweigert (Stand 21.10.2026), gedruckte Seiten 35–37. Das Skript selbst ist nicht Bestandteil der App.
 
@@ -30,9 +30,9 @@ Laufende Quizrunden werden mit Fragen-Snapshots dauerhaft gespeichert, über Tab
 
 ## Story-Modus
 
-Auf der Weltkarte öffnet jeder Unterkapitel-Ort seine importierten Geschichten. Storys können im Importbereich unabhängig von Fragen und Begriffen ausgewählt werden. Beim Story-Import genügt eine Datei im Format `axiom-story-v1` oder ein Lernpaket mit optionalem Feld `stories`; eine höhere Story-Version aktualisiert nur diese Geschichte. Pause, aktuelle Szene und Verständnisfragen werden lokal gespeichert und mit dem üblichen Backup gesichert.
+Auf der Weltkarte öffnet jeder Unterkapitel-Ort seine importierten Geschichten. Einzelne Stories (`axiom-story-v1`), Lernpakete mit `stories` und Story-only-Pakete mit leeren `concepts`/`questions` können über den normalen JSON-Import hinzugefügt werden. Eine höhere Story-Version aktualisiert nur diese Geschichte. Pause, aktuelle Szene und Verständnisfragen werden lokal gespeichert und mit dem üblichen Backup gesichert. Ein Beispiel für Kapitel 1 steht in [`examples/algebra-kapitel-1-storypaket.json`](examples/algebra-kapitel-1-storypaket.json).
 
-Das Format ist in [LEARNING_PACKAGE_SCHEMA.md](LEARNING_PACKAGE_SCHEMA.md) dokumentiert. Das kleine [Beispielpaket](examples/axiom-story-example.json) zeigt die Schnittstelle, es ist keine vollständige Algebra-Kampagne.
+Das Format ist in [LEARNING_PACKAGE_SCHEMA.md](LEARNING_PACKAGE_SCHEMA.md) dokumentiert. Das kompakte [Einzelbeispiel](examples/axiom-story-example.json) zeigt die Schnittstelle. Das [Kapitel-1-Storypaket](examples/algebra-kapitel-1-storypaket.json) enthält die ersten drei Algebra-Abenteuer; es deckt nicht den gesamten Kurs ab.
 
 ## Lernfortschritt und Datenschutz
 

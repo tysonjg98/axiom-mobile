@@ -132,9 +132,14 @@ test('schema and sample files document both story import formats and remain vali
   const standaloneSchema = JSON.parse(fs.readFileSync(path.join(root, 'schemas', 'axiom-story-v1.schema.json'), 'utf8'));
   assert.ok(packageSchema.properties.stories);
   assert.ok(packageSchema.$defs.story.properties.scenes);
+  assert.ok(packageSchema.anyOf.some(condition => condition.properties?.stories?.minItems === 1), 'story-only packages are documented');
+  assert.ok(packageSchema.$defs.storyScene.properties.application, 'applications are part of the portable scene schema');
   assert.equal(standaloneSchema.properties.format.const, 'axiom-story-v1');
+  assert.ok(standaloneSchema.$defs.storyQuestion.properties.optionNotes);
   assert.equal(systemSafeStory(sample), true);
-  assert.ok(fs.readFileSync(path.join(root, 'sw.js'), 'utf8').includes('./examples/axiom-story-example.json'));
+  const serviceWorker = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
+  assert.ok(serviceWorker.includes('./examples/axiom-story-example.json'));
+  assert.ok(serviceWorker.includes('./examples/algebra-kapitel-1-storypaket.json'));
 });
 
 function systemSafeStory(story) {

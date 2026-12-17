@@ -197,6 +197,15 @@
           },
           "uniqueItems": true
         },
+        "optionNotes": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 4,
+          "items": {
+            "$ref": "#/$defs/text"
+          },
+          "description": "Optionale individuelle Erklärung zu jeder Antwortoption; Länge muss der Optionenliste entsprechen."
+        },
         "explanation": {
           "$ref": "#/$defs/text"
         }
@@ -212,6 +221,9 @@
       "properties": {
         "id": {
           "$ref": "#/$defs/id"
+        },
+        "title": {
+          "$ref": "#/$defs/text"
         },
         "backgroundId": {
           "$ref": "#/$defs/id"
@@ -231,6 +243,12 @@
         },
         "mathematicalExplanation": {
           "type": "string"
+        },
+        "application": {
+          "$ref": "#/$defs/text"
+        },
+        "source": {
+          "$ref": "#/$defs/text"
         },
         "formulas": {
           "type": "array",
