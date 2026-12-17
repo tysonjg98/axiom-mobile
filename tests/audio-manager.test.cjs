@@ -119,10 +119,11 @@ test('story scene audio is triggered once per visit and settings can pause/resum
 });
 
 test('compressed original tracks are present and cached by the service worker', () => {
+  const { manager } = audioApi();
   const serviceWorker = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
-  assert.match(serviceWorker, /axiom-mobile-2026-12-17-v17/);
+  assert.match(serviceWorker, /axiom-mobile-2026-12-17-v18/);
   const app = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-  assert.match(app, /VERSION 2\.7\.2/);
+  assert.match(app, /VERSION 2\.7\.3/);
   assert.match(app, /game\/audio-manager\.js/);
   assert.match(app, /data-audio-setting="music"/);
   assert.match(app, /data-audio-setting="dialogueSounds"/);
@@ -130,8 +131,10 @@ test('compressed original tracks are present and cached by the service worker', 
   assert.match(app, /button\('Testton abspielen','audio-test'/);
   assert.match(app, /syncAudioScene\(\)/);
   assert.match(serviceWorker, /\.\/game\/audio-manager\.js/);
+  assert.equal(manager.MUSIC['main-menu'], './game/audio/fantasy-orchestral-theme-v1.mp3');
   for (const id of ['main-menu', 'world-map', 'hero', 'region-ruins', 'region-frostpeak', 'region-emberfoundry', 'region-moonarchive', 'story', 'boss', 'victory', 'defeat']) {
-    const file = fs.readFileSync(path.join(root, 'game', 'audio', `${id}.mp3`));
+    const relative = manager.MUSIC[id].replace('./game/audio/', '');
+    const file = fs.readFileSync(path.join(root, 'game', 'audio', relative));
     assert.ok(file.length > 1000 && file.length < (id === 'main-menu' ? 5_000_000 : 150_000), `${id} is compact MP3 audio`);
     if (id === 'main-menu') assert.equal(file.subarray(0, 3).toString('ascii'), 'ID3', 'the provided theme is installed as the menu and quiz track');
     else {

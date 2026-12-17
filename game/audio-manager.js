@@ -1,7 +1,7 @@
 /* Central offline audio service: decoded local music loops and synthesized UI/combat cues. */
 globalThis.AxiomAudioManager = (() => {
   const MUSIC = Object.freeze({
-    'main-menu': './game/audio/main-menu.mp3',
+    'main-menu': './game/audio/fantasy-orchestral-theme-v1.mp3',
     'world-map': './game/audio/world-map.mp3',
     hero: './game/audio/hero.mp3',
     'region-ruins': './game/audio/region-ruins.mp3',

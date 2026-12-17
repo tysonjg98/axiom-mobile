@@ -2,6 +2,13 @@
 
 Wichtige Änderungen pro veröffentlichter Axiom-Version. Versionsnummern folgen `MAJOR.MINOR.PATCH`.
 
+## 2.7.3 — 17. Dezember 2026
+
+### Cache-sicherer Musikwechsel
+
+- Lädt die neue Menü- und Quizmusik unter einer eigenen, versionierten URL, damit Browser- und PWA-Caches nicht die frühere Datei wiederverwenden.
+- Erhöht den Service-Worker-Cache auf v18.
+
 ## 2.7.2 — 17. Dezember 2026
 
 ### Neue Menü- und Quizmusik
