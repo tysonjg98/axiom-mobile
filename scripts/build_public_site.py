@@ -176,7 +176,7 @@ def build(output: Path, base_path: str) -> None:
     copy_whitelisted_app(output)
     (output / ".nojekyll").write_text("", encoding="utf-8")
 
-    docs_dir = output / "docs"
+    docs_dir = output / "project-context"
     docs_dir.mkdir()
     present = [name for name in DOCUMENTS if (ROOT / name).is_file()]
     missing = [name for name in DOCUMENTS if not (ROOT / name).is_file()]
