@@ -82,19 +82,20 @@ test('navigation, opt-out controls, offline visuals and backup integration are p
   assert.match(html, /Bosskampf konfigurieren/);
   assert.match(html, /battle-arena-canvas/);
   assert.match(html, /clean\.hero=validHero\(b\.hero\)/);
-  assert.match(html, /VERSION 2\.7\.0/);
+  assert.match(html, /VERSION 2\.7\.1/);
   const sw = fs.readFileSync(path.join(__dirname, '..', 'sw.js'), 'utf8');
-  assert.match(sw, /axiom-mobile-2026-12-17-v15/);
+  assert.match(sw, /axiom-mobile-2026-12-17-v16/);
 });
 
 test('Hero page renders the pixel character, XP progress, skills and the boss arena entry', () => {
   const context = { Math, Date, String, Number, AxiomPixelAssets: { bossesMeta: {} }, AxiomRpgState: { achievements: () => [] }, AxiomPixelGame: { mount() { return { destroy() {} }; } } };
   vm.createContext(context);
-  vm.runInContext(`let heroTransition=null,heroView='home',tab='hero',state={hero:{xp:0,skills:{strength:0,intelligence:0,defense:0,dexterity:0,magic:0,endurance:0},totalCorrect:0,combo:0,bestCombo:0,settings:{animations:true,sounds:false}},battle:null},view={innerHTML:''},pixelSceneHandle=null;function title(label,headline,sub){return '<h1>'+headline+'</h1>'}function button(text,action){return '<button data-action="'+action+'">'+text+'</button>'}function $(selector){return {}}function mountPixelCanvas(){}${heroFunctions}${heroUiFunctions};heroPage();globalThis.markup=view.innerHTML;`, context);
+  vm.runInContext(`let heroTransition=null,heroView='home',tab='hero',notice='',state={hero:{xp:0,skills:{strength:0,intelligence:0,defense:0,dexterity:0,magic:0,endurance:0},totalCorrect:0,combo:0,bestCombo:0,settings:{animations:true,sounds:false}},battle:null},view={innerHTML:''},pixelSceneHandle=null;function title(label,headline,sub){return '<h1>'+headline+'</h1>'}function button(text,action){return '<button data-action="'+action+'">'+text+'</button>'}function alertHtml(){return ''}function $(selector){return {}}function mountPixelCanvas(){}${heroFunctions}${heroUiFunctions};heroPage();globalThis.markup=view.innerHTML;`, context);
   assert.match(context.markup, /id="hero-pixel-canvas"/);
   assert.match(context.markup, /role="progressbar"/);
   assert.match(context.markup, /Fähigkeiten/);
   assert.match(context.markup, /Bosskampf/);
   assert.match(context.markup, /data-action="battle-setup"/);
   assert.match(context.markup, /data-hero-setting="sounds"/);
+  assert.match(context.markup, /data-action="audio-test"/);
 });

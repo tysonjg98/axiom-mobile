@@ -28,12 +28,14 @@ class FakeContext {
 }
 
 function audioApi() {
+  const listeners = new Map();
   const context = {
-    fetch: async () => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(16) })
+    fetch: async () => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(16) }),
+    document: { addEventListener: (type, handler) => listeners.set(type, handler) }
   };
   vm.createContext(context);
   vm.runInContext(fs.readFileSync(path.join(root, 'game', 'audio-manager.js'), 'utf8'), context);
-  return { manager: context.AxiomAudioManager, audio: context.AxiomAudioManager.create({ AudioContext: FakeContext }) };
+  return { manager: context.AxiomAudioManager, audio: context.AxiomAudioManager.create({ AudioContext: FakeContext }), listeners };
 }
 
 test('audio catalog covers app scenes and each world has a local regional track', () => {
@@ -80,6 +82,26 @@ test('effects and dialogue have independent switches and volume controls', async
   assert.equal(audio.state().settings.dialogueVolume, .2);
 });
 
+test('touching audio settings unlocks iOS audio before a switch changes from off to on', async () => {
+  const { audio, listeners } = audioApi();
+  audio.configure({ sounds: false, music: false, dialogueSounds: false });
+  listeners.get('pointerdown')({ target: { closest: selector => selector === '.audio-settings' ? {} : null } });
+  audio.configure({ sounds: true, music: true });
+  await audio.unlock();
+  assert.equal(audio.state().contextState, 'running');
+  assert.equal(audio.playEffect('answer-correct'), true);
+  assert.equal(audio.state().currentTrack, 'main-menu');
+});
+
+test('an effect requested during iOS context resume plays once resume completes', async () => {
+  const { audio } = audioApi();
+  audio.configure({ sounds: true });
+  assert.equal(audio.playEffect('answer-correct'), true, 'the cue is queued during context activation');
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(audio.state().contextState, 'running');
+  assert.equal(FakeContext.last.oscillators.length, 2);
+});
+
 test('story scene audio is triggered once per visit and settings can pause/resume music', async () => {
   const { audio } = audioApi();
   audio.configure({ sounds: true, dialogueSounds: true, music: true });
@@ -98,13 +120,14 @@ test('story scene audio is triggered once per visit and settings can pause/resum
 
 test('compressed original tracks are present and cached by the service worker', () => {
   const serviceWorker = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
-  assert.match(serviceWorker, /axiom-mobile-2026-12-17-v15/);
+  assert.match(serviceWorker, /axiom-mobile-2026-12-17-v16/);
   const app = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-  assert.match(app, /VERSION 2\.7\.0/);
+  assert.match(app, /VERSION 2\.7\.1/);
   assert.match(app, /game\/audio-manager\.js/);
   assert.match(app, /data-audio-setting="music"/);
   assert.match(app, /data-audio-setting="dialogueSounds"/);
   assert.match(app, /data-audio-setting="musicVolume"/);
+  assert.match(app, /button\('Testton abspielen','audio-test'/);
   assert.match(app, /syncAudioScene\(\)/);
   assert.match(serviceWorker, /\.\/game\/audio-manager\.js/);
   for (const id of ['main-menu', 'world-map', 'hero', 'region-ruins', 'region-frostpeak', 'region-emberfoundry', 'region-moonarchive', 'story', 'boss', 'victory', 'defeat']) {

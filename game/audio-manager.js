@@ -218,8 +218,14 @@ globalThis.AxiomAudioManager = (() => {
     function playEffect(id) {
       const alias = ({ correct: 'answer-correct', wrong: 'answer-wrong', levelup: 'level-up', 'quest': 'quest-complete', unlock: 'item-unlock' })[id] || id;
       const effect = EFFECTS[alias];
-      if (!effect || !context || context.state !== 'running') return false;
+      if (!effect) return false;
       if (effect.channel === 'dialogue' ? !settings.dialogueSounds : !settings.sounds) return false;
+      if (!context || context.state !== 'running') {
+        // Safari may still be resuming the context when the click handler asks for a cue.
+        // Queue that cue behind resume so the first answer sound is not silently discarded.
+        void unlock().then(running => { if (running) playEffect(alias); });
+        return true;
+      }
       const bus = effect.channel === 'dialogue' ? dialogueBus : effectsBus, now = context.currentTime + .006;
       for (const [frequency, offset, duration, waveform] of effect.tones) {
         const oscillator = context.createOscillator(), envelope = context.createGain(), start = now + offset;
@@ -245,7 +251,10 @@ globalThis.AxiomAudioManager = (() => {
       if (hasDialogue) playEffect(audio.dialogueEffectId || 'dialogue');
     }
 
-    const onGesture = () => { if (settings.music || settings.sounds || settings.dialogueSounds) void unlock(); };
+    const onGesture = event => {
+      const audioControl = event?.target?.closest?.('.audio-settings');
+      if (settings.music || settings.sounds || settings.dialogueSounds || audioControl) void unlock();
+    };
     if (typeof document !== 'undefined') {
       document.addEventListener('pointerdown', onGesture, { passive: true });
       document.addEventListener('touchend', onGesture, { passive: true });
