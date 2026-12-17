@@ -2,6 +2,15 @@
 
 Wichtige Änderungen pro veröffentlichter Axiom-Version. Versionsnummern folgen `MAJOR.MINOR.PATCH`.
 
+## 2.6.1 — 17. Dezember 2026
+
+### iOS-Storyimport
+
+- Ergänzt einen `FileReader`-Fallback für lokale JSON-Dateien in Safari und zeigt bei nicht verfügbaren iCloud-/Dateien-App-Dateien einen konkreten Hinweis.
+- Fügt in Axiom einen direkten Import des Kapitel-1-Storypakets hinzu. Er lädt die bereits offline gecachte Datei und umgeht die iOS-Dateiauswahl für dieses Paket.
+- Aktualisiert die sichtbare Appversion auf 2.6.1 und den Offline-Cache auf v14.
+- Datei-Lesefallback und direkter Storyimport sind automatisiert geprüft. Eine echte Geräteprüfung auf iPhone/Safari steht weiterhin aus.
+
 ## 2.6.0 — 17. Dezember 2026
 
 ### Kapitel-1-Storypaket und Importkompatibilität

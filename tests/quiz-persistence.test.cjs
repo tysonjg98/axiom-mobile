@@ -46,7 +46,7 @@ test('dashboard offers resume and the service worker cache is versioned', () => 
   assert.match(script, /quiz-termination/);
   assert.match(script, /state\.activeQuiz\?`<section class="card quiz-termination"/);
   const sw = fs.readFileSync(path.join(__dirname, '..', 'sw.js'), 'utf8');
-  assert.match(sw, /axiom-mobile-2026-12-17-v13/);
+  assert.match(sw, /axiom-mobile-2026-12-17-v14/);
 });
 
 test('pause saves the round and keeps reviews and Hero XP intact', () => {
