@@ -18,6 +18,10 @@ Ein möglicher kostenloser Weg ist GitHub Pages:
 4. iPhone/iPad: URL in Safari öffnen → Teilen → Zum Home-Bildschirm → ggf. „Als Web-App öffnen“ aktivieren → Hinzufügen. Android: im Browser-Menü „App installieren“ oder „Zum Startbildschirm hinzufügen“. Menütexte sind versionsabhängig.
 5. App einmal vollständig laden, dann Flugmodus einschalten und erneut öffnen, um die Offline-Funktion auf dem eigenen Gerät zu prüfen.
 
+## Öffentliche Projektdokumentation
+
+Die statischen HTML-Dokumente sind unter [tysonjg98.github.io/axiom-mobile/docs](https://tysonjg98.github.io/axiom-mobile/docs/) abrufbar. GitHub Actions rendert bei jedem Commit auf `main` die vorhandenen Projektquellen `LEARNING_PACKAGE_SCHEMA.md`, `AGENTS.md`, `PROJECT_STATUS.md`, `RPG_ROADMAP.md`, `CHANGELOG.md` und `README.md` direkt ins Pages-Artefakt. Nicht vorhandene Dateien werden übersprungen. Die Dokumentseiten enthalten Commit-ID und Commit-Datum, benötigen kein clientseitiges JavaScript und werden nicht separat gepflegt. Der Pages-Build veröffentlicht nur die App-Dateien, die beiden öffentlichen Beispielpakete, das Storyschema und diese ausgewählten Dokumente; persönliche Backups und lokale Lernstände gehören nicht zum Build.
+
 ## Neue Fragen und Begriffe
 
 ChatGPT im Algebra-Projekt z. B. beauftragen: „Erstelle mir ein Axiom-Lernpaket im Format axiom-pack-v1 zu Kapitel 2.5 meines Skripts: 30 Fragen, Definitionen, Intuition, Beweisideen, Beispiele, typische Fehler und Verknüpfungen. Nutze das Skript und liefere eine JSON-Datei.“
