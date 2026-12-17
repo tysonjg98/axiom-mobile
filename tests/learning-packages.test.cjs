@@ -16,10 +16,13 @@ function api() {
   const rpgContext = {};
   vm.createContext(rpgContext);
   vm.runInContext(fs.readFileSync(path.join(root, 'game', 'rpg-state.js'), 'utf8'), rpgContext);
-  const context = { FORMAT: 'axiom-pack-v1', starter, Date, Intl, JSON, Set, Object, Array, Number, String, Error, AxiomRpgState: rpgContext.AxiomRpgState, AxiomPixelAssets: { bossesMeta: { frostwarden: {} } }, AxiomCombat: { LEVELS: { normal: { bossHp: 150 }, beginner: { bossHp: 100 }, hard: { bossHp: 200 }, legendary: { bossHp: 300 } } } };
+  const storyContext = {};
+  vm.createContext(storyContext);
+  vm.runInContext(fs.readFileSync(path.join(root, 'game', 'story-system.js'), 'utf8'), storyContext);
+  const context = { FORMAT: 'axiom-pack-v1', starter, Date, Intl, JSON, Set, Object, Array, Number, String, Error, AxiomRpgState: rpgContext.AxiomRpgState, AxiomStorySystem: storyContext.AxiomStorySystem, AxiomPixelAssets: { bossesMeta: { frostwarden: {} } }, AxiomCombat: { LEVELS: { normal: { bossHp: 150 }, beginner: { bossHp: 100 }, hard: { bossHp: 200 }, legendary: { bossHp: 300 } } } };
   vm.createContext(context);
   vm.runInContext('let state;', context);
-  vm.runInContext(`${packageFunctions};globalThis.packageApi={empty,importPack,deletePackageFromState,validBackup};`, context);
+  vm.runInContext(`${packageFunctions};globalThis.packageApi={empty,importPack,deletePackageFromState,validBackup,stories:AxiomStorySystem,rpg:AxiomRpgState};`, context);
   return context.packageApi;
 }
 
@@ -39,12 +42,13 @@ test('app JavaScript, starter data and embedded starter stay in sync', () => {
   new vm.Script(appScript);
   const serviceWorker = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
   new vm.Script(serviceWorker);
-  assert.match(serviceWorker, /axiom-mobile-2026-12-17-v11/);
+  assert.match(serviceWorker, /axiom-mobile-2026-12-17-v12/);
   const embedded = JSON.parse(html.match(/<script id="starter" type="application\/json">([\s\S]*?)<\/script>/)[1]);
   assert.equal(embedded.version, starter.version);
   assert.deepEqual(embedded.concepts.map(x => x.id), starter.concepts.map(x => x.id));
   assert.deepEqual(embedded.questions.map(x => x.id), starter.questions.map(x => x.id));
   assert.ok(packageSchema.properties.version);
+  assert.ok(packageSchema.properties.stories, 'stories are an optional package field');
 });
 
 test('appending changed content requires a higher package version and preserves matching reviews', () => {
@@ -56,6 +60,46 @@ test('appending changed content requires a higher package version and preserves 
   state = a.importPack(pack('chapter-a', '1.1.0', [concept('a')], [question('qa', 'a', 'Revised')]), state).next;
   assert.equal(state.reviews.qa.tries, 4);
   assert.equal(state.questions.qa.question, 'Revised');
+});
+
+test('optional stories import with packages and independent Story updates preserve quiz reviews', () => {
+  const a = api();
+  const story = JSON.parse(fs.readFileSync(path.join(root, 'examples', 'axiom-story-example.json'), 'utf8').replace(/^\uFEFF/, ''));
+  const basePack = pack('chapter-a', '1.0.0', [concept('a', story.chapter)], [question('qa', 'a', 'Frage A', story.chapter)]);
+  let state = a.importPack(basePack, a.empty()).next;
+  state.reviews.qa = { tries: 3, correct: 2, streak: 1, due: 123 };
+  const embedded = { ...story };
+  delete embedded.format;
+  const withStory = { ...basePack, stories: [embedded] };
+  state = a.importPack(withStory, state).next;
+  assert.equal(state.packs['chapter-a'].version, '1.0.0', 'story versioning stays independent of package versioning');
+  assert.equal(state.stories[story.id].title, story.title);
+  assert.equal(state.reviews.qa.tries, 3);
+
+  const update = { ...story, version: '1.0.1', title: 'Aktualisierte Beispielgeschichte' };
+  const imported = a.stories.importDocument(update, state.stories);
+  state.stories = imported.stories;
+  assert.equal(imported.updated, 1);
+  assert.equal(state.stories[story.id].title, update.title);
+  assert.equal(state.reviews.qa.correct, 2);
+  assert.throws(() => a.stories.importDocument({ ...update, title: 'Unversioniert geändert' }, state.stories), /höhere Versionsnummer/);
+});
+
+test('legacy backups gain a Story library while Story progress and imported stories round-trip', () => {
+  const a = api();
+  const story = JSON.parse(fs.readFileSync(path.join(root, 'examples', 'axiom-story-example.json'), 'utf8').replace(/^\uFEFF/, ''));
+  const old = a.validBackup({ format: 'axiom-backup-v1', packs: {}, concepts: {}, questions: {}, reviews: {} });
+  assert.deepEqual(Object.keys(old.stories), []);
+  const storedStory = { ...story };
+  delete storedStory.format;
+  const backup = a.validBackup({
+    format: 'axiom-backup-v1', packs: {}, concepts: {}, questions: {}, reviews: {},
+    stories: { [story.id]: storedStory },
+    rpg: { storyProgress: { [story.id]: { storyVersion: '1.0.0', status: 'paused', currentSceneId: 'gate', visitedSceneIds: ['gate'], answers: { 'gate-check': { selected: [0], correct: true, attempts: 1 } }, updatedAt: 123 } } }
+  });
+  assert.equal(backup.stories[story.id].id, story.id);
+  assert.equal(backup.rpg.storyProgress[story.id].currentSceneId, 'gate');
+  assert.equal(backup.rpg.storyProgress[story.id].answers['gate-check'].correct, true);
 });
 
 test('package library renders version, chapter, import date, question count and actions', () => {

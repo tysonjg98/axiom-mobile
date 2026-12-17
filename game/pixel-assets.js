@@ -4,6 +4,11 @@ globalThis.AxiomPixelAssets = Object.freeze({
   hero: [
     '......HHHH......','.....HHhhHH.....','....HHHHHhHH....','....HSSSSSSSH...','...HSSSEESSSSH..','...HSSSSSSSSSH..','....HSSmmSSH....','.....SSSSSS......','....TTTTTTTT....','...TTTTTTTTTTT..','...TCTTTTTTCT...','....TTTYYTTT.....','.....BBBBBB......','.....PPPPPP......','....PPPPPPPP.....','....PPPPPPPP.....','....GG....GG.....','...GGG....GGG....','...GGG....GGG....','...GGG....GGG....'
   ],
+  characters: {
+    archivist: [
+      '......WWWW......','.....WPPPPW.....','....WPPHHPPW....','...WPPHEEPPPW...','...WPPHHHHPPPW..','....WPPYYPPW....','.....WPPPPW.....','......WWWW......','.....BBBBBB.....','....BBBBBBBB....','...BBBTBBTBBB...','...BBTTTTTTBB...','....BBBBBBBB....','.....RRRRRR.....','....RRRRRRRR....','....RRR..RRR....','...RRR....RRR...','...RRR....RRR...','...GGG....GGG...','...GGG....GGG...'
+    ]
+  },
   bosses: {
     frostwarden: [
       '....C......C....','...CCC....CCC...','....CH....HC....','...CCHHHHHHCC...','....HBBBBBBH....','...HBBEEEEBBH...','...HBBEWWEBBH...','....HBBBBBBH....','.....BMMMMB......','....BBBBBBBB....','...BBBRBBRBBB...','..BBBBRRRRBBBB..','...BBRRRRRRBB....','....RRRRRRRR.....','....RRR..RRR.....','...RRR....RRR....','...CCC....CCC....','..CC......CC......','..CC......CC......','..CC......CC......'
@@ -17,6 +22,7 @@ globalThis.AxiomPixelAssets = Object.freeze({
   },
   palettes: {
     hero: { H:'#202b43', h:'#435275', S:'#f2c7a2', E:'#182238', m:'#b75e65', T:'#476f85', t:'#314d68', C:'#72d9c2', B:'#d69a58', P:'#33445f', G:'#172436', Y:'#f6d372' },
+    archivist: { W:'#ffe9a8', P:'#65445b', H:'#342b47', E:'#182638', Y:'#f6d372', B:'#8d6856', T:'#6e7184', R:'#bd7180', G:'#25293a' },
     frostwarden: { C:'#79d9ee', H:'#224b70', B:'#102941', E:'#122238', W:'#f2fbff', m:'#b7e9f1', R:'#397da2' },
     mothscribe: { W:'#ffe9a8', P:'#543663', H:'#392748', E:'#211c35', V:'#e98aaa', Y:'#ffd477', R:'#a95383' },
     ironmonger: { M:'#c2d0cb', H:'#647e7c', E:'#152b35', V:'#f9c956', Y:'#f9c956', R:'#a8584e' }

@@ -2,6 +2,16 @@
 
 Wichtige Änderungen pro veröffentlichter Axiom-Version. Versionsnummern folgen `MAJOR.MINOR.PATCH`.
 
+## 2.5.0 — 17. Dezember 2026
+
+### Story-Modus – Die Chroniken der Algebra
+
+- Ergänzt ein optionales, versioniertes Storyformat in Lernpaketen und den separaten Import einzelner Storydateien. Bestehende axiom-pack-v1-Pakete bleiben kompatibel; Stories lassen sich ohne Änderung der Fragen, Begriffe, Paketversion oder Reviews aktualisieren.
+- Fügt auf der Weltkarte pro Unterkapitel den Story-Zugang hinzu. Ein lokaler Pixel-Art-Visual-Novel-Reader zeigt Dialoge, Erzählertexte, mathematische Erkenntnisse, Formeln, Lexikonlinks, Quizverweise und interaktive Verständnisfragen.
+- Speichert gelesene Szenen, Pausen, Verständnisfragen und einmalige Story-XP-Belohnungen im RPG-Spielstand und im Backup. Gelesene Szenen sind erneut aufrufbar.
+- Dokumentiert das Storyformat in [LEARNING_PACKAGE_SCHEMA.md](LEARNING_PACKAGE_SCHEMA.md) und liefert ein kleines Formatbeispiel in [examples/axiom-story-example.json](examples/axiom-story-example.json). Es wurde keine vollständige Algebra-Kampagne ergänzt.
+- Aktualisiert den Service-Worker-Cache auf v12. Tests, Syntax- und JSON-Prüfungen bestehen; echte iPhone-/Safari-/Offline-Tests bleiben auf einem Gerät zu verifizieren.
+
 ## 2.4.0 — 17. Dezember 2026
 
 ### RPG-Grundlage und Weltkarte

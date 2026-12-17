@@ -57,6 +57,16 @@ test('non-Algebra courses retain imported region labels and every place remains 
   assert.equal(region.locations[0].accessible, true);
 });
 
+test('imported stories attach to matching lecture and chapter places and expose saved progress', () => {
+  const world = api(), story = { id: 'group-gate', version: '1.0.0', lecture: 'Algebra', chapter: '2.4 Normalteiler', title: 'Das Archivtor', scenes: [{ id: 'gate' }] };
+  const map = world.build(courses, [], {}, 100, [story], { 'group-gate': { status: 'paused', currentSceneId: 'gate', visitedSceneIds: ['gate'] } });
+  const place = map[0].regions[0].locations.find(item => item.label === '2.4 Normalteiler');
+  assert.equal(place.storyCount, 1);
+  assert.equal(place.stories[0].status, 'paused');
+  assert.equal(place.stories[0].visitedCount, 1);
+  assert.equal(map[0].regions[0].locations.find(item => item.label === '2.5 Quotienten').storyCount, 0);
+});
+
 test('map view renders chapter routes and selected place actions from the generated model', () => {
   const world = api(), view = { innerHTML: '' }, canvas = {}, courseSelect = {};
   const coursesInput = [{ label: 'Algebra', tree: [{ path: '2', label: '2 Gruppen', chapters: [], children: [{ path: '2.4', label: '2.4 Normalteiler', chapters: ['2.4 Normalteiler'], children: [] }] }] }];
@@ -65,6 +75,7 @@ test('map view renders chapter routes and selected place actions from the genera
   let mounted = null, saves = 0;
   const app = {
     courses: coursesInput, questions: [{ id: 'q1', concept: 'n', chapter: '2.4 Normalteiler' }], reviews: {}, now: 100,
+    stories: [{ id: 'story-a', version: '1.0.0', lecture: 'Algebra', chapter: '2.4 Normalteiler', title: 'Das Archivtor', scenes: [{ id: 'gate' }] }], storyProgress: { 'story-a': { status: 'paused', visitedSceneIds: ['gate'], currentSceneId: 'gate' } },
     state, selection: state.rpg.map, view, title: (_a, title) => `<h1>${title}</h1>`,
     button: (label, action) => `<button data-action="${action}">${label}</button>`,
     esc: value => String(value), $: selector => selector === '#map-course' ? courseSelect : canvas,
@@ -80,9 +91,10 @@ test('map view renders chapter routes and selected place actions from the genera
   state.rpg.map = { course: regions[0].id, region: regions[0].regions[0].id, location: regions[0].regions[0].locations[0].id };
   app.selection = state.rpg.map;
   world.renderPage(app);
-  assert.match(view.innerHTML, /Quiz starten/);
-  assert.match(view.innerHTML, /Lexikon öffnen/);
-  assert.match(view.innerHTML, /Bosskampf starten/);
+  assert.match(view.innerHTML, /Geschichte fortsetzen/);
+  assert.match(view.innerHTML, /data-action="map-lexicon">Lexikon/);
+  assert.match(view.innerHTML, /data-action="map-quiz">Training/);
+  assert.match(view.innerHTML, /data-action="map-boss">Bosskampf/);
 });
 
 test('map view exposes actions for the existing learning systems and local assets', () => {
@@ -91,7 +103,8 @@ test('map view exposes actions for the existing learning systems and local asset
   assert.match(html, /openMapLocation\('quiz'\)/);
   assert.match(html, /openMapLocation\('lexicon'\)/);
   assert.match(html, /openMapLocation\('boss'\)/);
+  assert.match(html, /openMapLocation\('story'\)/);
   assert.match(fs.readFileSync(path.join(root, 'game', 'world-map.js'), 'utf8'), /Alle importierten Lernorte sind frei zugänglich/);
   const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
-  for (const asset of ['./game/rpg-state.js', './game/world-map.js']) assert.ok(sw.includes(asset));
+  for (const asset of ['./game/rpg-state.js', './game/world-map.js', './game/story-system.js', './game/story-ui.js', './game/story-controller.js']) assert.ok(sw.includes(asset));
 });

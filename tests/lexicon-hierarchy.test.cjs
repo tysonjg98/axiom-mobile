@@ -68,7 +68,7 @@ test('lexicon keeps open navigation state separately and updates the service wor
   assert.match(html, /<details class="lexicon-level lexicon-course"/);
   assert.match(html, /min-height:50px/);
   const serviceWorker = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
-  assert.match(serviceWorker, /axiom-mobile-2026-12-17-v11/);
+  assert.match(serviceWorker, /axiom-mobile-2026-12-17-v12/);
 });
 
 test('new lexicon sessions render only closed lecture rows until a user opens them', () => {

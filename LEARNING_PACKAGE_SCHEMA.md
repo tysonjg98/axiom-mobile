@@ -1,6 +1,6 @@
 # Axiom Learning Package Schema
 
-Format `axiom-pack-v1` – kompatibel mit Axiom Mobile 1.2.0. Jedes neue Paket soll eine SemVer-Version wie `1.0.0` enthalten; ältere Pakete ohne Versionsfeld werden als `1.0.0` behandelt.
+Format `axiom-pack-v1` – kompatibel mit Axiom Mobile 2.5.0. Jedes neue Paket soll eine SemVer-Version wie `1.0.0` enthalten; ältere Pakete ohne Versionsfeld werden als `1.0.0` behandelt.
 
 Dieses Dokument beschreibt das aktuelle Importformat und enthält ein JSON-Schema nach Draft 2020-12. ChatGPT kann damit Lernpakete erstellen, die Axiom lokal importiert. Axiom benötigt dafür keine KI-API.
 
@@ -18,6 +18,11 @@ Dieses Dokument beschreibt das aktuelle Importformat und enthält ein JSON-Schem
 - Maximal 2.000 Begriffe, 5.000 Fragen und 20 MB pro Importdatei.
 
 ## Import, Ersetzen und Lernstand
+
+- Geschichten können im Lernpaket als optionales Feld `stories` importiert werden. Für unabhängige Ergänzungen und Aktualisierungen dient eine einzelne Datei im Format `axiom-story-v1`; sie verändert weder Paketversion noch Fragen, Begriffe oder Reviews. Bei Änderungen an einer bestehenden Geschichte muss deren eigene SemVer-Version steigen. Gleiche Story-ID plus gleiche Version und gleicher Inhalt ist ein idempotenter Import.
+- `lecture` muss dem Vorlesungsnamen der Karte entsprechen; `chapter` muss exakt einem importierten Kapitel-/Unterkapitelnamen entsprechen. Kapitelverweise auf Lexikonbegriffe und Quizfragen werden beim Anzeigen aufgelöst; fehlende Ziele verhindern den Story-Import nicht.
+- Szene-Hintergründe und Charaktere werden über lokale Asset-IDs ausgewählt. Unbekannte IDs bleiben importierbar und fallen in der Darstellung auf ein vorhandenes Offline-Asset zurück. Formeln werden als Unicode-/Klartext dargestellt; es gibt keinen extern geladenen Formelsatz.
+- Story-Lesestand, Szenenbesuche, Verständnisfragen und einmalige XP-Belohnungen liegen im versionierten RPG-Spielstand und werden mit `axiom-backup-v1` gesichert. Eine Story-Belohnung wird pro stabiler Story-ID höchstens einmal vergeben; Quiz-Reviews und Lernfortschritt bleiben davon getrennt.
 
 - **Ergänzen:** Inhalte werden hinzugefügt oder unter derselben stabilen ID aktualisiert. Geänderte Fragen und Begriffe erfordern eine Bestätigung. Der Review einer Frage bleibt erhalten, wenn ihre ID gleich bleibt.
 - **Bestehendes Lernpaket ersetzen:** Paket-ID muss übereinstimmen und die eingehende SemVer-Version muss höher sein. Nicht mehr enthaltene Fragen und Begriffe werden entfernt, sofern sie nicht von anderen Paketen verwendet oder referenziert werden. Reviews gleicher Fragen-IDs bleiben erhalten; Reviews tatsächlich entfernter Fragen werden gelöscht.
@@ -75,6 +80,8 @@ Stabile IDs sind entscheidend: Eine neue Frage darf nicht die ID einer entfernte
 
 ## Maschinenlesbares Schema
 
+Das Lernpaketschema akzeptiert nun optional `stories`. Story-IDs und Story-Versionen werden getrennt von der Paketversion verwaltet. Das optionale Feld bleibt rückwärtskompatibel zu bisherigen `axiom-pack-v1`-Paketen.
+
 Das Schema bildet die Pflichtfelder und Typen des aktuellen Importers ab. IDs und Felder wie `related` und `concept` werden zusätzlich durch den Importer im Kontext des vorhandenen lokalen Bestands geprüft. Der Importer ignoriert unbekannte Eigenschaften nicht zwingend beim Speichern, aber aktuelle UI-Ansichten stellen nur die dokumentierten v1-Felder dar; optionale Erweiterungsfelder sind daher keine portable v1-Funktion.
 
 ```json
@@ -84,83 +91,433 @@ Das Schema bildet die Pflichtfelder und Typen des aktuellen Importers ab. IDs un
   "title": "Axiom Learning Package v1",
   "type": "object",
   "additionalProperties": true,
-  "required": ["format", "id", "title", "source", "concepts", "questions"],
+  "required": [
+    "format",
+    "id",
+    "title",
+    "source",
+    "concepts",
+    "questions"
+  ],
   "properties": {
-    "format": { "const": "axiom-pack-v1" },
-    "id": { "$ref": "#/$defs/id" },
-    "version": { "type": "string", "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$", "default": "1.0.0", "description": "Für neue Pakete verpflichtend empfohlen; fehlt das Feld in einem Altpaket, setzt Axiom 1.0.0 ein." },
-    "title": { "$ref": "#/$defs/text" },
-    "source": { "$ref": "#/$defs/text" },
+    "format": {
+      "const": "axiom-pack-v1"
+    },
+    "id": {
+      "$ref": "#/$defs/id"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$",
+      "default": "1.0.0",
+      "description": "Für neue Pakete verpflichtend empfohlen; fehlt das Feld in einem Altpaket, setzt Axiom 1.0.0 ein."
+    },
+    "title": {
+      "$ref": "#/$defs/text"
+    },
+    "source": {
+      "$ref": "#/$defs/text"
+    },
     "concepts": {
       "type": "array",
       "maxItems": 2000,
-      "items": { "$ref": "#/$defs/concept" }
+      "items": {
+        "$ref": "#/$defs/concept"
+      }
     },
     "questions": {
       "type": "array",
       "maxItems": 5000,
-      "items": { "$ref": "#/$defs/question" }
+      "items": {
+        "$ref": "#/$defs/question"
+      }
+    },
+    "stories": {
+      "type": "array",
+      "maxItems": 200,
+      "items": {
+        "$ref": "#/$defs/story"
+      },
+      "description": "Optionale, unabhängig versionierte Geschichten. Story-IDs und Versionen gelten separat von der Lernpaketversion."
     }
   },
   "anyOf": [
-    { "properties": { "concepts": { "minItems": 1 } } },
-    { "properties": { "questions": { "minItems": 1 } } }
+    {
+      "properties": {
+        "concepts": {
+          "minItems": 1
+        }
+      }
+    },
+    {
+      "properties": {
+        "questions": {
+          "minItems": 1
+        }
+      }
+    }
   ],
   "$defs": {
     "id": {
       "type": "string",
       "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,100}$",
-      "not": { "enum": ["__proto__", "constructor", "prototype"] }
+      "not": {
+        "enum": [
+          "__proto__",
+          "constructor",
+          "prototype"
+        ]
+      }
     },
-    "text": { "type": "string", "minLength": 1, "pattern": "\\S" },
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
     "concept": {
       "type": "object",
       "additionalProperties": true,
-      "required": ["id", "title", "chapter", "source", "definition", "intuition", "example", "pitfall", "related"],
+      "required": [
+        "id",
+        "title",
+        "chapter",
+        "source",
+        "definition",
+        "intuition",
+        "example",
+        "pitfall",
+        "related"
+      ],
       "properties": {
-        "id": { "$ref": "#/$defs/id" },
-        "title": { "$ref": "#/$defs/text" },
-        "chapter": { "$ref": "#/$defs/text" },
-        "source": { "$ref": "#/$defs/text" },
-        "definition": { "$ref": "#/$defs/text" },
-        "intuition": { "$ref": "#/$defs/text" },
-        "example": { "$ref": "#/$defs/text" },
-        "pitfall": { "$ref": "#/$defs/text" },
-        "related": { "type": "array", "items": { "$ref": "#/$defs/id" } }
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "title": {
+          "$ref": "#/$defs/text"
+        },
+        "chapter": {
+          "$ref": "#/$defs/text"
+        },
+        "source": {
+          "$ref": "#/$defs/text"
+        },
+        "definition": {
+          "$ref": "#/$defs/text"
+        },
+        "intuition": {
+          "$ref": "#/$defs/text"
+        },
+        "example": {
+          "$ref": "#/$defs/text"
+        },
+        "pitfall": {
+          "$ref": "#/$defs/text"
+        },
+        "related": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        }
       }
     },
     "question": {
       "type": "object",
       "additionalProperties": true,
-      "required": ["id", "concept", "chapter", "category", "source", "question", "options", "correct", "option_notes", "explanation"],
+      "required": [
+        "id",
+        "concept",
+        "chapter",
+        "category",
+        "source",
+        "question",
+        "options",
+        "correct",
+        "option_notes",
+        "explanation"
+      ],
       "properties": {
-        "id": { "$ref": "#/$defs/id" },
-        "concept": { "$ref": "#/$defs/id" },
-        "chapter": { "$ref": "#/$defs/text" },
-        "category": { "$ref": "#/$defs/text" },
-        "source": { "$ref": "#/$defs/text" },
-        "question": { "$ref": "#/$defs/text" },
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "concept": {
+          "$ref": "#/$defs/id"
+        },
+        "chapter": {
+          "$ref": "#/$defs/text"
+        },
+        "category": {
+          "$ref": "#/$defs/text"
+        },
+        "source": {
+          "$ref": "#/$defs/text"
+        },
+        "question": {
+          "$ref": "#/$defs/text"
+        },
         "options": {
           "type": "array",
           "minItems": 2,
           "maxItems": 4,
-          "items": { "$ref": "#/$defs/text" },
+          "items": {
+            "$ref": "#/$defs/text"
+          },
           "uniqueItems": true
         },
         "correct": {
           "type": "array",
           "minItems": 1,
-          "items": { "type": "integer", "minimum": 0 },
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          },
           "uniqueItems": true
         },
         "option_notes": {
           "type": "array",
-          "items": { "$ref": "#/$defs/text" }
+          "items": {
+            "$ref": "#/$defs/text"
+          }
         },
-        "explanation": { "$ref": "#/$defs/text" }
+        "explanation": {
+          "$ref": "#/$defs/text"
+        }
+      }
+    },
+    "dialogue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "speaker",
+        "text"
+      ],
+      "properties": {
+        "speaker": {
+          "$ref": "#/$defs/text"
+        },
+        "characterId": {
+          "$ref": "#/$defs/id"
+        },
+        "text": {
+          "$ref": "#/$defs/text"
+        }
+      }
+    },
+    "storyQuestion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "prompt",
+        "options",
+        "correct",
+        "explanation"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "prompt": {
+          "$ref": "#/$defs/text"
+        },
+        "options": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 4,
+          "items": {
+            "$ref": "#/$defs/text"
+          }
+        },
+        "correct": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3
+          },
+          "uniqueItems": true
+        },
+        "explanation": {
+          "$ref": "#/$defs/text"
+        }
+      }
+    },
+    "storyScene": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "backgroundId"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "backgroundId": {
+          "$ref": "#/$defs/id"
+        },
+        "characterId": {
+          "$ref": "#/$defs/id"
+        },
+        "narratorText": {
+          "type": "string"
+        },
+        "dialogues": {
+          "type": "array",
+          "maxItems": 30,
+          "items": {
+            "$ref": "#/$defs/dialogue"
+          }
+        },
+        "mathematicalExplanation": {
+          "type": "string"
+        },
+        "formulas": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "lexiconRefs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "uniqueItems": true
+        },
+        "quizRefs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "uniqueItems": true
+        },
+        "questions": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "$ref": "#/$defs/storyQuestion"
+          }
+        }
+      },
+      "anyOf": [
+        {
+          "required": [
+            "narratorText"
+          ]
+        },
+        {
+          "required": [
+            "dialogues"
+          ]
+        },
+        {
+          "required": [
+            "mathematicalExplanation"
+          ]
+        },
+        {
+          "required": [
+            "formulas"
+          ]
+        },
+        {
+          "required": [
+            "questions"
+          ]
+        }
+      ]
+    },
+    "storyReward": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "type",
+        "amount",
+        "label"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "type": {
+          "const": "xp"
+        },
+        "amount": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "label": {
+          "$ref": "#/$defs/text"
+        }
+      }
+    },
+    "story": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "version",
+        "lecture",
+        "chapter",
+        "title",
+        "description",
+        "scenes"
+      ],
+      "properties": {
+        "format": {
+          "const": "axiom-story-v1",
+          "description": "Nur bei einem eigenständigen Story-Import erforderlich; innerhalb von stories im Lernpaket weglassen."
+        },
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+        },
+        "lecture": {
+          "$ref": "#/$defs/text"
+        },
+        "chapter": {
+          "$ref": "#/$defs/text"
+        },
+        "title": {
+          "$ref": "#/$defs/text"
+        },
+        "description": {
+          "$ref": "#/$defs/text"
+        },
+        "scenes": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 200,
+          "items": {
+            "$ref": "#/$defs/storyScene"
+          }
+        },
+        "rewards": {
+          "type": "array",
+          "maxItems": 10,
+          "items": {
+            "$ref": "#/$defs/storyReward"
+          }
+        }
       }
     }
   }
 }
 ```
 
+
+## Eigenständiges Story-Format
+
+Storytexte, Dialoge, Formeln und mathematische Erklärungen werden extern anhand des Vorlesungsskripts erstellt. Axiom stellt diese Inhalte nur dar, importiert und speichert sie; es prüft keine mathematische Richtigkeit und benötigt dafür keine KI-API.
+
+Eine Story-Datei kann getrennt von Lernpaketfragen importiert werden. Der Import aktualisiert ausschließlich die Storybibliothek. Die Story wird nur dann einem Ort auf der Weltkarte zugeordnet, wenn Vorlesungsname und Kapitelname exakt mit den importierten Lernpaketen übereinstimmen. Ein kleines, bewusst nicht als Kampagne ausgearbeitetes Beispiel liegt unter [`examples/axiom-story-example.json`](examples/axiom-story-example.json).
+
+Für eigenständige Dateien ist das vorhandene Story-Objekt mit dem Pflichtfeld `format: "axiom-story-v1"` das Wurzelobjekt. Die eigenständige Storydatei wird auch durch [schemas/axiom-story-v1.schema.json](schemas/axiom-story-v1.schema.json) geprüft. Innerhalb `stories` eines Lernpakets wird das Storyobjekt direkt ohne eigenes `format`-Feld eingetragen; dafür gilt die `$defs.story`-Definition im Lernpaketschema.
