@@ -138,7 +138,7 @@ test('schema and sample files document both story import formats and remain vali
   assert.ok(packageSchema.$defs.storyScene.properties.application, 'applications are part of the portable scene schema');
   assert.ok(packageSchema.$defs.storyScene.properties.audio, 'scene audio is an optional import field');
   assert.ok(packageSchema.$defs.sceneAudio.properties.musicId.enum.includes('region-frostpeak'));
-  assert.deepEqual(packageSchema.$defs.sceneAudio.properties.musicId.enum.slice().sort(), Object.keys(audio.MUSIC).sort());
+  assert.deepEqual(packageSchema.$defs.sceneAudio.properties.musicId.enum.slice().sort(), Array.from(audio.MUSIC_IDS).sort());
   assert.deepEqual(packageSchema.$defs.sceneAudio.properties.enterEffectId.enum.slice().sort(), Object.keys(audio.EFFECTS).sort());
   assert.equal(standaloneSchema.properties.format.const, 'axiom-story-v1');
   assert.ok(standaloneSchema.$defs.storyQuestion.properties.optionNotes);

@@ -75,16 +75,16 @@ test('answer handling still records the original review and awards XP exactly on
 test('navigation, opt-out controls, offline visuals and backup integration are present', () => {
   assert.match(html, /data-tab="hero"><span>✦<\/span>Mein Hero/);
   assert.match(html, /data-hero-setting="animations"/);
-  assert.match(html, /data-hero-setting="sounds"/);
+  assert.match(html, /data-audio-setting="sounds"/);
   assert.match(html, /prefers-reduced-motion:reduce/);
   assert.match(html, /hero-pixel-canvas/);
   assert.match(html, /AxiomPixelGame\.mount/);
   assert.match(html, /Bosskampf konfigurieren/);
   assert.match(html, /battle-arena-canvas/);
   assert.match(html, /clean\.hero=validHero\(b\.hero\)/);
-  assert.match(html, /VERSION 2\.7\.3/);
+  assert.match(html, /VERSION 2\.8\.0/);
   const sw = fs.readFileSync(path.join(__dirname, '..', 'sw.js'), 'utf8');
-  assert.match(sw, /axiom-mobile-2026-12-17-v18/);
+  assert.match(sw, /axiom-mobile-2026-12-17-v19/);
 });
 
 test('Hero page renders the pixel character, XP progress, skills and the boss arena entry', () => {
@@ -96,6 +96,6 @@ test('Hero page renders the pixel character, XP progress, skills and the boss ar
   assert.match(context.markup, /Fähigkeiten/);
   assert.match(context.markup, /Bosskampf/);
   assert.match(context.markup, /data-action="battle-setup"/);
-  assert.match(context.markup, /data-hero-setting="sounds"/);
-  assert.match(context.markup, /data-action="audio-test"/);
+  assert.doesNotMatch(context.markup, /data-audio-setting=/, 'audio controls are centralized in Settings');
+  assert.doesNotMatch(context.markup, /audio-test/);
 });

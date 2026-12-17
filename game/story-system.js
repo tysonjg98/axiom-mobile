@@ -101,8 +101,8 @@ globalThis.AxiomStorySystem = (() => {
           assert(ID.test(id || ''), `Ungültige Audio-ID in Szene ${scene.id}.`);
           const catalog = globalThis.AxiomAudioManager;
           if (catalog) {
-            const available = key === 'musicId' ? catalog.MUSIC : catalog.EFFECTS;
-            assert(Object.prototype.hasOwnProperty.call(available, id), `Unbekannte Audio-ID ${id} in Szene ${scene.id}.`);
+            const valid = key === 'musicId' ? catalog.isMusicId(id) : Object.prototype.hasOwnProperty.call(catalog.EFFECTS, id);
+            assert(valid, `Unbekannte Audio-ID ${id} in Szene ${scene.id}.`);
           }
         }
       }

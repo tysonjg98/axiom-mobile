@@ -1,4 +1,4 @@
-# Axiom Mobile 2.7.3
+# Axiom Mobile 2.8.0
 
 Eine eigenständige, mobil optimierte Progressive Web App (PWA) ohne API, Ollama, Python-Backend, Datenbankserver oder externe Bibliotheken. Das Startpaket enthält 16 Fragen und 10 Begriffe zu Abschnitt 2.4 des Algebra-Skripts von Christoph Schweigert (Stand 21.10.2026), gedruckte Seiten 35–37. Das Skript selbst ist nicht Bestandteil der App.
 
@@ -34,9 +34,11 @@ Laufende Quizrunden werden mit Fragen-Snapshots dauerhaft gespeichert, über Tab
 
 ## Zentrales Audio-System
 
-„Mein Hero“ bietet separate Schalter für Musik, Effekte und Dialogsounds sowie drei Lautstärkeregler. Die Einstellungen werden im lokalen Spielstand gespeichert und kommen in Backups mit. Audio bleibt standardmäßig aus und startet in Safari/iOS erst nach einer Berührung oder Taste. Der Schalter „Testton abspielen“ prüft die Freigabe und zeigt einen Hinweis, falls der Browser Audio blockiert.
+Der zentrale AudioManager stellt zwölf lokale, versionierte MP3-Titel über eine erweiterbare Musikbibliothek bereit. Unter Einstellungen lassen sich Hintergrundmusik, Effekte und Dialogsounds getrennt ein- und ausschalten, Lautstärken anpassen, Titel auswählen, eine Musikvorschau starten und ein Testton abspielen. Die Einstellungen bleiben im bestehenden lokalen Spielstand und Backup erhalten.
 
-Der AudioManager spielt elf lokale Musikstücke aus `game/audio/` über die Web Audio API ab. Die vom Nutzer gelieferte 160-kbit/s-MP3 `fantasy-orchestral-theme-v1.mp3` („Fantasy Orchestral Theme“) ist der Hintergrund im Hauptmenü und Quiz; Weltkarte, Hero, Story und Boss behalten ihre eigenen Stücke. Die Service-Worker-Liste lädt sie für Offlinebetrieb vor. Übergänge werden überblendet; bei Hintergrundwechsel oder App-Verlassen pausiert die Wiedergabe. Kurze Antwort-, Navigations-, Dialog-, Kampf-, Level-, Quest-, Sieg- und Niederlageeffekte erzeugt der AudioManager lokal mit Web Audio. IDs für Story-Szenen und verfügbare Tracks/Effekte stehen in [LEARNING_PACKAGE_SCHEMA.md](LEARNING_PACKAGE_SCHEMA.md).
+Die Modi sind Automatisch (Musik folgt der Spielumgebung), Individuell (ein gewählter Titel läuft durchgehend) und Zufällig (Titel werden in zufälliger Reihenfolge ohne direkte Wiederholung abgespielt). Beim Wechsel zu „Mein Hero“ läuft der bisherige Titel weiter; ein eigener Hero-Soundtrack wird nicht mehr verwendet. Kurze Übergänge wechseln zwischen Titeln. Musik bleibt bei App-Tabs und Einstellungswechseln erhalten. Die OGG-Datei „Baby Bear“ wurde zur breiten iOS-Safari-Kompatibilität in eine versionierte MP3-Datei umgewandelt. Sämtliche verwendeten MP3-Dateien werden vom Service Worker offline bereitgestellt.
+
+„Getting a Haircut“ stammt von Purrple Cat und steht unter [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/); die App führt den Künstler in der Titelauswahl auf. Quelle: [Purrple Cat – Just Relax](https://purrplecat.itch.io/just-relax). Story-Audio-IDs und Effekte stehen in [LEARNING_PACKAGE_SCHEMA.md](LEARNING_PACKAGE_SCHEMA.md). Ein echter iPhone-/Safari-/Home-Screen-App-Test steht vor dem Release auf einem Gerät aus.
 
 ## Story-Modus
 
