@@ -2,6 +2,14 @@
 
 Wichtige Änderungen pro veröffentlichter Axiom-Version. Versionsnummern folgen `MAJOR.MINOR.PATCH`.
 
+## 2.7.2 — 17. Dezember 2026
+
+### Neue Menü- und Quizmusik
+
+- Ersetzt die bisherige Hauptmenü- und Quiz-Hintergrundmusik durch die bereitgestellte „Fantasy Orchestral Theme“ (MP3, 160 kbit/s, etwa 3:12).
+- Die Datei wird mit dem Service Worker offline gespeichert; Musik für Weltkarte, Hero, Story und Boss bleibt unverändert.
+- Aktualisiert die sichtbare Appversion auf 2.7.2 und den Service-Worker-Cache auf v17.
+
 ## 2.7.1 — 17. Dezember 2026
 
 ### iOS-Audiofreigabe
