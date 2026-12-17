@@ -397,9 +397,10 @@
         "musicId": {
           "type": "string",
           "enum": [
-            "main-menu",
+            "fantasy-orchestral-theme-v1",
+            "getting-a-haircut-v1",
+            "baby-bear-v1",
             "world-map",
-            "hero",
             "region-ruins",
             "region-frostpeak",
             "region-emberfoundry",
@@ -407,9 +408,11 @@
             "story",
             "boss",
             "victory",
-            "defeat"
+            "defeat",
+            "main-menu",
+            "hero"
           ],
-          "description": "Loopender, vorinstallierter Musiktitel."
+          "description": "Vorinstallierte Titel aus der zentralen Musikbibliothek. main-menu und hero sind rückwärtskompatible Szenen-Aliase; hero bedeutet, den laufenden Titel fortzusetzen."
         },
         "enterEffectId": {
           "type": "string",

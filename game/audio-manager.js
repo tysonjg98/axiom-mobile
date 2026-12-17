@@ -1,23 +1,25 @@
-/* Central offline audio service: decoded local music loops and synthesized UI/combat cues. */
+/* Central offline audio service: one music manager plus synthesized local cues. */
 globalThis.AxiomAudioManager = (() => {
-  const MUSIC = Object.freeze({
-    'main-menu': './game/audio/fantasy-orchestral-theme-v1.mp3',
-    'world-map': './game/audio/world-map.mp3',
-    hero: './game/audio/hero.mp3',
-    'region-ruins': './game/audio/region-ruins.mp3',
-    'region-frostpeak': './game/audio/region-frostpeak.mp3',
-    'region-emberfoundry': './game/audio/region-emberfoundry.mp3',
-    'region-moonarchive': './game/audio/region-moonarchive.mp3',
-    story: './game/audio/story.mp3',
-    boss: './game/audio/boss.mp3',
-    victory: './game/audio/victory.mp3',
-    defeat: './game/audio/defeat.mp3'
-  });
+  const MUSIC_LIBRARY = Object.freeze([
+    { id: 'fantasy-orchestral-theme-v1', title: 'Fantasy Orchestral Theme', src: './game/audio/fantasy-orchestral-theme-v1.mp3', random: true },
+    { id: 'getting-a-haircut-v1', title: 'Getting a Haircut', artist: 'Purrple Cat', src: './game/audio/getting-a-haircut-v1.mp3', random: true },
+    { id: 'baby-bear-v1', title: 'Baby Bear', src: './game/audio/baby-bear-v1.mp3', random: true },
+    { id: 'world-map', title: 'Weltkarte', src: './game/audio/world-map-v1.mp3', random: true },
+    { id: 'region-ruins', title: 'Vergessene Ruinen', src: './game/audio/region-ruins-v1.mp3', random: true },
+    { id: 'region-frostpeak', title: 'Kristallgebirge', src: './game/audio/region-frostpeak-v1.mp3', random: true },
+    { id: 'region-emberfoundry', title: 'Unterirdische Schmiede', src: './game/audio/region-emberfoundry-v1.mp3', random: true },
+    { id: 'region-moonarchive', title: 'Astrale Inseln', src: './game/audio/region-moonarchive-v1.mp3', random: true },
+    { id: 'story', title: 'Geschichte', src: './game/audio/story-v1.mp3', random: true },
+    { id: 'boss', title: 'Bosskampf', src: './game/audio/boss-v1.mp3', random: true },
+    { id: 'victory', title: 'Sieg', src: './game/audio/victory-v1.mp3', random: true },
+    { id: 'defeat', title: 'Niederlage', src: './game/audio/defeat-v1.mp3', random: true }
+  ].map(item => Object.freeze(item)));
+  const MUSIC = Object.freeze(Object.fromEntries(MUSIC_LIBRARY.map(item => [item.id, item.src])));
+  const MUSIC_IDS = Object.freeze([...MUSIC_LIBRARY.map(item => item.id), 'main-menu', 'hero']);
+  const LEGACY_MUSIC_ALIASES = Object.freeze({ 'main-menu': 'fantasy-orchestral-theme-v1', hero: 'continue' });
   const REGION_TRACKS = Object.freeze({
-    ruins: 'region-ruins',
-    frostpeak: 'region-frostpeak',
-    emberfoundry: 'region-emberfoundry',
-    moonarchive: 'region-moonarchive'
+    ruins: 'region-ruins', frostpeak: 'region-frostpeak',
+    emberfoundry: 'region-emberfoundry', moonarchive: 'region-moonarchive'
   });
   const EFFECTS = Object.freeze({
     'answer-correct': { channel: 'effects', tones: [[659, 0, .1, 'square'], [880, .09, .16, 'triangle']] },
@@ -36,33 +38,36 @@ globalThis.AxiomAudioManager = (() => {
     comeback: { channel: 'effects', tones: [[440, 0, .12, 'triangle'], [660, .12, .14, 'triangle'], [880, .26, .2, 'sine']] }
   });
   const DEFAULT_SETTINGS = Object.freeze({
-    music: false,
-    sounds: false,
-    dialogueSounds: false,
-    musicVolume: .28,
-    effectsVolume: .45,
-    dialogueVolume: .32
+    music: false, sounds: false, dialogueSounds: false,
+    musicVolume: .28, effectsVolume: .45, dialogueVolume: .32,
+    musicMode: 'auto', selectedMusicId: 'fantasy-orchestral-theme-v1'
   });
   const clampVolume = value => Number.isFinite(value) ? Math.max(0, Math.min(1, value)) : 0;
-  const normalizeSettings = (value = {}, base = DEFAULT_SETTINGS) => ({
-    music: value.music === undefined ? base.music : value.music === true,
-    sounds: value.sounds === undefined ? base.sounds : value.sounds === true,
-    dialogueSounds: value.dialogueSounds === undefined ? base.dialogueSounds : value.dialogueSounds === true,
-    musicVolume: value.musicVolume === undefined ? base.musicVolume : clampVolume(value.musicVolume),
-    effectsVolume: value.effectsVolume === undefined ? base.effectsVolume : clampVolume(value.effectsVolume),
-    dialogueVolume: value.dialogueVolume === undefined ? base.dialogueVolume : clampVolume(value.dialogueVolume)
-  });
+  const normalizeSettings = (value = {}, base = DEFAULT_SETTINGS) => {
+    const selected = MUSIC[value.selectedMusicId] ? value.selectedMusicId : base.selectedMusicId;
+    return {
+      music: value.music === undefined ? base.music : value.music === true,
+      sounds: value.sounds === undefined ? base.sounds : value.sounds === true,
+      dialogueSounds: value.dialogueSounds === undefined ? base.dialogueSounds : value.dialogueSounds === true,
+      musicVolume: value.musicVolume === undefined ? base.musicVolume : clampVolume(value.musicVolume),
+      effectsVolume: value.effectsVolume === undefined ? base.effectsVolume : clampVolume(value.effectsVolume),
+      dialogueVolume: value.dialogueVolume === undefined ? base.dialogueVolume : clampVolume(value.dialogueVolume),
+      musicMode: ['auto', 'manual', 'random'].includes(value.musicMode) ? value.musicMode : (base.musicMode || 'auto'),
+      selectedMusicId: selected
+    };
+  };
+  const isMusicId = id => MUSIC_IDS.includes(id);
 
-  function trackForRegion(world) {
-    return REGION_TRACKS[world] || 'world-map';
-  }
+  function trackForRegion(world) { return REGION_TRACKS[world] || 'world-map'; }
 
   function create(options = {}) {
     let context = null, master = null, musicBus = null, effectsBus = null, dialogueBus = null;
-    let settings = normalizeSettings(), requestedTrack = 'main-menu', current = null, switchToken = 0;
-    let unlockPending = null, storySceneKey = '';
+    let settings = normalizeSettings(), requestedTrack = '', sceneTrack = 'main-menu', current = null, switchToken = 0;
+    let unlockPending = null, storySceneKey = '', previewing = false, previewTimer = 0, randomTimer = 0;
+    let randomBag = [];
     const buffers = new Map();
     const Context = options.AudioContext || globalThis.AudioContext || globalThis.webkitAudioContext;
+    const fadeSeconds = .9;
 
     function ramp(param, target, duration = .12) {
       if (!param || !context) return;
@@ -77,7 +82,7 @@ globalThis.AxiomAudioManager = (() => {
 
     function applyVolumes() {
       if (!context) return;
-      ramp(musicBus?.gain, settings.music ? settings.musicVolume : 0);
+      ramp(musicBus?.gain, settings.music || previewing ? settings.musicVolume : 0);
       ramp(effectsBus?.gain, settings.sounds ? settings.effectsVolume : 0);
       ramp(dialogueBus?.gain, settings.dialogueSounds ? settings.dialogueVolume : 0);
     }
@@ -122,9 +127,9 @@ globalThis.AxiomAudioManager = (() => {
         buffers.set(id, cached);
         return cached;
       }
-      const source = MUSIC[id];
-      if (!source || typeof globalThis.fetch !== 'function' || !context) return Promise.reject(new Error('Audio-Asset nicht verfügbar.'));
-      const pending = globalThis.fetch(source).then(response => {
+      const src = MUSIC[id];
+      if (!src || typeof globalThis.fetch !== 'function' || !context) return Promise.reject(new Error('Audio-Asset nicht verfügbar.'));
+      const pending = globalThis.fetch(src).then(response => {
         if (!response.ok) throw new Error(`Audio-Asset konnte nicht geladen werden: ${id}`);
         return response.arrayBuffer();
       }).then(data => new Promise((resolve, reject) => {
@@ -147,34 +152,106 @@ globalThis.AxiomAudioManager = (() => {
       return pending;
     }
 
-    async function setTrack(id) {
-      requestedTrack = Object.hasOwn(MUSIC, id) ? id : 'main-menu';
-      if (!settings.music || !context || context.state !== 'running') return false;
-      if (current?.id === requestedTrack) return true;
-      const token = ++switchToken, wanted = requestedTrack;
+    function stopRandomTimer() {
+      if (randomTimer) clearTimeout(randomTimer);
+      randomTimer = 0;
+    }
+
+    function shuffledTracks() {
+      const ids = MUSIC_LIBRARY.filter(item => item.random).map(item => item.id);
+      for (let i = ids.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [ids[i], ids[j]] = [ids[j], ids[i]];
+      }
+      if (ids.length > 1 && ids[0] === current?.id) [ids[0], ids[1]] = [ids[1], ids[0]];
+      return ids;
+    }
+
+    function takeRandomTrack() {
+      if (!randomBag.length) randomBag = shuffledTracks();
+      return randomBag.shift() || 'fantasy-orchestral-theme-v1';
+    }
+
+    function scheduleRandomNext(source, buffer) {
+      if (settings.musicMode !== 'random' || previewing || !buffer?.duration) return;
+      if (!randomBag.length) randomBag = shuffledTracks();
+      const next = randomBag[0];
+      if (next) void loadBuffer(next).catch(() => undefined);
+      const elapsed = current?.source === source ? Math.max(0, context.currentTime - current.startedAt) : 0;
+      const delay = Math.max(0, (buffer.duration - elapsed - fadeSeconds) * 1000);
+      randomTimer = setTimeout(() => {
+        if (current?.source === source && settings.music && settings.musicMode === 'random' && !previewing) {
+          const nextId = takeRandomTrack();
+          void playTrack(nextId);
+        }
+      }, delay);
+    }
+
+    async function playTrack(id) {
+      const wanted = MUSIC[id] ? id : 'fantasy-orchestral-theme-v1';
+      requestedTrack = wanted;
+      if ((!settings.music && !previewing) || !context || context.state !== 'running') return false;
+      if (current?.id === wanted) return true;
+      const token = ++switchToken;
       let buffer;
       try { buffer = await loadBuffer(wanted); } catch { return false; }
-      if (token !== switchToken || !settings.music || context.state !== 'running') return false;
+      if (token !== switchToken || (!settings.music && !previewing) || context.state !== 'running') return false;
+      stopRandomTimer();
       const source = context.createBufferSource(), gain = context.createGain();
       source.buffer = buffer;
-      source.loop = true;
+      source.loop = settings.musicMode !== 'random' || previewing;
       source.connect(gain);
       gain.connect(musicBus);
-      const now = context.currentTime, fade = .9, previous = current;
+      const now = context.currentTime, previous = current;
       gain.gain.setValueAtTime(0, now);
-      gain.gain.linearRampToValueAtTime(1, now + fade);
+      gain.gain.linearRampToValueAtTime(1, now + fadeSeconds);
       source.start(now);
-      current = { id: wanted, source, gain };
+      current = { id: wanted, source, gain, buffer, startedAt: now };
       if (previous) {
-        ramp(previous.gain.gain, 0, fade);
-        try { previous.source.stop(now + fade + .025); } catch { }
+        ramp(previous.gain.gain, 0, fadeSeconds);
+        try { previous.source.stop(now + fadeSeconds + .025); } catch { }
       }
-      source.onended = () => { if (current?.source === source) current = null; };
+      source.onended = () => {
+        if (current?.source !== source) return;
+        current = null;
+        if (settings.musicMode === 'random' && settings.music && !previewing) {
+          const next = takeRandomTrack();
+          void playTrack(next);
+        }
+      };
+      scheduleRandomNext(source, buffer);
       return true;
+    }
+
+    function resolveSceneTrack(id) {
+      const alias = LEGACY_MUSIC_ALIASES[id];
+      if (alias === 'continue') return current?.id || '';
+      return alias || (MUSIC[id] ? id : 'fantasy-orchestral-theme-v1');
+    }
+
+    function setSceneTrack(id) {
+      sceneTrack = isMusicId(id) ? id : 'main-menu';
+      if (previewing) return Promise.resolve(true);
+      if (settings.musicMode === 'manual') return playTrack(settings.selectedMusicId);
+      if (settings.musicMode === 'random') {
+        if (!settings.music || !context || context.state !== 'running') return Promise.resolve(false);
+        if (current) return Promise.resolve(true);
+        if (!randomBag.length) randomBag = shuffledTracks();
+        return playTrack(takeRandomTrack());
+      }
+      const wanted = resolveSceneTrack(sceneTrack);
+      if (!wanted) return Promise.resolve(true);
+      return playTrack(wanted);
+    }
+
+    function setTrack(id) {
+      if (id === 'hero') return setSceneTrack('hero');
+      return playTrack(resolveSceneTrack(id));
     }
 
     function stopMusic() {
       ++switchToken;
+      stopRandomTimer();
       if (!current || !context) return;
       const previous = current;
       current = null;
@@ -182,11 +259,42 @@ globalThis.AxiomAudioManager = (() => {
       try { previous.source.stop(context.currentTime + .2); } catch { }
     }
 
+    function stopPreview() {
+      if (previewTimer) clearTimeout(previewTimer);
+      previewTimer = 0;
+      if (!previewing) return Promise.resolve(false);
+      previewing = false;
+      applyVolumes();
+      if (!settings.music) { stopMusic(); return Promise.resolve(true); }
+      if (settings.musicMode === 'random') {
+        stopMusic();
+        return playTrack(takeRandomTrack());
+      }
+      return setSceneTrack(sceneTrack);
+    }
+
     function configure(next = {}) {
+      const previousMode = settings.musicMode, previousSelection = settings.selectedMusicId;
       settings = normalizeSettings(next, settings);
       applyVolumes();
-      if (!settings.music) stopMusic();
-      else if (context?.state === 'running') void setTrack(requestedTrack);
+      if (!settings.music) {
+        if (previewing) { previewing = false; if (previewTimer) clearTimeout(previewTimer); previewTimer = 0; }
+        stopMusic();
+      } else if (context?.state === 'running') {
+        if (settings.musicMode !== previousMode) {
+          stopRandomTimer();
+          if (settings.musicMode === 'random') {
+            randomBag = shuffledTracks();
+            if (current) { current.source.loop = false; scheduleRandomNext(current.source, current.buffer); }
+            else void playTrack(takeRandomTrack());
+          } else {
+            if (current) current.source.loop = true;
+            void setSceneTrack(sceneTrack);
+          }
+        } else if (settings.selectedMusicId !== previousSelection && settings.musicMode === 'manual') {
+          void setSceneTrack(sceneTrack);
+        } else if (!current) void setSceneTrack(sceneTrack);
+      }
       return { ...settings };
     }
 
@@ -196,13 +304,43 @@ globalThis.AxiomAudioManager = (() => {
       unlockPending = (async () => {
         try { if (context.state !== 'running') await context.resume(); }
         catch { return false; }
-        if (settings.music) await setTrack(requestedTrack);
+        if (previewing) await playTrack(requestedTrack || settings.selectedMusicId);
+        else if (settings.music) await setSceneTrack(sceneTrack);
         return context.state === 'running';
       })().finally(() => { unlockPending = null; });
       return unlockPending;
     }
 
+    async function previewTrack(id = settings.selectedMusicId) {
+      if (!MUSIC[id]) return false;
+      requestedTrack = id;
+      if (previewTimer) clearTimeout(previewTimer);
+      previewing = true;
+      applyVolumes();
+      if (!await unlock()) { previewing = false; applyVolumes(); return false; }
+      await playTrack(id);
+      previewTimer = setTimeout(() => { void stopPreview(); }, 20000);
+      return true;
+    }
+
+    function testTone() {
+      if (!ensureContext()) return Promise.resolve(false);
+      return unlock().then(running => {
+        if (!running || !context || context.state !== 'running') return false;
+        const now = context.currentTime + .006, osc = context.createOscillator(), envelope = context.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(880, now);
+        envelope.gain.setValueAtTime(.0001, now);
+        envelope.gain.exponentialRampToValueAtTime(Math.max(.04, settings.effectsVolume * .16), now + .012);
+        envelope.gain.exponentialRampToValueAtTime(.0001, now + .22);
+        osc.connect(envelope); envelope.connect(master);
+        osc.start(now); osc.stop(now + .24);
+        return true;
+      });
+    }
+
     function pause() {
+      stopRandomTimer();
       if (context?.state === 'running') return context.suspend().catch(() => undefined);
       return Promise.resolve();
     }
@@ -211,18 +349,20 @@ globalThis.AxiomAudioManager = (() => {
       if (!context) return false;
       try { if (context.state !== 'running') await context.resume(); }
       catch { return false; }
-      if (settings.music) await setTrack(requestedTrack);
+      if (previewing) await playTrack(requestedTrack || settings.selectedMusicId);
+      else if (settings.music) {
+        await setSceneTrack(sceneTrack);
+        if (settings.musicMode === 'random' && current && !current.source.loop) scheduleRandomNext(current.source, current.buffer);
+      }
       return context.state === 'running';
     }
 
     function playEffect(id) {
-      const alias = ({ correct: 'answer-correct', wrong: 'answer-wrong', levelup: 'level-up', 'quest': 'quest-complete', unlock: 'item-unlock' })[id] || id;
+      const alias = ({ correct: 'answer-correct', wrong: 'answer-wrong', levelup: 'level-up', quest: 'quest-complete', unlock: 'item-unlock' })[id] || id;
       const effect = EFFECTS[alias];
       if (!effect) return false;
       if (effect.channel === 'dialogue' ? !settings.dialogueSounds : !settings.sounds) return false;
       if (!context || context.state !== 'running') {
-        // Safari may still be resuming the context when the click handler asks for a cue.
-        // Queue that cue behind resume so the first answer sound is not silently discarded.
         void unlock().then(running => { if (running) playEffect(alias); });
         return true;
       }
@@ -247,6 +387,7 @@ globalThis.AxiomAudioManager = (() => {
       const key = `${storyId}:${sceneId}`;
       if (key === storySceneKey) return;
       storySceneKey = key;
+      if (audio.musicId) void setSceneTrack(audio.musicId);
       if (audio.enterEffectId) playEffect(audio.enterEffectId);
       if (hasDialogue) playEffect(audio.dialogueEffectId || 'dialogue');
     }
@@ -262,16 +403,11 @@ globalThis.AxiomAudioManager = (() => {
     }
 
     return {
-      configure,
-      unlock,
-      setTrack,
-      setStoryScene,
-      playEffect,
-      pause,
-      resume,
-      state: () => ({ settings: { ...settings }, requestedTrack, currentTrack: current?.id || '', contextState: context?.state || 'uninitialized', loadedTracks: [...buffers.keys()] })
+      configure, unlock, setTrack, setSceneTrack, setStoryScene, playEffect,
+      previewTrack, stopPreview, testTone, pause, resume,
+      state: () => ({ settings: { ...settings }, requestedTrack, currentTrack: current?.id || '', previewing, previewTrack: previewing ? current?.id || requestedTrack : '', contextState: context?.state || 'uninitialized', loadedTracks: [...buffers.keys()] })
     };
   }
 
-  return { MUSIC, REGION_TRACKS, EFFECTS, DEFAULT_SETTINGS, normalizeSettings, trackForRegion, create };
+  return { MUSIC, MUSIC_LIBRARY, MUSIC_IDS, LEGACY_MUSIC_ALIASES, REGION_TRACKS, EFFECTS, DEFAULT_SETTINGS, normalizeSettings, isMusicId, trackForRegion, create };
 })();

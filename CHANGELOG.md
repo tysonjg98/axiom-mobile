@@ -2,6 +2,17 @@
 
 Wichtige Änderungen pro veröffentlichter Axiom-Version. Versionsnummern folgen `MAJOR.MINOR.PATCH`.
 
+## 2.8.0 — 17. Dezember 2026
+
+### Zentrale Audioeinstellungen und Musikbibliothek
+
+- Ergänzt „Getting a Haircut“ von Purrple Cat und „Baby Bear“ in der versionierten Offline-Musikbibliothek; die OGG-Datei wurde für ältere iOS-Safari-Versionen in MP3 umgewandelt.
+- Entfernt den eigenen Hero-Soundtrack. Beim Öffnen von „Mein Hero“ läuft die aktuelle Musik weiter.
+- Ergänzt oben rechts einen zentralen Einstellungsbereich mit drei Wiedergabemodi, Titelauswahl, Musikvorschau, Audio-Testton, getrennten Schaltern und Lautstärken.
+- Spielt Titel bei Tabwechseln nicht erneut an; Zufallswiedergabe wechselt Titel in zufälliger Reihenfolge und hält jeweils nur eine aktuelle Wiedergabe.
+- Benennt Musikdateien auf versionierte Pfade um und entfernt nicht mehr verwendete Hero- und alte Menüdateien aus dem Offline-Cache. Vorhandene Story-Audio-IDs und Backup-Einstellungen bleiben kompatibel.
+- Aktualisiert die sichtbare Appversion auf 2.8.0 und den Service-Worker-Cache auf v19. Automatisierte Audio- und Regressionstests laufen lokal; ein echter iPhone-, Safari- und Home-Screen-App-Test ist noch ausstehend.
+
 ## 2.7.3 — 17. Dezember 2026
 
 ### Cache-sicherer Musikwechsel
