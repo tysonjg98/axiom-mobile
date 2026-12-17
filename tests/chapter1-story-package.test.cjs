@@ -25,6 +25,13 @@ function esc(value) {
 test('chapter 1 is a normal-import story-only package assigned to subsections 1.1–1.3', () => {
   const { system } = api();
   assert.match(appHtml, /storyImportMode\|\|AxiomStorySystem\.isStoryDocument\(p\)/, 'the regular file picker routes Story-only JSON to the Story importer');
+  assert.match(appHtml, /Kapitel-1-Geschichten direkt importieren/);
+  assert.match(appHtml, /story-bundle/);
+  assert.match(appHtml, /fetch\('\.\/examples\/algebra-kapitel-1-storypaket\.json'\)/, 'the direct path loads the cached package without a file picker');
+  const serviceWorker = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
+  assert.match(serviceWorker, /axiom-mobile-2026-12-17-v14/);
+  assert.match(serviceWorker, /\.\/game\/file-reader\.js/);
+  assert.match(serviceWorker, /\.\/examples\/algebra-kapitel-1-storypaket\.json/);
   assert.equal(system.isStoryDocument(document), true);
   assert.deepEqual(Array.from(document.concepts), []);
   assert.deepEqual(Array.from(document.questions), []);

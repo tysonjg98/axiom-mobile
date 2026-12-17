@@ -1,6 +1,6 @@
 # Axiom Learning Package Schema
 
-Format `axiom-pack-v1` – kompatibel mit Axiom Mobile 2.6.0. Jedes neue Paket soll eine SemVer-Version wie `1.0.0` enthalten; ältere Pakete ohne Versionsfeld werden als `1.0.0` behandelt.
+Format `axiom-pack-v1` – kompatibel mit Axiom Mobile 2.6.1. Jedes neue Paket soll eine SemVer-Version wie `1.0.0` enthalten; ältere Pakete ohne Versionsfeld werden als `1.0.0` behandelt.
 
 Dieses Dokument beschreibt das aktuelle Importformat und enthält ein JSON-Schema nach Draft 2020-12. ChatGPT kann damit Lernpakete erstellen, die Axiom lokal importiert. Axiom benötigt dafür keine KI-API.
 
