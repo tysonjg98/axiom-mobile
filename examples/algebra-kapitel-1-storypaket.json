@@ -1,0 +1,1272 @@
+{
+  "format": "axiom-pack-v1",
+  "id": "algebra-story-kapitel-1-v1",
+  "version": "1.0.0",
+  "title": "Die Chroniken der Algebra – Kapitel 1: Die vergessenen Konstrukteure",
+  "source": "Christoph Schweigert, Algebra (Bachelor), Universität Hamburg, WS 2026/27, Stand 21.10.2026, Kapitel 1, gedruckte S. 1–26.",
+  "concepts": [],
+  "questions": [],
+  "stories": [
+    {
+      "id": "alg-story-1-1",
+      "version": "1.0.0",
+      "lecture": "Algebra",
+      "chapter": "1.1 Konstruierbarkeit mit Zirkel und Lineal",
+      "title": "Die Werkzeuge der Alten",
+      "description": "Entdecke vier uralte Konstruktionsrätsel und das Gesetz der Quadratwurzeltürme.",
+      "scenes": [
+        {
+          "id": "alg-story-1-1-01",
+          "title": "Das Tor der vergessenen Stadt",
+          "backgroundId": "ruins-gate",
+          "characterId": "eldrin",
+          "narratorText": "Der Wind treibt Staub durch eine verlassene Stadt. Über dem Tor leuchten zwei Zeichen: ein Kreis und eine Gerade. Ein Gelehrter namens Eldrin erwartet dich.",
+          "dialogues": [
+            {
+              "speaker": "Eldrin",
+              "text": "Früher konnten wir lineare Rätsel lösen. Doch die alten Tore verlangen Lösungen von Polynomen. Ein Tor mit der Gleichung x² + 1 = 0 bleibt in der Welt der reellen Zahlen verschlossen.",
+              "characterId": "eldrin"
+            },
+            {
+              "speaker": "Dein Hero",
+              "text": "Dann müssen wir die Regeln unserer Zahlenwelt verstehen, statt nur länger zu rechnen.",
+              "characterId": "hero"
+            },
+            {
+              "speaker": "Eldrin",
+              "text": "Genau. In den komplexen Zahlen öffnen die beiden Lösungen i und −i das Tor. Die Spiegelung, die man komplexe Konjugation nennt, vertauscht sie.",
+              "characterId": "eldrin"
+            }
+          ],
+          "mathematicalExplanation": "Die Lösbarkeit polynomialer Gleichungen hängt vom Körper ab, in dem wir Lösungen suchen. Die Einleitung motiviert zwei Fragen: Welche Konstruktionen sind möglich? Und welche Gleichungen lassen sich durch Wurzelausdrücke lösen? Symmetrien der Lösungen werden uns später zur Gruppentheorie führen.",
+          "formulas": [
+            "x² + 1 = 0",
+            "In ℝ: keine Lösung. In ℂ: x = i oder x = −i.",
+            "Komplexe Konjugation: a + bi ↦ a − bi"
+          ],
+          "application": "Nenne bei der Frage nach der Lösbarkeit einer Gleichung stets den zugrunde liegenden Körper.",
+          "source": "Einleitung, S. 1–2.",
+          "lexiconRefs": [],
+          "quizRefs": []
+        },
+        {
+          "id": "alg-story-1-1-02",
+          "title": "Die beiden Werkzeuge",
+          "backgroundId": "ruins-workshop",
+          "characterId": "eldrin",
+          "narratorText": "Eldrin legt einen Silberzirkel und ein goldenes Lineal ohne Maßeinteilung auf einen Stein. Neben ihnen sind zwei Ausgangspunkte markiert.",
+          "dialogues": [
+            {
+              "speaker": "Eldrin",
+              "text": "Du darfst Geraden durch bekannte Punkte ziehen und Kreise um bekannte Punkte schlagen. Den Radius eines Kreises überträgst du von einer bereits bekannten Strecke.",
+              "characterId": "eldrin"
+            },
+            {
+              "speaker": "Dein Hero",
+              "text": "Und neue Punkte finde ich dort, wo sich die Geraden und Kreise schneiden?",
+              "characterId": "hero"
+            },
+            {
+              "speaker": "Eldrin",
+              "text": "Ja. Du darfst keinen Punkt einfach erfinden oder eine Länge am Lineal ablesen. Jeder neue Punkt braucht eine erlaubte Konstruktion.",
+              "characterId": "eldrin"
+            }
+          ],
+          "mathematicalExplanation": "Aus einer vorgegebenen Menge M mit mindestens zwei Punkten werden durch endlich viele erlaubte Schritte neue Punkte gewonnen. Erlaubt sind Geraden durch bekannte Punkte, Kreise mit bekanntem Mittelpunkt und einer bekannten Strecke als Radius sowie ihre einzelnen Schnittpunkte. Die Menge aller so erreichbaren Punkte heißt ∢M.",
+          "formulas": [
+            "M ⊆ ℝ²,  |M| ≥ 2",
+            "∢M = {P ∈ ℝ² | P ist aus M mit Zirkel und Lineal konstruierbar}"
+          ],
+          "application": "Beschreibe in einem Beweis, welche erlaubten Konstruktionen den gesuchten Punkt erzeugen.",
+          "source": "Abschnitt 1.1, Konstruktionsregeln R1–R4, S. 2.",
+          "lexiconRefs": [],
+          "quizRefs": [],
+          "questions": [
+            {
+              "id": "alg-story-1-1-02-check",
+              "prompt": "Welche Handlung ist nach den Konstruktionsregeln erlaubt?",
+              "options": [
+                "Eine neue Länge frei auf einer Skala ablesen.",
+                "Einen Kreis mit bekanntem Mittelpunkt und Radius gleich einer bekannten Strecke zeichnen.",
+                "Einen beliebigen Punkt ohne Schnittkonstruktion hinzufügen.",
+                "Eine beliebige Kurve zeichnen und deren Schnittpunkt übernehmen."
+              ],
+              "correct": [
+                1
+              ],
+              "explanation": "Der Zirkel überträgt bekannte Strecken; die Schnittpunkte liefern die neuen Punkte.",
+              "optionNotes": [
+                "Das Lineal ist unmarkiert; neue Längen dürfen nicht abgelesen werden.",
+                "Mittelpunkt und Radius stammen aus bereits bekannten Punkten. Damit ist der Kreis nach R3 erlaubt.",
+                "Nur Ausgangspunkte und erlaubte Konstruktionsschritte liefern Punkte.",
+                "Erlaubt sind Geraden und Kreise, nicht beliebige Kurven."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "alg-story-1-1-03",
+          "title": "Die vier versiegelten Altäre",
+          "backgroundId": "ruins-altars",
+          "characterId": "eldrin",
+          "narratorText": "Vier Altäre umringen einen stillen Brunnen. Auf ihnen erkennst du einen Winkel, ein regelmäßiges Vieleck, einen Kreis und einen Würfel.",
+          "dialogues": [
+            {
+              "speaker": "Eldrin",
+              "text": "Die Alten wollten einen beliebigen Winkel dritteln, regelmäßige Vielecke konstruieren, einen Kreis in ein flächengleiches Quadrat verwandeln und einen Würfel im Volumen verdoppeln.",
+              "characterId": "eldrin"
+            },
+            {
+              "speaker": "Dein Hero",
+              "text": "Ich könnte immer weitere Kreise zeichnen, bis es gelingt.",
+              "characterId": "hero"
+            },
+            {
+              "speaker": "Eldrin",
+              "text": "Vielleicht. Aber ein Misserfolg nach tausend Versuchen beweist noch keine Unmöglichkeit. Wir brauchen eine allgemeine Grenze unserer Werkzeuge.",
+              "characterId": "eldrin"
+            }
+          ],
+          "mathematicalExplanation": "Die vier Probleme lassen sich als algebraische Fragen formulieren. Für die Winkeldrittelung geht es um e^(iφ/3), wenn e^(iφ) bekannt ist. Beim regelmäßigen n-Eck (n ≥ 3) genügt es, einen nächsten Eckpunkt auf dem Einheitskreis zu konstruieren. Bei der Quadratur und Würfelverdopplung müssen spezielle Zahlen erreichbar sein.",
+          "formulas": [
+            "Winkel: e^(iφ/3)",
+            "Regelmäßiges n-Eck: e^(2πi/n)",
+            "Quadratur: x² = πr², also x = r√π",
+            "Würfelverdopplung bei Ausgangskante 1: x³ = 2"
+          ],
+          "application": "Übersetze zunächst die geometrische Aufgabe in eine Gleichung oder einen Punkt der komplexen Ebene. Beweise die Unmöglichkeit erst mit einem geeigneten algebraischen Kriterium.",
+          "source": "Beispiele 1.1.1, S. 2–3.",
+          "lexiconRefs": [],
+          "quizRefs": []
+        },
+        {
+          "id": "alg-story-1-1-04",
+          "title": "Die Runen der Zahlenebene",
+          "backgroundId": "ruins-observatory",
+          "characterId": "eldrin",
+          "narratorText": "Im Observatorium verwandelt sich die Steinplatte in eine leuchtende komplexe Ebene. Die Punkte 0 und 1 sind bereits eingezeichnet.",
+          "dialogues": [
+            {
+              "speaker": "Eldrin",
+              "text": "Ein Punkt ist auch eine Zahl z = a + bi. Mit unseren Werkzeugen kannst du nicht nur Geraden ziehen, sondern auch rechnen.",
+              "characterId": "eldrin"
+            },
+            {
+              "speaker": "Dein Hero",
+              "text": "Dann kann ich aus 0 und 1 alle ganzen und rationalen Zahlen gewinnen.",
+              "characterId": "hero"
+            },
+            {
+              "speaker": "Eldrin",
+              "text": "Und noch mehr: auch i, Spiegelbilder komplexer Zahlen und Quadratwurzeln. Der Zirkel und das Lineal erlauben die Winkelhalbierung, aber daraus folgt keine beliebige Winkeldrittelung.",
+              "characterId": "eldrin"
+            }
+          ],
+          "mathematicalExplanation": "Nach Lemma 1.1.2 ist ∢M für 0,1 ∈ M ⊆ ℂ ein Teilkörper von ℂ, der ℚ enthält und unter komplexer Konjugation abgeschlossen ist. Lemma 1.1.3 zeigt zusätzlich: Beide Quadratwurzeln einer konstruierbaren komplexen Zahl sind konstruierbar. Der geometrische Beweis verwendet für positive reelle Wurzeln den Thaleskreis und den Höhensatz; für komplexe Zahlen auch die Winkelhalbierung.",
+          "formulas": [
+            "z,w ∈ ∢M ⇒ z+w, −z, zw ∈ ∢M",
+            "z ≠ 0 ⇒ 1/z ∈ ∢M",
+            "z ∈ ∢M ⇒ z̄ ∈ ∢M",
+            "z ∈ ∢M und ω² = z ⇒ ω ∈ ∢M"
+          ],
+          "application": "Wenn du eine Zahl aus bekannten konstruierbaren Zahlen mit Körperoperationen und Quadratwurzeln darstellen kannst, erhältst du unmittelbar einen Weg zum Konstruierbarkeitsnachweis.",
+          "source": "Lemma 1.1.2–1.1.3, S. 3–7.",
+          "lexiconRefs": [
+            "alg-def-1-1-5-2-term"
+          ],
+          "quizRefs": [
+            "alg-def-1-1-5-2-mc"
+          ]
+        },
+        {
+          "id": "alg-story-1-1-05",
+          "title": "Die erste Erweiterung",
+          "backgroundId": "ruins-library",
+          "characterId": "eldrin",
+          "narratorText": "In einer Bibliothek stehen Bücherregale mit Zahlen. Das Regal ℚ ist voll, aber ein Platz für √2 fehlt. Eldrin legt einen neuen Kristall hinein.",
+          "dialogues": [
+            {
+              "speaker": "Eldrin",
+              "text": "Ein Körper ist eine Zahlenwelt, in der Addition, Subtraktion, Multiplikation und Division durch von Null verschiedene Elemente möglich sind. Wenn ein Kristall fehlt, erweitern wir die Welt.",
+              "characterId": "eldrin"
+            },
+            {
+              "speaker": "Dein Hero",
+              "text": "Ich füge √2 hinzu. Muss ich dann auch alle Summen und Produkte damit aufnehmen?",
+              "characterId": "hero"
+            },
+            {
+              "speaker": "Eldrin",
+              "text": "Genau. K(A) ist der kleinste Teilkörper, der K und die Elemente aus A enthält. Wir nennen das Adjunktion.",
+              "characterId": "eldrin"
+            }
+          ],
+          "mathematicalExplanation": "Ist K ein Teilkörper von E, dann ist E ein Erweiterungskörper von K. Der erzeugte Teilkörper K(A) entsteht, indem die Elemente von A zu K adjungiert werden. Bei einer Quadratwurzel ω mit ω² ∈ K entsteht K(ω). Beispiel: Jede Zahl aus ℚ(√2) hat die Form a+b√2 mit a,b ∈ ℚ.",
+          "formulas": [
+            "K ⊆ K(A) ⊆ E",
+            "K(ω),  ω² ∈ K",
+            "ℚ(√2) = {a+b√2 | a,b ∈ ℚ}"
+          ],
+          "application": "Bei einer konkreten Adjunktion gib den Grundkörper, das neue Element und möglichst eine Beschreibung der Elemente des erzeugten Körpers an.",
+          "source": "Definition 1.1.4–1.1.5, S. 7–8; Lemma 1.1.9, S. 10.",
+          "lexiconRefs": [
+            "alg-def-1-1-4-1-term",
+            "alg-def-1-1-4-2-term",
+            "alg-def-1-1-5-1-term"
+          ],
+          "quizRefs": [
+            "alg-def-1-1-4-1-mc",
+            "alg-def-1-1-4-2-mc",
+            "alg-def-1-1-5-1-mc"
+          ],
+          "questions": [
+            {
+              "id": "alg-story-1-1-05-check",
+              "prompt": "Was ist ℚ(√2)?",
+              "options": [
+                "Nur die beiden Elemente ℚ und √2.",
+                "Die Menge aller reellen Zahlen.",
+                "Der kleinste Teilkörper von ℝ, der ℚ und √2 enthält.",
+                "Nur die rationalen Vielfachen von √2."
+              ],
+              "correct": [
+                2
+              ],
+              "explanation": "Adjunktion bedeutet nicht bloß Hinzufügen eines Symbols: Der entstehende Teilkörper muss unter den Körperoperationen abgeschlossen sein.",
+              "optionNotes": [
+                "Eine Körpererweiterung enthält einzelne Zahlen und deren Körperoperationen, nicht einfach zwei Objekte.",
+                "ℚ(√2) ist ein echter Teilkörper von ℝ; nicht jede reelle Zahl ist darin.",
+                "Das ist die Definition des erzeugten Teilkörpers. Er enthält insbesondere alle a+b√2 mit rationalen a,b.",
+                "Auch 1 und Summen wie 1+√2 müssen enthalten sein."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "alg-story-1-1-06",
+          "title": "Der Turm der Quadratwurzeln",
+          "backgroundId": "ruins-tower",
+          "characterId": "eldrin",
+          "narratorText": "Die Bibliothek öffnet den Eingang zu einem Turm. Auf jeder Stufe steht eine Rune, die nur mit einer Quadratwurzel aktiviert werden kann.",
+          "dialogues": [
+            {
+              "speaker": "Eldrin",
+              "text": "Jeder Konstruktionsschritt ist ein Schnitt. Zwei Geraden führen auf lineare Gleichungen. Sobald ein Kreis beteiligt ist, reicht im Wesentlichen eine quadratische Gleichung.",
+              "characterId": "eldrin"
+            },
+            {
+              "speaker": "Dein Hero",
+              "text": "Dann kann ich alle erreichbaren Zahlen durch eine endliche Kette von Quadratwurzelerweiterungen beschreiben?",
+              "characterId": "hero"
+            },
+            {
+              "speaker": "Eldrin",
+              "text": "Richtig. Wenn M unsere Ausgangspunkte enthält, starten wir beim Körper, der aus ℚ, M und den konjugierten Punkten erzeugt wird.",
+              "characterId": "eldrin"
+            }
+          ],
+          "mathematicalExplanation": "Satz 1.1.6 charakterisiert die Konstruierbarkeit: Für M ⊆ ℂ mit 0,1 ∈ M und K = ℚ(M ∪ M̄) ist z genau dann aus M konstruierbar, wenn z in einem Körper liegt, der aus K durch endlich viele Quadratwurzeladjunktionen entsteht. Für zwei Geraden braucht man keine echte Erweiterung. Geraden-Kreis- und Kreis-Kreis-Schnitte führen höchstens auf quadratische Erweiterungen.",
+          "formulas": [
+            "K = ℚ(M ∪ M̄)",
+            "K = K₀ ⊆ K₁ ⊆ ⋯ ⊆ Kₘ = E",
+            "Kⱼ = Kⱼ₋₁(ωⱼ),  ωⱼ² ∈ Kⱼ₋₁",
+            "z konstruierbar ⇔ z liegt in einem solchen E"
+          ],
+          "application": "Um Konstruierbarkeit zu zeigen, kann eine konkrete Kette von Quadratwurzeladjunktionen genügen. Beim Unmöglichkeitsbeweis muss ausgeschlossen werden, dass eine solche Kette existiert.",
+          "source": "Definition 1.1.5 und Satz 1.1.6, S. 8–9.",
+          "lexiconRefs": [
+            "alg-def-1-1-5-1-term",
+            "alg-def-1-1-5-3-term"
+          ],
+          "quizRefs": [
+            "alg-def-1-1-5-1-mc",
+            "alg-def-1-1-5-3-mc"
+          ]
+        },
+        {
+          "id": "alg-story-1-1-07",
+          "title": "Das Gesetz der Turmstufen",
+          "backgroundId": "ruins-tower-top",
+          "characterId": "eldrin",
+          "narratorText": "An der Spitze des Turms leuchten die Zahlen 1, 2, 4, 8. Ein steinerner Würfelwächter wartet hinter einer verschlossenen Brücke.",
+          "dialogues": [
+            {
+              "speaker": "Eldrin",
+              "text": "Der Körpergrad zählt die Dimension des größeren Körpers als Vektorraum über dem kleineren. Eine echte Quadratwurzeladjunktion verdoppelt diese Dimension.",
+              "characterId": "eldrin"
+            },
+            {
+              "speaker": "Dein Hero",
+              "text": "Dann muss der Grad einer konstruierbaren Zahl über ℚ eine Zweierpotenz sein.",
+              "characterId": "hero"
+            },
+            {
+              "speaker": "Eldrin",
+              "text": "Genau. Aber pass auf: Diese Bedingung allein garantiert nicht, dass die Zahl konstruierbar ist. Für das Würfelrätsel brauchen wir als Nächstes eine Methode, den Grad von ∛2 zu bestimmen.",
+              "characterId": "eldrin"
+            }
+          ],
+          "mathematicalExplanation": "Bei K ⊆ F ⊆ E gilt die Gradformel. In einem endlichen Turm aus echten Quadratwurzeladjunktionen hat [E:K] die Form 2ᵐ. Ist z in E, so teilt [K(z):K] diesen Grad. Für einen unter Konjugation abgeschlossenen Teilkörper K ⊆ ℂ liefert das die notwendige Bedingung für Konstruierbarkeit. Die Umkehrung dieser Gradbedingung gilt im Allgemeinen nicht.",
+          "formulas": [
+            "[E:K] = dimₖ(E)",
+            "[E:K] = [E:F] · [F:K]",
+            "z aus K konstruierbar ⇒ [K(z):K] = 2ʳ (r ≥ 0)"
+          ],
+          "application": "Prüfe für einen Unmöglichkeitsbeweis den Körpergrad. Den Grad mit 3 für ∛2 werden wir im dritten Abenteuer begründen.",
+          "source": "Definition 1.1.7, Lemma 1.1.9, Satz 1.1.10, Korollar 1.1.11, S. 10–11.",
+          "lexiconRefs": [
+            "alg-def-1-1-7-1-term"
+          ],
+          "quizRefs": [
+            "alg-def-1-1-7-1-mc"
+          ],
+          "questions": [
+            {
+              "id": "alg-story-1-1-07-check",
+              "prompt": "Für eine Zahl α gilt [ℚ(α):ℚ] = 6. Was folgt daraus?",
+              "options": [
+                "α ist aus 0 und 1 konstruierbar, weil 6 gerade ist.",
+                "α ist nicht aus 0 und 1 mit Zirkel und Lineal konstruierbar.",
+                "α ist konstruierbar, weil die Erweiterung endlich ist.",
+                "α ist transzendent über ℚ."
+              ],
+              "correct": [
+                1
+              ],
+              "explanation": "Ein Grad, der keine Zweierpotenz ist, liefert einen Unmöglichkeitsbeweis. Die umgekehrte Schlussrichtung ist nicht allgemein zulässig.",
+              "optionNotes": [
+                "Eine gerade Zahl genügt nicht: Der Grad muss eine Zweierpotenz sein.",
+                "6 besitzt den ungeraden Primfaktor 3 und ist keine Zweierpotenz. Die notwendige Bedingung ist verletzt.",
+                "Endlichkeit allein reicht nicht; es kommt auf die Form des Grades an.",
+                "Eine endliche Erweiterung ist algebraisch. Hier ist der Grad sogar explizit gegeben."
+              ]
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "id": "alg-story-1-1-completion-xp",
+          "type": "xp",
+          "amount": 70,
+          "label": "Die Chroniken der Algebra · 1.1 · 70 XP"
+        }
+      ]
+    },
+    {
+      "id": "alg-story-1-2",
+      "version": "1.0.0",
+      "lecture": "Algebra",
+      "chapter": "1.2 Algebraische Körpererweiterungen",
+      "title": "Die Bibliothek der Zahlenreiche",
+      "description": "Entschlüssle Polynom-Siegel, Minimalpolynome und die Grenzen der Konstruktion.",
+      "scenes": [
+        {
+          "id": "alg-story-1-2-01",
+          "title": "Die Bibliothek der Namenlosen",
+          "backgroundId": "library-entrance",
+          "characterId": "maera",
+          "narratorText": "Die Brücke des Turms führt zu einer unterirdischen Bibliothek. Archivarin Maera bewacht Regale voller unbeschriebener Zahlenkristalle.",
+          "dialogues": [
+            {
+              "speaker": "Maera",
+              "text": "Jede Zahl besitzt eine Herkunft. Manche Zahlen kannst du durch eine Polynomgleichung mit Koeffizienten deiner bekannten Welt beschreiben. Andere entziehen sich jeder solchen Beschreibung.",
+              "characterId": "maera"
+            },
+            {
+              "speaker": "Dein Hero",
+              "text": "√2 erfüllt X²−2=0 über ℚ. Die Zahl i erfüllt X²+1=0.",
+              "characterId": "hero"
+            },
+            {
+              "speaker": "Maera",
+              "text": "Beide sind algebraisch über ℚ. Doch π trägt über ℚ kein solches Polynom-Siegel.",
+              "characterId": "maera"
+            }
+          ],
+          "mathematicalExplanation": "Ein Element α einer Erweiterung E/K heißt algebraisch über K, wenn es Nullstelle eines von Null verschiedenen Polynoms in K[X] ist. Andernfalls heißt es transzendent. Entscheidend ist der Grundkörper: π ist transzendent über ℚ, aber algebraisch über ℝ, wo X−π ein zulässiges Polynom ist. Das Skript verwendet die bekannte Transzendenz von π (Lindemann); es beweist sie hier nicht.",
+          "formulas": [
+            "α algebraisch über K ⇔ ∃ f ∈ K[X], f ≠ 0, f(α) = 0",
+            "√2: Nullstelle von X²−2 ∈ ℚ[X]",
+            "π ist transzendent über ℚ"
+          ],
+          "application": "Zeige Algebraizität durch Angabe eines geeigneten Nichtnullpolynoms. Das Polynom muss nicht sofort das Minimalpolynom sein.",
+          "source": "Definition 1.2.1, Bemerkung 1.2.2, S. 12.",
+          "lexiconRefs": [
+            "alg-def-1-2-1-1-term",
+            "alg-def-1-2-1-2-term"
+          ],
+          "quizRefs": [
+            "alg-def-1-2-1-1-mc",
+            "alg-def-1-2-1-2-mc"
+          ],
+          "questions": [
+            {
+              "id": "alg-story-1-2-01-check",
+              "prompt": "Warum muss in der Definition das Polynom f von Null verschieden sein?",
+              "options": [
+                "Damit f nur rationale Koeffizienten besitzt.",
+                "Damit α nicht gleich 0 sein kann.",
+                "Weil f sonst immer Grad 1 hätte.",
+                "Weil das Nullpolynom jedes Element als Nullstelle hätte."
+              ],
+              "correct": [
+                3
+              ],
+              "explanation": "Die Bedingung f≠0 verlangt eine echte algebraische Relation.",
+              "optionNotes": [
+                "Welche Koeffizienten erlaubt sind, legt K[X] fest; f≠0 ist eine andere Bedingung.",
+                "0 ist algebraisch, denn es ist Nullstelle von X.",
+                "Das Nullpolynom hat gerade nicht Grad 1.",
+                "Wäre f=0 erlaubt, würde jede Zahl automatisch als algebraisch gelten."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "alg-story-1-2-02",
+          "title": "Die beiden Runen der Schmiede",
+          "backgroundId": "library-rune-table",
+          "characterId": "maera",
+          "narratorText": "Maera führt dich an einen Tisch, auf dem zwei Runen leuchten: Plus und Mal. Manche Kombinationen erzeugen eine neue Rune, andere verschwinden.",
+          "dialogues": [
+            {
+              "speaker": "Maera",
+              "text": "Ein Ring erlaubt Addition und Multiplikation. Die Addition ist eine abelsche Gruppe; die Multiplikation ist assoziativ, und beide Operationen passen durch die Distributivgesetze zusammen.",
+              "characterId": "maera"
+            },
+            {
+              "speaker": "Dein Hero",
+              "text": "Und ein Körper erlaubt zusätzlich die Division durch jedes Nichtnullelement.",
+              "characterId": "hero"
+            },
+            {
+              "speaker": "Maera",
+              "text": "Ja. In unserem Skript arbeiten wir im Folgenden mit kommutativen Ringen und Eins. Bei einem Ring kann es außerdem passieren, dass zwei Nichtnullelemente multipliziert Null ergeben.",
+              "characterId": "maera"
+            }
+          ],
+          "mathematicalExplanation": "Ein Integritätsring ist im Skript ein kommutativer Ring mit Eins ohne Nullteiler. Eine K-Algebra ist zugleich ein Ring und ein K-Vektorraum, dessen Multiplikation K-bilinear ist. Der Polynomring K[X] ist ein wichtiges Beispiel. Ein Ringhomomorphismus erhält Addition und Multiplikation; ein unitaler erhält zusätzlich 1.",
+          "formulas": [
+            "a(b+c) = ab+ac; (a+b)c = ac+bc",
+            "Nullteilerfrei: ab=0 ⇒ a=0 oder b=0",
+            "φ(a+b)=φ(a)+φ(b); φ(ab)=φ(a)φ(b)",
+            "K-Bilinearität: (λa)b = a(λb) = λ(ab)"
+          ],
+          "application": "Trenne beim Prüfen eines Rings die additive Gruppenstruktur, die Multiplikation und die Distributivgesetze. Nullteilerfreiheit und Invertierbarkeit sind zusätzliche Eigenschaften.",
+          "source": "Definition 1.2.3, S. 12–13.",
+          "lexiconRefs": [
+            "alg-def-1-2-3-1-term",
+            "alg-def-1-2-3-2-term",
+            "alg-def-1-2-3-3-term",
+            "alg-def-1-2-3-4-term",
+            "alg-def-1-2-3-5-term",
+            "alg-def-1-2-3-6-term",
+            "alg-def-1-2-3-7-term"
+          ],
+          "quizRefs": [
+            "alg-def-1-2-3-1-mc",
+            "alg-def-1-2-3-2-mc",
+            "alg-def-1-2-3-3-mc",
+            "alg-def-1-2-3-4-mc",
+            "alg-def-1-2-3-5-mc",
+            "alg-def-1-2-3-6-mc",
+            "alg-def-1-2-3-7-mc"
+          ]
+        },
+        {
+          "id": "alg-story-1-2-03",
+          "title": "Der Spiegel der Einsetzung",
+          "backgroundId": "library-mirror",
+          "characterId": "maera",
+          "narratorText": "Ein Spiegel zeigt links Polynome und rechts Zahlen. Wenn du X²+1 hineinwirfst und den Kristall i einsetzt, erlischt das Licht.",
+          "dialogues": [
+            {
+              "speaker": "Maera",
+              "text": "Der Spiegel ist eine Abbildung. Er ersetzt X durch ein bestimmtes Element α und erhält Addition sowie Multiplikation.",
+              "characterId": "maera"
+            },
+            {
+              "speaker": "Dein Hero",
+              "text": "Also kann ich ein ganzes Polynom in eine Zahl verwandeln, indem ich α einsetze.",
+              "characterId": "hero"
+            },
+            {
+              "speaker": "Maera",
+              "text": "Und alle Werte, die du auf diese Weise erzeugst, bilden K[α]. Wir werden gleich sehen, wann daraus sogar ein Körper wird.",
+              "characterId": "maera"
+            }
+          ],
+          "mathematicalExplanation": "Der Einsetzungshomomorphismus φₐ sendet ein Polynom g auf g(α). Sein Bild ist K[α], die Menge aller Polynomwerte mit Koeffizienten aus K. Sie ist eine K-Algebra. K(α) ist dagegen per Definition ein Körper. Für algebraisches α sind diese beiden Mengen gleich; das folgt aus Satz 1.2.6.",
+          "formulas": [
+            "φₐ: K[X] → E,  g ↦ g(α)",
+            "K[α] = {g(α) | g ∈ K[X]}",
+            "Bei α=i: φᵢ(X²+1)=0"
+          ],
+          "application": "Beim Einsetzungshomomorphismus ist die Ausgangsmenge der Polynomring. Die Frage, welche Polynome zu Null werden, führt später zum Verschwindensideal.",
+          "source": "Bemerkung 1.2.4, Satz 1.2.6, S. 13–14.",
+          "lexiconRefs": [
+            "alg-def-1-2-3-4-term",
+            "alg-def-1-2-3-7-term"
+          ],
+          "quizRefs": [
+            "alg-def-1-2-3-4-mc",
+            "alg-def-1-2-3-7-mc"
+          ]
+        },
+        {
+          "id": "alg-story-1-2-04",
+          "title": "Die Kammer der endlichen Möglichkeiten",
+          "backgroundId": "library-vault",
+          "characterId": "maera",
+          "narratorText": "In einem Gewölbe stehen nur wenige Sockel für Potenzen eines Kristalls. Weitere Potenzen beginnen sich auf den bereits vorhandenen Sockeln wieder zusammenzusetzen.",
+          "dialogues": [
+            {
+              "speaker": "Maera",
+              "text": "Ein algebraisches Element erfüllt eine Polynomrelation. Wenn etwa α²=2 gilt, brauchen wir nie höhere Potenzen als 1 und α.",
+              "characterId": "maera"
+            },
+            {
+              "speaker": "Dein Hero",
+              "text": "Weil α³=2α und α⁴=4. Also hat jede Polynomkombination die Form a+bα.",
+              "characterId": "hero"
+            },
+            {
+              "speaker": "Maera",
+              "text": "Richtig. Endliche Dimension und Nullteilerfreiheit sorgen dann dafür, dass diese Algebra sogar Division erlaubt.",
+              "characterId": "maera"
+            }
+          ],
+          "mathematicalExplanation": "Ist α Nullstelle eines normierten Polynoms vom Grad n, lassen sich alle höheren Potenzen durch 1,α,…,αⁿ⁻¹ ausdrücken. Daher ist K[α] endlich-dimensional. Als Unterring des Körpers E ist es nullteilerfrei. Lemma 1.2.5: In einer endlich-dimensionalen kommutativen integren K-Algebra mit Eins ist Multiplikation mit a≠0 injektiv und darum surjektiv; folglich besitzt a ein Inverses. Also ist K[α]=K(α) ein Körper.",
+          "formulas": [
+            "f(α)=0, f(X)=Xⁿ+aₙ₋₁Xⁿ⁻¹+⋯+a₀",
+            "αⁿ = −aₙ₋₁αⁿ⁻¹−⋯−a₀",
+            "dimₖ K[α] ≤ n;  K[α] = K(α)"
+          ],
+          "application": "Beweisidee: Zeige endliche Dimension und Nullteilerfreiheit, um aus einer geeigneten kommutativen K-Algebra einen Körper zu erhalten.",
+          "source": "Lemma 1.2.5 und Satz 1.2.6, S. 13–14.",
+          "lexiconRefs": [
+            "alg-def-1-2-3-6-term",
+            "alg-def-1-2-3-7-term"
+          ],
+          "quizRefs": [
+            "alg-def-1-2-3-6-mc",
+            "alg-def-1-2-3-7-mc"
+          ]
+        },
+        {
+          "id": "alg-story-1-2-05",
+          "title": "Das wahre Namenssiegel",
+          "backgroundId": "library-seal",
+          "characterId": "hero",
+          "narratorText": "Auf einem Pult liegen viele Siegel für √2: X²−2, 3X²−6 und X⁴−4. Maera deutet auf das erste.",
+          "dialogues": [
+            {
+              "speaker": "Dein Hero",
+              "text": "Sie alle verschwinden, wenn ich √2 einsetze. Welches beschreibt den Kristall am besten?",
+              "characterId": "hero"
+            },
+            {
+              "speaker": "Maera",
+              "text": "Das normierte Polynom kleinsten Grades, das dort verschwindet. Es ist eindeutig und heißt Minimalpolynom. Sein Grad verrät dir den Körpergrad.",
+              "characterId": "maera"
+            },
+            {
+              "speaker": "Dein Hero",
+              "text": "Dann reicht es für eine Gradbestimmung, das Minimalpolynom zu finden.",
+              "characterId": "hero"
+            }
+          ],
+          "mathematicalExplanation": "Für α algebraisch über K ist minₖ(α) das eindeutige normierte Polynom kleinsten Grades mit α als Nullstelle. Hat es Grad n, so ist 1,α,…,αⁿ⁻¹ eine K-Basis von K(α). Erzeugung folgt aus der Polynomrelation; lineare Unabhängigkeit folgt daraus, dass eine kürzere nichttriviale Relation dem minimalen Grad widersprechen würde.",
+          "formulas": [
+            "min_ℚ(√2) = X²−2",
+            "[K(α):K] = grad minₖ(α)",
+            "K-Basis: {1, α, …, αⁿ⁻¹}"
+          ],
+          "application": "Weise beim Minimalpolynom nach, dass es normiert ist, α als Nullstelle hat und keinen kleineren Grad möglich lässt. In 1.3 kommt ein bequemeres Irreduzibilitätskriterium hinzu.",
+          "source": "Definition 1.2.8 und Satz 1.2.9, S. 14–15.",
+          "lexiconRefs": [
+            "alg-def-1-2-8-1-term"
+          ],
+          "quizRefs": [
+            "alg-def-1-2-8-1-mc"
+          ],
+          "questions": [
+            {
+              "id": "alg-story-1-2-05-check",
+              "prompt": "Ein algebraisches Element α hat Minimalpolynom vom Grad 4. Welche Familie ist eine K-Basis von K(α)?",
+              "options": [
+                "{1, α, α²}",
+                "{α, α², α³, α⁴, α⁵}",
+                "{1, α, α², α³}",
+                "{1, α, α², α³, α⁴}"
+              ],
+              "correct": [
+                2
+              ],
+              "explanation": "Der Grad des Minimalpolynoms gibt sowohl den Körpergrad als auch die Zahl der Potenzen einer Basis an.",
+              "optionNotes": [
+                "Es fehlt ein vierter Basisvektor; die Dimension ist 4.",
+                "Fünf Vektoren können in einem vierdimensionalen Raum nicht linear unabhängig sein.",
+                "Die Potenzen von 0 bis 3 bilden nach Satz 1.2.9 eine Basis.",
+                "α⁴ lässt sich durch die vier niedrigeren Potenzen ausdrücken; die Familie ist abhängig."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "alg-story-1-2-06",
+          "title": "Der endlose Gang und das Kreissiegel",
+          "backgroundId": "library-infinite-hall",
+          "characterId": "maera",
+          "narratorText": "Ein Gang führt an Tausenden Regalen vorbei. Ein rundes Siegel trägt die Zahl π. Der Weg ist nicht durch eine weitere Zahl, sondern durch ein mathematisches Verbot versperrt.",
+          "dialogues": [
+            {
+              "speaker": "Maera",
+              "text": "Eine Erweiterung heißt endlich, wenn ihr Körpergrad endlich ist. Sie heißt algebraisch, wenn jedes ihrer Elemente algebraisch über dem Grundkörper ist.",
+              "characterId": "maera"
+            },
+            {
+              "speaker": "Dein Hero",
+              "text": "Endlich bedeutet also, dass alle Elemente algebraisch sind. Aber algebraisch heißt nicht, dass der gesamte Körper endlich-dimensional sein muss.",
+              "characterId": "hero"
+            },
+            {
+              "speaker": "Maera",
+              "text": "Und nun die erste Antwort auf unsere alten Rätsel: Jede aus 0 und 1 konstruierbare Zahl ist algebraisch über ℚ. π ist es nicht. Der Kreisaltar kann nicht mit Zirkel und Lineal geöffnet werden.",
+              "characterId": "maera"
+            }
+          ],
+          "mathematicalExplanation": "Eine endliche Körpererweiterung ist algebraisch, weil die Potenzen jedes Elements in einem endlich-dimensionalen Vektorraum irgendwann linear abhängig werden. Der Grad des Minimalpolynoms teilt den Erweiterungsgrad. Die Umkehrung gilt nicht: Der Körper aller algebraischen Zahlen in ℂ ist über ℚ algebraisch, aber nicht endlich. Für aus {0,1} konstruierbare Zahlen folgt Algebraizität aus Korollar 1.2.12. Da π transzendent über ℚ ist, ist auch √π nicht konstruierbar (sonst wäre sein Quadrat π konstruierbar).",
+          "formulas": [
+            "[E:K] < ∞ ⇒ E/K algebraisch",
+            "grad minₖ(α) teilt [E:K] (bei endlichem Grad)",
+            "∢{0,1}/ℚ ist algebraisch; π ∉ ∢{0,1}"
+          ],
+          "application": "Für Konstruktionen: algebraisch ist notwendig, aber im Allgemeinen nicht ausreichend; auch der Körpergrad und der Quadratwurzelturm spielen eine Rolle.",
+          "source": "Definition 1.2.10, Satz 1.2.11, Korollar 1.2.12 und Satz 1.2.15, S. 15–17.",
+          "lexiconRefs": [
+            "alg-def-1-2-10-1-term",
+            "alg-def-1-2-10-2-term"
+          ],
+          "quizRefs": [
+            "alg-def-1-2-10-1-mc",
+            "alg-def-1-2-10-2-mc"
+          ],
+          "questions": [
+            {
+              "id": "alg-story-1-2-06-check",
+              "prompt": "Welche Aussage über E/K gilt allgemein?",
+              "options": [
+                "Algebraisch bedeutet immer endlich.",
+                "Eine endliche Körpererweiterung ist immer algebraisch.",
+                "Endlich bedeutet, dass E nur endlich viele Elemente hat.",
+                "Eine algebraische Erweiterung enthält keine Zahlen aus K."
+              ],
+              "correct": [
+                1
+              ],
+              "explanation": "Endlichkeit ist stärker als Algebraizität.",
+              "optionNotes": [
+                "Eine algebraische Erweiterung kann unendlich-dimensional sein.",
+                "In endlicher Dimension sind genügend viele Potenzen jedes Elements linear abhängig. Das ergibt eine Polynomrelation.",
+                "Endlich bezieht sich hier auf dimₖ E, nicht auf die Anzahl der Elemente von E.",
+                "Jedes Element a∈K ist algebraisch über K, denn X−a verschwindet bei a."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "alg-story-1-2-07",
+          "title": "Die verborgenen Zwischenreiche",
+          "backgroundId": "library-bridges",
+          "characterId": "maera",
+          "narratorText": "Maera zeigt eine Karte aus verschachtelten Inseln. Kleinere Zahlenreiche liegen innerhalb größerer. Ein Nebel umgibt einen Bereich, der nur algebraische Kristalle enthält.",
+          "dialogues": [
+            {
+              "speaker": "Maera",
+              "text": "Zwischen unserem Startkörper K und einem größeren Körper E können weitere Körper L liegen.",
+              "characterId": "maera"
+            },
+            {
+              "speaker": "Dein Hero",
+              "text": "Kann ich alle Elemente sammeln, die algebraisch über K sind? Bleibe ich damit in einem Körper?",
+              "characterId": "hero"
+            },
+            {
+              "speaker": "Maera",
+              "text": "Ja. Sie bilden den algebraischen Abschluss von K in E. Und algebraische Erweiterungen lassen sich über Zwischenkörper verketten.",
+              "characterId": "maera"
+            }
+          ],
+          "mathematicalExplanation": "Ein Zwischenkörper L liegt zwischen K und E. Die Menge aller über K algebraischen Elemente in E ist selbst ein Körper; das ist der algebraische Abschluss von K in E. Satz 1.2.16 besagt: E/K ist genau dann algebraisch, wenn E/L und L/K algebraisch sind. Auch K(M) ist algebraisch über K, wenn alle Elemente der Menge M algebraisch über K sind (Korollar 1.2.13).",
+          "formulas": [
+            "K ⊆ L ⊆ E",
+            "F = {α ∈ E | α algebraisch über K}",
+            "E/K algebraisch ⇔ E/L und L/K algebraisch"
+          ],
+          "application": "Bei einem Körperturm kannst du Algebraizität stufenweise prüfen. Achte darauf, über welchem Körper ein Element algebraisch ist.",
+          "source": "Korollar 1.2.13, Definition 1.2.14, Satz 1.2.15–1.2.16, S. 16–17.",
+          "lexiconRefs": [
+            "alg-def-1-2-14-1-term"
+          ],
+          "quizRefs": [
+            "alg-def-1-2-14-1-mc"
+          ]
+        },
+        {
+          "id": "alg-story-1-2-08",
+          "title": "Die Vereinigung der beiden Reiche",
+          "backgroundId": "library-confluence",
+          "characterId": "maera",
+          "narratorText": "Zwei Brücken führen von ℚ zu unterschiedlichen Kristallinseln: Eine trägt √2, die andere √3. In der Mitte entsteht eine neue Insel.",
+          "dialogues": [
+            {
+              "speaker": "Maera",
+              "text": "Wenn wir zwei Zwischenkörper in derselben Erweiterung zusammenführen, entsteht ihr Kompositum. Es ist der kleinste Körper, der beide enthält.",
+              "characterId": "maera"
+            },
+            {
+              "speaker": "Dein Hero",
+              "text": "Also nicht einfach eine Vereinigung: Ich muss auch Kombinationen wie √2+√3 und √6 aufnehmen.",
+              "characterId": "hero"
+            },
+            {
+              "speaker": "Maera",
+              "text": "Genau. Jetzt besitzen wir das Wissen, das uns zur Schmiede führt: Wir können Körper erweitern, ihren Grad messen und ihre Zwischenreiche untersuchen.",
+              "characterId": "maera"
+            }
+          ],
+          "mathematicalExplanation": "Das Kompositum L₁L₂ = L₁(L₂) = L₂(L₁) ist der kleinste Zwischenkörper, der beide Teilkörper enthält. Sind L₁/K und L₂/K algebraisch, ist auch das Kompositum algebraisch über K. Sind beide endlich, ist es endlich, mit Grad höchstens dem Produkt der Grade. Bei teilerfremden Graden gilt Gleichheit und L₁∩L₂=K.",
+          "formulas": [
+            "L₁L₂ = L₁(L₂) = L₂(L₁)",
+            "[L₁L₂:K] ≤ [L₁:K]·[L₂:K] (bei endlichen Graden)",
+            "ggT([L₁:K],[L₂:K])=1 ⇒ [L₁L₂:K]=[L₁:K]·[L₂:K]"
+          ],
+          "application": "Für Gradabschätzungen beim Kompositum prüfe Endlichkeit und gegebenenfalls Teilerfremdheit, bevor du Grade multiplizierst.",
+          "source": "Definition 1.2.17, Satz 1.2.18, S. 17–18.",
+          "lexiconRefs": [
+            "alg-def-1-2-17-1-term"
+          ],
+          "quizRefs": [
+            "alg-def-1-2-17-1-mc"
+          ],
+          "questions": [
+            {
+              "id": "alg-story-1-2-08-check",
+              "prompt": "Zwei Zwischenkörper L₁,L₂ haben über K die Grade 2 und 3. Welchen Grad hat ihr Kompositum?",
+              "options": [
+                "5, weil man die Grade addiert.",
+                "3, weil nur der größere Grad zählt.",
+                "6, weil die Grade teilerfremd sind.",
+                "Der Grad muss unendlich sein."
+              ],
+              "correct": [
+                2
+              ],
+              "explanation": "Der Grad ist höchstens 2·3 und durch 2 und 3 teilbar; damit ist er gleich 6.",
+              "optionNotes": [
+                "Die Gradformel arbeitet mit Produkten, nicht Summen.",
+                "Der Kompositumgrad muss durch beide Grade teilbar sein. 3 ist nicht durch 2 teilbar.",
+                "Bei teilerfremden endlichen Graden gilt nach Satz 1.2.18 die Produktformel.",
+                "Das Kompositum zweier endlicher Erweiterungen ist endlich."
+              ]
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "id": "alg-story-1-2-completion-xp",
+          "type": "xp",
+          "amount": 80,
+          "label": "Die Chroniken der Algebra · 1.2 · 80 XP"
+        }
+      ]
+    },
+    {
+      "id": "alg-story-1-3",
+      "version": "1.0.0",
+      "lecture": "Algebra",
+      "chapter": "1.3 Einfache Körpererweiterungen",
+      "title": "Die Schmiede der Wurzeln",
+      "description": "Erschaffe Zahlenwelten aus Polynomen und kehre zum Würfelwächter zurück.",
+      "scenes": [
+        {
+          "id": "alg-story-1-3-01",
+          "title": "Der eine Schlüssel",
+          "backgroundId": "forge-entrance",
+          "characterId": "eldrin",
+          "narratorText": "Die Bibliothek endet in einer gewaltigen Schmiede. Eldrin erwartet dich. An der Wand hängen Schlüssel, die jeweils ganze Zahlenwelten öffnen.",
+          "dialogues": [
+            {
+              "speaker": "Eldrin",
+              "text": "Manchmal genügt ein einziger Kristall, um einen ganzen Erweiterungskörper zu erzeugen.",
+              "characterId": "eldrin"
+            },
+            {
+              "speaker": "Dein Hero",
+              "text": "So wie i genügt, um aus ℝ die komplexen Zahlen zu erzeugen?",
+              "characterId": "hero"
+            },
+            {
+              "speaker": "Eldrin",
+              "text": "Genau. Eine solche Erweiterung heißt einfach oder primitiv; den Kristall nennen wir primitives Element.",
+              "characterId": "eldrin"
+            }
+          ],
+          "mathematicalExplanation": "Eine Körpererweiterung E/K heißt einfach oder primitiv, wenn E = K(α) für ein α∈E. Das Element α ist ein primitives Element. Einfach bedeutet nur „durch ein Element erzeugt“, nicht automatisch algebraisch. Ist α algebraisch, gilt K(α)=K[α]; umgekehrt impliziert die Gleichheit Algebraizität.",
+          "formulas": [
+            "E/K einfach ⇔ ∃ α ∈ E: E = K(α)",
+            "ℂ = ℝ(i)",
+            "α algebraisch ⇔ K(α)=K[α] ⇔ K[α] ist ein Körper"
+          ],
+          "application": "Ein primitives Element muss die gesamte Erweiterung erzeugen, nicht nur irgendein neues Element liefern. Prüfe deshalb die Gleichheit E=K(α).",
+          "source": "Definition 1.3.1 und Bemerkung 1.3.2, S. 19.",
+          "lexiconRefs": [
+            "alg-def-1-3-1-1-term",
+            "alg-def-1-3-1-2-term"
+          ],
+          "quizRefs": [
+            "alg-def-1-3-1-1-mc",
+            "alg-def-1-3-1-2-mc"
+          ]
+        },
+        {
+          "id": "alg-story-1-3-02",
+          "title": "Die Rune der Null",
+          "backgroundId": "forge-ideal",
+          "characterId": "eldrin",
+          "narratorText": "In der Schmiede fallen fehlerhafte Runen in eine Schale. Was hineinfällt, bleibt auch dann in der Schale, wenn es mit einer beliebigen Ringrune multipliziert wird.",
+          "dialogues": [
+            {
+              "speaker": "Eldrin",
+              "text": "Das ist das Ideal I. Seine Elemente sind wie Unterschiede, die wir später beim Rechnen als Null behandeln.",
+              "characterId": "eldrin"
+            },
+            {
+              "speaker": "Dein Hero",
+              "text": "Wenn a und b in I sind, muss a+b auch darin sein. Und wenn ich a mit irgendeinem Ringelement multipliziere?",
+              "characterId": "hero"
+            },
+            {
+              "speaker": "Eldrin",
+              "text": "Dann bleibt das Produkt ebenfalls im Ideal. Diese Eigenschaft brauchen wir, damit das Zusammenfassen von Elementen beim Multiplizieren funktioniert.",
+              "characterId": "eldrin"
+            }
+          ],
+          "mathematicalExplanation": "Ein beidseitiges Ideal ist eine nichtleere Teilmenge eines Rings mit Eins, abgeschlossen unter Addition und Multiplikation mit beliebigen Ringelementen von links und rechts. Die additiven Inversen folgen aus der Multiplikation mit −1. Ein Kern eines Ringhomomorphismus ist ein Ideal. In einem Körper gibt es nur das Nullideal und den ganzen Körper: enthält ein Ideal ein Nichtnullelement a, so enthält es auch a⁻¹a=1.",
+          "formulas": [
+            "a,b ∈ I ⇒ a+b ∈ I",
+            "a ∈ I, r ∈ R ⇒ ar, ra ∈ I",
+            "ker φ = {x ∈ R | φ(x)=0}"
+          ],
+          "application": "Zeige beim Idealnachweis Nichtleere, additive Abgeschlossenheit und die Multiplikation mit beliebigen Ringelementen.",
+          "source": "Definition 1.3.3, Bemerkung 1.3.4, S. 19.",
+          "lexiconRefs": [
+            "alg-def-1-3-3-1-term"
+          ],
+          "quizRefs": [
+            "alg-def-1-3-3-1-mc"
+          ],
+          "questions": [
+            {
+              "id": "alg-story-1-3-02-check",
+              "prompt": "Welche Eigenschaft unterscheidet ein Ideal I von einer beliebigen additiven Untergruppe des Rings R?",
+              "options": [
+                "Für jedes a∈I und r∈R liegen ar und ra in I.",
+                "Jedes Element aus I ist multiplikativ invertierbar.",
+                "I enthält immer das Einselement von R.",
+                "I enthält nur das Nullelement von R."
+              ],
+              "correct": [
+                0
+              ],
+              "explanation": "Die Absorption der Multiplikation ermöglicht, im Restklassenring wohldefiniert zu multiplizieren.",
+              "optionNotes": [
+                "Ideale absorbieren Multiplikation mit beliebigen Ringelementen.",
+                "Ideale können Nichtnull-Nichteinheiten und stets 0 enthalten.",
+                "Enthält ein Ideal 1, ist es schon der ganze Ring. Echte Ideale enthalten 1 nicht.",
+                "Das Nullideal ist nur ein Beispiel; etwa 2ℤ ist ebenfalls ein Ideal von ℤ."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "alg-story-1-3-03",
+          "title": "Die Stadt der gleichen Runen",
+          "backgroundId": "forge-quotient",
+          "characterId": "eldrin",
+          "narratorText": "Zwei Türen tragen die Zahlen 2 und 7. Beide führen in denselben Raum. Auf dem Boden ist das Symbol 5ℤ eingraviert.",
+          "dialogues": [
+            {
+              "speaker": "Eldrin",
+              "text": "Die Türen unterscheiden sich um 5. Wenn wir modulo 5 rechnen, betrachten wir solche Zahlen als gleich.",
+              "characterId": "eldrin"
+            },
+            {
+              "speaker": "Dein Hero",
+              "text": "Dann sind 2 und 7 nicht als ganze Zahlen gleich, aber ihre Restklassen sind gleich.",
+              "characterId": "hero"
+            },
+            {
+              "speaker": "Eldrin",
+              "text": "Genau. Allgemein erklären wir a und b modulo einem Ideal I für gleich, wenn ihre Differenz in I liegt.",
+              "characterId": "eldrin"
+            }
+          ],
+          "mathematicalExplanation": "Die Kongruenz a∼b bedeutet a−b∈I. Die Menge aller Restklassen bildet den Restklassenring R/I. Addition und Multiplikation erfolgen über Repräsentanten und sind wegen der Idealeigenschaften wohldefiniert. Die kanonische Restklassenabbildung π sendet a auf seine Klasse, ist surjektiv und besitzt Kern I.",
+          "formulas": [
+            "a ≡ b mod I ⇔ a−b ∈ I",
+            "[a]+[b]=[a+b]; [a]·[b]=[ab]",
+            "π: R → R/I,  a ↦ [a];  ker π = I",
+            "In ℤ/5ℤ: [2]=[7]"
+          ],
+          "application": "Um Gleichheit zweier Restklassen zu zeigen, genügt es, ihre Differenz als Element des Ideals nachzuweisen.",
+          "source": "Definition 1.3.5, Bemerkungen 1.3.6, S. 19–20.",
+          "lexiconRefs": [
+            "alg-def-1-3-5-1-term",
+            "alg-def-1-3-5-2-term",
+            "alg-def-1-3-5-3-term"
+          ],
+          "quizRefs": [
+            "alg-def-1-3-5-1-mc",
+            "alg-def-1-3-5-2-mc",
+            "alg-def-1-3-5-3-mc"
+          ]
+        },
+        {
+          "id": "alg-story-1-3-04",
+          "title": "Die Werkzeuge der Einheiten",
+          "backgroundId": "forge-anvil",
+          "characterId": "eldrin",
+          "narratorText": "An einem Amboss liegen eine goldene Rune und eine schwarze Polynomrune. Nur bestimmte Runen lassen sich vollständig rückgängig machen.",
+          "dialogues": [
+            {
+              "speaker": "Eldrin",
+              "text": "Eine Einheit a hat ein multiplikatives Inverses. In ℤ sind nur 1 und −1 Einheiten; im Polynomring K[X] sind es die von Null verschiedenen konstanten Polynome.",
+              "characterId": "eldrin"
+            },
+            {
+              "speaker": "Dein Hero",
+              "text": "Dann ist X keine Einheit in K[X]. Ein Polynom X kann dennoch ein ganzes Ideal erzeugen.",
+              "characterId": "hero"
+            },
+            {
+              "speaker": "Eldrin",
+              "text": "Ja. Das Hauptideal (f) besteht aus allen Vielfachen von f. Damit können wir gleich eine bestimmte Gleichung zur Rechenregel machen.",
+              "characterId": "eldrin"
+            }
+          ],
+          "mathematicalExplanation": "Im kommutativen Ring mit Eins ist die Einheitengruppe R× die Menge der multiplikativ invertierbaren Elemente. Ein Hauptideal (a)=Ra besteht aus allen Ringvielfachen eines Elements a. Für Polynome bedeutet g∈(f) genau f|g.",
+          "formulas": [
+            "R× = {a ∈ R | ∃ b ∈ R: ab=1}",
+            "(a) = {ra | r ∈ R}",
+            "(f) = {qf | q ∈ K[X]}"
+          ],
+          "application": "Einheit und Nichtnullelement sind in allgemeinen Ringen nicht dasselbe. Bei Polynomen über einem Körper sind die Einheiten genau die von Null verschiedenen konstanten Polynome.",
+          "source": "Definition 1.3.7, S. 20–21.",
+          "lexiconRefs": [
+            "alg-def-1-3-7-1-term",
+            "alg-def-1-3-7-2-term"
+          ],
+          "quizRefs": [
+            "alg-def-1-3-7-1-mc",
+            "alg-def-1-3-7-2-mc"
+          ]
+        },
+        {
+          "id": "alg-story-1-3-05",
+          "title": "Das zerbrochene Polynom-Siegel",
+          "backgroundId": "forge-polynomial",
+          "characterId": "hero",
+          "narratorText": "Vor dir liegt ein unvollständiges Siegel X²−2. Eldrin legt es in die Schale der Nullrunen. Die Klasse von X beginnt zu leuchten.",
+          "dialogues": [
+            {
+              "speaker": "Dein Hero",
+              "text": "Wenn wir X²−2 als Null behandeln, dann muss in der neuen Rechenwelt X²=2 gelten.",
+              "characterId": "hero"
+            },
+            {
+              "speaker": "Eldrin",
+              "text": "Präzise: α ist die Restklasse von X. In der Restklassenalgebra gilt α²−2=0.",
+              "characterId": "eldrin"
+            },
+            {
+              "speaker": "Dein Hero",
+              "text": "Damit erhalte ich eine Wurzel, ohne sie vorher als Zahl kennen zu müssen.",
+              "characterId": "hero"
+            }
+          ],
+          "mathematicalExplanation": "Für ein nichtkonstantes f∈K[X] betrachten wir K_f=K[X]/(f). Die kanonische Abbildung schickt X auf α. Weil f in (f) liegt, gilt f(α)=0. Die Konstanten bilden eine eingebettete Kopie von K. Bei algebraischem α in einer einfachen Erweiterung ist K[X]/(minₖ(α)) über den Einsetzungshomomorphismus isomorph zu K(α). Jedes bei α verschwindende Polynom ist ein Vielfaches des Minimalpolynoms.",
+          "formulas": [
+            "K_f = K[X]/(f)",
+            "α = [X]; f(α)=0",
+            "K[X]/(minₖ(α)) ≅ K(α)",
+            "g(α)=0 ⇔ minₖ(α) | g (bei algebraischem α)"
+          ],
+          "application": "Schreibe beim Konstruieren eines Erweiterungskörpers zunächst den Polynomquotienten auf. Prüfe danach, ob er wirklich ein Körper ist.",
+          "source": "Satz 1.3.8, Betrachtung 1.3.9, S. 21.",
+          "lexiconRefs": [
+            "alg-def-1-3-5-2-term",
+            "alg-def-1-3-7-2-term",
+            "alg-def-1-2-8-1-term"
+          ],
+          "quizRefs": [
+            "alg-def-1-3-5-2-mc",
+            "alg-def-1-3-7-2-mc",
+            "alg-def-1-2-8-1-mc"
+          ],
+          "questions": [
+            {
+              "id": "alg-story-1-3-05-check",
+              "prompt": "Sei α=[X] in ℚ[X]/(X²−2). Was gilt dort?",
+              "options": [
+                "α²=0, weil alle Polynome verschwinden.",
+                "α=2, weil die Konstante 2 in der Relation vorkommt.",
+                "α²=2, weil [X²−2]=0.",
+                "α ist eine beliebige rationale Zahl."
+              ],
+              "correct": [
+                2
+              ],
+              "explanation": "Durch den Quotienten wird eine gewählte Polynomrelation zu einer gültigen Gleichung.",
+              "optionNotes": [
+                "Nur Vielfache des Idealerzeugers verschwinden. X² gehört nicht zum Ideal (X²−2).",
+                "Die Relation legt α² fest, nicht α=2.",
+                "Das Polynom X²−2 liegt im Hauptideal. Seine Restklasse ist Null.",
+                "Keine rationale Zahl hat Quadrat 2. Die Restklasse von X ist ein neues Element."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "alg-story-1-3-06",
+          "title": "Die Prüfung der unteilbaren Rune",
+          "backgroundId": "forge-crucible",
+          "characterId": "eldrin",
+          "narratorText": "Zwei Siegel schweben über einem Schmelztiegel: X²−1 und X²−2. Das erste zerfällt in zwei Teile, das zweite bleibt über ℚ ungeteilt.",
+          "dialogues": [
+            {
+              "speaker": "Eldrin",
+              "text": "Nicht jeder Polynomquotient ist ein Körper. Wenn das Polynom zerfällt, entstehen im Quotienten Nullteiler.",
+              "characterId": "eldrin"
+            },
+            {
+              "speaker": "Dein Hero",
+              "text": "Bei X²−1=(X−1)(X+1) werden die beiden Faktoren zu Nichtnullelementen, aber ihr Produkt ist Null.",
+              "characterId": "hero"
+            },
+            {
+              "speaker": "Eldrin",
+              "text": "Genau. Ein Polynom ist irreduzibel, wenn es sich nicht in zwei Nicht-Einheiten zerlegen lässt. Dann ist der Quotient ein Körper.",
+              "characterId": "eldrin"
+            }
+          ],
+          "mathematicalExplanation": "Für ein Polynom f vom Grad n≥1 ist K_f als K-Vektorraum n-dimensional mit Basis 1,α,…,αⁿ⁻¹. Nach Satz 1.3.14 ist K_f genau dann ein Körper, wenn f irreduzibel ist. Irreduzibilität hängt vom Grundkörper ab. Im Polynomring K[X] bedeutet irreduzibel zugleich, dass f ein Primpolynom ist: Aus f|gh folgt f|g oder f|h.",
+          "formulas": [
+            "grad f=n ⇒ dimₖ K_f=n",
+            "f irreduzibel: grad f≥1 und f=f₁f₂ ⇒ f₁∈K× oder f₂∈K×",
+            "K[X]/(f) ist Körper ⇔ f irreduzibel",
+            "In ℚ[X]/(X²−1): [X−1][X+1]=0, beide Faktoren ≠0"
+          ],
+          "application": "Prüfe vor der Verwendung von K[X]/(f) als Körper, ob f irreduzibel ist. Bei Grad 2 oder 3 über einem Körper reicht der Nachweis, dass es keine Nullstelle im Grundkörper gibt.",
+          "source": "Lemma 1.3.10, Definition 1.3.11, Lemma 1.3.13, Satz 1.3.14, S. 22–24.",
+          "lexiconRefs": [
+            "alg-def-1-3-11-1-term"
+          ],
+          "quizRefs": [
+            "alg-def-1-3-11-1-mc"
+          ],
+          "questions": [
+            {
+              "id": "alg-story-1-3-06-check",
+              "prompt": "Warum ist ℚ[X]/(X²−1) kein Körper?",
+              "options": [
+                "Weil X²−1 Grad 2 hat.",
+                "Weil die Nichtnullklassen [X−1] und [X+1] das Produkt Null haben.",
+                "Weil der Quotient keine Eins besitzt.",
+                "Weil der Quotient unendlich-dimensional über ℚ ist."
+              ],
+              "correct": [
+                1
+              ],
+              "explanation": "Nullteiler verhindern die Körperstruktur. Über K ist der Polynomquotient genau bei irreduziblem f ein Körper.",
+              "optionNotes": [
+                "Auch ein irreduzibles quadratisches Polynom kann einen Körper liefern.",
+                "Beide Faktoren haben Grad kleiner als 2 und sind nicht Vielfache von X²−1; ihr Produkt liegt jedoch im Ideal. Das sind Nullteiler.",
+                "Die Klasse von 1 ist hier ein von Null verschiedenes Einselement.",
+                "Der Quotient hat als ℚ-Vektorraum Dimension 2."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "alg-story-1-3-07",
+          "title": "Die Kunst, eine Wurzel zu erschaffen",
+          "backgroundId": "forge-root",
+          "characterId": "eldrin",
+          "narratorText": "Eldrin legt ein neues Polynom in die Schmiede. Es hat in deinem bisherigen Zahlenreich keine Nullstelle. Trotzdem glüht ein neuer Schlüssel auf.",
+          "dialogues": [
+            {
+              "speaker": "Eldrin",
+              "text": "Der Satz von Kronecker sagt, dass jedes nichtkonstante Polynom über einem Körper in irgendeiner Körpererweiterung eine Nullstelle besitzt.",
+              "characterId": "eldrin"
+            },
+            {
+              "speaker": "Dein Hero",
+              "text": "Ich suche also einen irreduziblen Faktor und bilde den Quotienten nach diesem Faktor.",
+              "characterId": "hero"
+            },
+            {
+              "speaker": "Eldrin",
+              "text": "Richtig. Und wenn ein normiertes irreduzibles Polynom schon bei α verschwindet, hast du damit sein Minimalpolynom gefunden.",
+              "characterId": "eldrin"
+            }
+          ],
+          "mathematicalExplanation": "Das Minimalpolynom eines algebraischen Elements ist irreduzibel. Umgekehrt ist jedes normierte irreduzible Polynom mit Nullstelle α das Minimalpolynom von α. Zum Satz von Kronecker: Wähle einen irreduziblen Faktor g eines nichtkonstanten f. Dann ist K[X]/(g) ein Körper; α=[X] ist dort Nullstelle von g und damit auch von f.",
+          "formulas": [
+            "g normiert, irreduzibel, g(α)=0 ⇒ g=minₖ(α)",
+            "g | f, g irreduzibel ⇒ K[X]/(g) ist Körper",
+            "α=[X] ⇒ g(α)=0 ⇒ f(α)=0"
+          ],
+          "application": "Für einen Gradnachweis genügt es, ein normiertes irreduzibles Polynom mit der gesuchten Zahl als Nullstelle zu finden.",
+          "source": "Satz 1.3.15–1.3.16, S. 24.",
+          "lexiconRefs": [
+            "alg-def-1-3-11-1-term",
+            "alg-def-1-2-8-1-term"
+          ],
+          "quizRefs": [
+            "alg-def-1-3-11-1-mc",
+            "alg-def-1-2-8-1-mc"
+          ]
+        },
+        {
+          "id": "alg-story-1-3-08",
+          "title": "Der Kampf gegen den Würfelwächter",
+          "backgroundId": "ruins-cube-boss",
+          "characterId": "golem",
+          "narratorText": "Der steinerne Wächter vom Turm erhebt sich. Neben ihm steht der Würfel mit Volumen 1. Du kehrst mit dem Wissen aus Bibliothek und Schmiede zurück.",
+          "dialogues": [
+            {
+              "speaker": "Würfelwächter",
+              "text": "Verdopple mein Volumen mit Zirkel und Lineal. Deine neue Kante soll ∛2 lang sein.",
+              "characterId": "golem"
+            },
+            {
+              "speaker": "Dein Hero",
+              "text": "Das Polynom X³−2 ist über ℚ irreduzibel: Ein reduzierbares kubisches Polynom hätte einen Linearfaktor, also eine rationale Nullstelle. Aber keine rationale Zahl hat die dritte Potenz 2.",
+              "characterId": "hero"
+            },
+            {
+              "speaker": "Eldrin",
+              "text": "Damit hat ∛2 Körpergrad 3. Deine Werkzeuge erzeugen nur Elemente, deren Körpergrad eine Zweierpotenz ist.",
+              "characterId": "eldrin"
+            },
+            {
+              "speaker": "Würfelwächter",
+              "text": "Du hast nicht den Würfel konstruiert. Du hast bewiesen, dass es unmöglich ist. Die Brücke gehört dir.",
+              "characterId": "golem"
+            }
+          ],
+          "mathematicalExplanation": "Ein vollständiger Beweis: Gäbe es eine rationale Nullstelle p/q in gekürzter Form (q>0), so wäre p³=2q³. Dann ist p gerade, also p=2k. Es folgt q³=4k³ und auch q ist gerade: Widerspruch zur Teilerfremdheit. Daher besitzt X³−2 keine rationale Nullstelle und ist wegen Grad 3 irreduzibel. Es ist das Minimalpolynom von ∛2 über ℚ. Der Körpergrad 3 ist keine Zweierpotenz, weshalb Korollar 1.1.11 die Konstruierbarkeit ausschließt.",
+          "formulas": [
+            "f(X)=X³−2; f(∛2)=0",
+            "p³=2q³ ⇒ p gerade ⇒ q gerade (Widerspruch)",
+            "min_ℚ(∛2)=X³−2",
+            "[ℚ(∛2):ℚ]=3 ∉ {1,2,4,8,…}"
+          ],
+          "application": "Klausuraufbau: gesuchte Zahl bestimmen → normiertes Polynom angeben → Irreduzibilität zeigen → Grad berechnen → Korollar 1.1.11 anwenden.",
+          "source": "Satz 1.3.17, S. 24–25; Satz 1.2.9, S. 14; Korollar 1.1.11, S. 11.",
+          "lexiconRefs": [
+            "alg-def-1-2-8-1-term",
+            "alg-def-1-3-11-1-term",
+            "alg-def-1-1-7-1-term"
+          ],
+          "quizRefs": [
+            "alg-def-1-2-8-1-mc",
+            "alg-def-1-3-11-1-mc",
+            "alg-def-1-1-7-1-mc"
+          ],
+          "questions": [
+            {
+              "id": "alg-story-1-3-08-check",
+              "prompt": "Welcher Schluss beweist die Unmöglichkeit der Würfelverdopplung aus 0 und 1?",
+              "options": [
+                "∛2 ist irrational, deshalb nicht konstruierbar.",
+                "X³−2 besitzt eine reelle Nullstelle, deshalb nicht konstruierbar.",
+                "Der Körpergrad ist endlich, deshalb ist ∛2 nicht konstruierbar.",
+                "Das Minimalpolynom hat Grad 3; dieser Körpergrad ist keine Zweierpotenz."
+              ],
+              "correct": [
+                3
+              ],
+              "explanation": "Die Kette aus Irreduzibilität, Minimalpolynomgrad und notwendiger Zweierpotenzbedingung ist der eigentliche Unmöglichkeitsbeweis.",
+              "optionNotes": [
+                "Irrationale Zahlen wie √2 sind sehr wohl konstruierbar.",
+                "Eine reelle Nullstelle sagt nichts über die Konstruktion mit den erlaubten Werkzeugen aus.",
+                "Auch viele konstruierbare Zahlen haben endlichen Körpergrad; entscheidend ist seine Form.",
+                "Aus der Irreduzibilität folgt der Minimalpolynomgrad 3. Das verletzt die notwendige Gradbedingung."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "alg-story-1-3-09",
+          "title": "Der Weg ins Kristallgebirge",
+          "backgroundId": "mountain-gateway",
+          "characterId": "eldrin",
+          "narratorText": "Das Kreis- und das Würfelsiegel sind erloschen: Du hast ihre Unmöglichkeit bewiesen. Zwei andere Siegel bleiben aktiv. Hinter der Brücke liegt ein Gebirge voller spiegelnder Kristalle.",
+          "dialogues": [
+            {
+              "speaker": "Eldrin",
+              "text": "Es bleibt eine letzte Erkenntnis dieser Region. Eine algebraische Erweiterung ist genau dann einfach, wenn sie nur endlich viele Zwischenkörper besitzt.",
+              "characterId": "eldrin"
+            },
+            {
+              "speaker": "Dein Hero",
+              "text": "Dann erzählen die Zwischenkörper etwas darüber, ob ein einziger Schlüssel die ganze Welt erzeugen kann.",
+              "characterId": "hero"
+            },
+            {
+              "speaker": "Eldrin",
+              "text": "Ja. Das Skript zeigt die Rückrichtung hier für einen unendlichen Grundkörper. Die Winkeldrittelung und die regelmäßigen Vielecke bleiben unsere offenen Rätsel. Um sie und die Lösbarkeit von Gleichungen durch Wurzeln besser zu verstehen, müssen wir die Symmetrien von Körpererweiterungen untersuchen.",
+              "characterId": "eldrin"
+            },
+            {
+              "speaker": "Dein Hero",
+              "text": "Dann beginnt unser nächstes Abenteuer bei den Gruppen.",
+              "characterId": "hero"
+            }
+          ],
+          "mathematicalExplanation": "Lemma 1.3.18: Ist E=K(α) einfach algebraisch und L ein Zwischenkörper, dann erzeugen die Koeffizienten des Minimalpolynoms von α über L den Körper L über K. Satz 1.3.19 charakterisiert einfache algebraische Erweiterungen durch endlich viele Zwischenkörper; der im Skript gegebene Beweis der Rückrichtung setzt einen unendlichen Grundkörper voraus. Am Kapitelende sind die Quadratur des Kreises und das Delische Problem geklärt. Die beiden anderen Konstruktionsprobleme und die allgemeine Auflösbarkeit motivieren die folgende Gruppentheorie.",
+          "formulas": [
+            "min_L(α)=Xᵐ+βₘ₋₁Xᵐ⁻¹+⋯+β₀",
+            "L = K(β₀,…,βₘ₋₁)",
+            "E/K algebraisch: einfach ⇔ endlich viele Zwischenkörper (Satz 1.3.19)"
+          ],
+          "application": "Merke dir die Richtung des Ergebnisses und die Einschränkung des im Skript ausgeführten Beweises. Die Symmetrien der Erweiterungen werden später in der Galoistheorie wichtig.",
+          "source": "Lemma 1.3.18, Satz 1.3.19 und Abschluss von Kapitel 1, S. 25–26.",
+          "lexiconRefs": [
+            "alg-def-1-3-1-1-term",
+            "alg-def-1-3-1-2-term",
+            "alg-def-1-2-14-1-term"
+          ],
+          "quizRefs": [
+            "alg-def-1-3-1-1-mc",
+            "alg-def-1-3-1-2-mc",
+            "alg-def-1-2-14-1-mc"
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "id": "alg-story-1-3-completion-xp",
+          "type": "xp",
+          "amount": 90,
+          "label": "Die Chroniken der Algebra · 1.3 · 90 XP"
+        }
+      ]
+    }
+  ]
+}

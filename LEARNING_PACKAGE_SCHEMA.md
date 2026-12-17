@@ -1,12 +1,12 @@
 # Axiom Learning Package Schema
 
-Format `axiom-pack-v1` – kompatibel mit Axiom Mobile 2.5.0. Jedes neue Paket soll eine SemVer-Version wie `1.0.0` enthalten; ältere Pakete ohne Versionsfeld werden als `1.0.0` behandelt.
+Format `axiom-pack-v1` – kompatibel mit Axiom Mobile 2.6.0. Jedes neue Paket soll eine SemVer-Version wie `1.0.0` enthalten; ältere Pakete ohne Versionsfeld werden als `1.0.0` behandelt.
 
 Dieses Dokument beschreibt das aktuelle Importformat und enthält ein JSON-Schema nach Draft 2020-12. ChatGPT kann damit Lernpakete erstellen, die Axiom lokal importiert. Axiom benötigt dafür keine KI-API.
 
 ## Regeln für Ersteller
 
-- Ein Paket ist ein JSON-Objekt mit `format`, stabiler `id`, `version`, `title`, `source`, `concepts` und `questions`.
+- Ein Lernpaket ist ein JSON-Objekt mit `format`, stabiler `id`, `version`, `title`, `source`, `concepts` und `questions`. Bei einem Story-only-Paket bleiben `concepts` und `questions` leer und `stories` muss mindestens eine Geschichte enthalten.
 - Paket-IDs identifizieren den fortlaufenden Lerninhalt und bleiben bei Überarbeitungen unverändert. Erhöhe `version` im Format `MAJOR.MINOR.PATCH`, wenn du ein bestehendes Paket überarbeitest.
 - Frage-IDs bleiben für dieselbe Frage stabil. Neue Fragen bekommen neue IDs. So kann Axiom den Lernfortschritt beim Ersetzen weiterführen.
 - Jede ID muss mit einem Buchstaben oder einer Ziffer beginnen und darf danach Buchstaben, Ziffern, `_`, `.` oder `-` enthalten (maximal 101 Zeichen). `__proto__`, `constructor` und `prototype` sind reserviert.
@@ -19,7 +19,8 @@ Dieses Dokument beschreibt das aktuelle Importformat und enthält ein JSON-Schem
 
 ## Import, Ersetzen und Lernstand
 
-- Geschichten können im Lernpaket als optionales Feld `stories` importiert werden. Für unabhängige Ergänzungen und Aktualisierungen dient eine einzelne Datei im Format `axiom-story-v1`; sie verändert weder Paketversion noch Fragen, Begriffe oder Reviews. Bei Änderungen an einer bestehenden Geschichte muss deren eigene SemVer-Version steigen. Gleiche Story-ID plus gleiche Version und gleicher Inhalt ist ein idempotenter Import.
+- Geschichten können im Lernpaket als optionales Feld `stories` importiert werden. Ein `axiom-pack-v1` darf auch ausschließlich Geschichten enthalten: `concepts` und `questions` sind dann leere Arrays, `stories` enthält mindestens eine Story. Solche Storypakete lassen sich über denselben JSON-Import wie Lernpakete hinzufügen; sie erscheinen nicht als leeres Lernpaket in der Paketverwaltung und verändern keine Fragen, Begriffe oder Reviews. Ein vollständiges Lernpaket mit Fragen/Begriffen und `stories` importiert alle Inhalte zusammen.
+- Für unabhängige Ergänzungen und Aktualisierungen sind sowohl eine einzelne Datei im Format `axiom-story-v1` als auch ein Storypaket im Format `axiom-pack-v1` zulässig. Bei Änderungen an einer bestehenden Geschichte muss deren eigene SemVer-Version steigen. Gleiche Story-ID plus gleiche Version und gleicher Inhalt ist ein idempotenter Import.
 - `lecture` muss dem Vorlesungsnamen der Karte entsprechen; `chapter` muss exakt einem importierten Kapitel-/Unterkapitelnamen entsprechen. Kapitelverweise auf Lexikonbegriffe und Quizfragen werden beim Anzeigen aufgelöst; fehlende Ziele verhindern den Story-Import nicht.
 - Szene-Hintergründe und Charaktere werden über lokale Asset-IDs ausgewählt. Unbekannte IDs bleiben importierbar und fallen in der Darstellung auf ein vorhandenes Offline-Asset zurück. Formeln werden als Unicode-/Klartext dargestellt; es gibt keinen extern geladenen Formelsatz.
 - Story-Lesestand, Szenenbesuche, Verständnisfragen und einmalige XP-Belohnungen liegen im versionierten RPG-Spielstand und werden mit `axiom-backup-v1` gesichert. Eine Story-Belohnung wird pro stabiler Story-ID höchstens einmal vergeben; Quiz-Reviews und Lernfortschritt bleiben davon getrennt.
@@ -152,6 +153,13 @@ Das Schema bildet die Pflichtfelder und Typen des aktuellen Importers ab. IDs un
     {
       "properties": {
         "questions": {
+          "minItems": 1
+        }
+      }
+    },
+    {
+      "properties": {
+        "stories": {
           "minItems": 1
         }
       }
@@ -338,6 +346,15 @@ Das Schema bildet die Pflichtfelder und Typen des aktuellen Importers ab. IDs un
           },
           "uniqueItems": true
         },
+        "optionNotes": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 4,
+          "items": {
+            "$ref": "#/$defs/text"
+          },
+          "description": "Optionale individuelle Erklärung je Antwortoption; Länge muss der Optionenliste entsprechen."
+        },
         "explanation": {
           "$ref": "#/$defs/text"
         }
@@ -353,6 +370,9 @@ Das Schema bildet die Pflichtfelder und Typen des aktuellen Importers ab. IDs un
       "properties": {
         "id": {
           "$ref": "#/$defs/id"
+        },
+        "title": {
+          "$ref": "#/$defs/text"
         },
         "backgroundId": {
           "$ref": "#/$defs/id"
@@ -372,6 +392,12 @@ Das Schema bildet die Pflichtfelder und Typen des aktuellen Importers ab. IDs un
         },
         "mathematicalExplanation": {
           "type": "string"
+        },
+        "application": {
+          "$ref": "#/$defs/text"
+        },
+        "source": {
+          "$ref": "#/$defs/text"
         },
         "formulas": {
           "type": "array",
@@ -518,6 +544,6 @@ Das Schema bildet die Pflichtfelder und Typen des aktuellen Importers ab. IDs un
 
 Storytexte, Dialoge, Formeln und mathematische Erklärungen werden extern anhand des Vorlesungsskripts erstellt. Axiom stellt diese Inhalte nur dar, importiert und speichert sie; es prüft keine mathematische Richtigkeit und benötigt dafür keine KI-API.
 
-Eine Story-Datei kann getrennt von Lernpaketfragen importiert werden. Der Import aktualisiert ausschließlich die Storybibliothek. Die Story wird nur dann einem Ort auf der Weltkarte zugeordnet, wenn Vorlesungsname und Kapitelname exakt mit den importierten Lernpaketen übereinstimmen. Ein kleines, bewusst nicht als Kampagne ausgearbeitetes Beispiel liegt unter [`examples/axiom-story-example.json`](examples/axiom-story-example.json).
+Eine Story-Datei kann getrennt von Lernpaketfragen importiert werden. Der Import aktualisiert ausschließlich die Storybibliothek. Die Story wird nur dann einem Ort auf der Weltkarte zugeordnet, wenn Vorlesungsname und Kapitelname exakt mit den importierten Lernpaketen übereinstimmen. Das Story-only-Beispielpaket [`examples/algebra-kapitel-1-storypaket.json`](examples/algebra-kapitel-1-storypaket.json) enthält drei Geschichten für Kapitel 1.1, 1.2 und 1.3, 24 Szenen und elf Verständnisfragen. Eine kompakte Einzelszene zum Format bleibt unter [`examples/axiom-story-example.json`](examples/axiom-story-example.json).
 
-Für eigenständige Dateien ist das vorhandene Story-Objekt mit dem Pflichtfeld `format: "axiom-story-v1"` das Wurzelobjekt. Die eigenständige Storydatei wird auch durch [schemas/axiom-story-v1.schema.json](schemas/axiom-story-v1.schema.json) geprüft. Innerhalb `stories` eines Lernpakets wird das Storyobjekt direkt ohne eigenes `format`-Feld eingetragen; dafür gilt die `$defs.story`-Definition im Lernpaketschema.
+Für eigenständige Dateien ist das Story-Objekt mit `format: "axiom-story-v1"` das Wurzelobjekt. Innerhalb `stories` eines Lernpakets wird das Storyobjekt direkt ohne eigenes `format`-Feld eingetragen; dafür gilt die `$defs.story`-Definition im Lernpaketschema. Der Importer akzeptiert außerdem das ältere Erstellungsformat mit `subject`, `background_id`, `character_id`, `narration`, `explanation`, `lexicon_refs`, `quiz_refs` und `challenge`. Es wird beim Einlesen in die kanonischen Felder `lecture`, `backgroundId`, `characterId`, `narratorText`, `mathematicalExplanation`, `lexiconRefs`, `quizRefs` und `questions` überführt. Eine numerische Storyversion wie `1` wird als `1.0.0` gelesen; vorhandene Dialoge, Formeln, Anwendungstexte, Quellen, Referenz-IDs und Antwortnotizen bleiben erhalten. Für neue Geschichten soll das unten dokumentierte kanonische Format verwendet werden. Die eigenständige Storydatei wird zusätzlich durch [schemas/axiom-story-v1.schema.json](schemas/axiom-story-v1.schema.json) geprüft.

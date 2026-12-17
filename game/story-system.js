@@ -16,6 +16,72 @@ globalThis.AxiomStorySystem = (() => {
     assert(new Set(question.options.map(option => option.trim().toLocaleLowerCase('de'))).size === question.options.length, `Doppelte Antwortoption in Verständnisfrage: ${question.id}`);
     assert(Array.isArray(question.correct) && question.correct.length >= 1 && question.correct.length < question.options.length && new Set(question.correct).size === question.correct.length && question.correct.every(index => Number.isInteger(index) && index >= 0 && index < question.options.length), `Ungültige Lösung für Verständnisfrage: ${question.id}`);
     assert(text(question.explanation), `Erklärung fehlt bei Verständnisfrage: ${question.id}`);
+    if (question.optionNotes !== undefined) assert(Array.isArray(question.optionNotes) && question.optionNotes.length === question.options.length && question.optionNotes.every(text), `Antwortnotizen ungültig für Verständnisfrage: ${question.id}`);
+  }
+
+  function normalizeVersion(version) {
+    if (VERSION.test(version || '')) return version;
+    if (Number.isSafeInteger(version) && version >= 0) return `${version}.0.0`;
+    return version;
+  }
+
+  function normalizeStory(story) {
+    assert(isObject(story), 'Geschichte muss ein JSON-Objekt sein.');
+    const legacy = story.subject !== undefined || typeof story.version !== 'string' || (story.rewards !== undefined && !Array.isArray(story.rewards)) || (story.scenes || []).some(scene => scene && (scene.background_id !== undefined || scene.narration !== undefined || scene.challenge !== undefined));
+    if (!legacy) return clone(story);
+    const normalized = {
+      ...(story.format === STORY_FORMAT ? { format: STORY_FORMAT } : {}),
+      id: story.id,
+      version: normalizeVersion(story.version),
+      lecture: story.lecture || story.subject,
+      chapter: story.chapter,
+      title: story.title,
+      description: story.description || story.title,
+      scenes: (story.scenes || []).map(scene => {
+        const questions = (scene.questions || []).map((question, index) => normalizeQuestion(question, `${scene.id}-check-${index + 1}`));
+        if (scene.challenge) questions.push(normalizeQuestion(scene.challenge, `${scene.id}-check`));
+        const dialogues = (scene.dialogues || []).map(line => ({
+          speaker: line.speaker,
+          text: line.text,
+          ...(line.characterId || line.character_id ? { characterId: line.characterId || line.character_id } : {})
+        }));
+        return {
+          id: scene.id,
+          ...(scene.title ? { title: scene.title } : {}),
+          backgroundId: scene.backgroundId || scene.background_id || 'ruins',
+          ...(scene.characterId || scene.character_id ? { characterId: scene.characterId || scene.character_id } : {}),
+          ...(scene.narratorText !== undefined || scene.narration !== undefined ? { narratorText: scene.narratorText ?? scene.narration } : {}),
+          ...(dialogues.length ? { dialogues } : {}),
+          ...(scene.mathematicalExplanation !== undefined || scene.explanation !== undefined ? { mathematicalExplanation: scene.mathematicalExplanation ?? scene.explanation } : {}),
+          ...(scene.formulas !== undefined ? { formulas: Array.isArray(scene.formulas) ? scene.formulas : [scene.formulas] } : {}),
+          ...(scene.application !== undefined ? { application: scene.application } : {}),
+          ...(scene.source !== undefined ? { source: scene.source } : {}),
+          ...(scene.lexiconRefs || scene.lexicon_refs ? { lexiconRefs: scene.lexiconRefs || scene.lexicon_refs } : {}),
+          ...(scene.quizRefs || scene.quiz_refs ? { quizRefs: scene.quizRefs || scene.quiz_refs } : {}),
+          ...(questions.length ? { questions } : {})
+        };
+      }),
+      rewards: normalizeRewards(story)
+    };
+    return normalized;
+  }
+
+  function normalizeQuestion(question, fallbackId) {
+    return {
+      id: question.id || fallbackId,
+      prompt: question.prompt || question.question,
+      options: question.options,
+      correct: question.correct,
+      explanation: question.explanation,
+      ...((question.optionNotes || question.option_notes) ? { optionNotes: question.optionNotes || question.option_notes } : {})
+    };
+  }
+
+  function normalizeRewards(story) {
+    if (Array.isArray(story.rewards)) return story.rewards;
+    const reward = story.rewards;
+    if (!isObject(reward) || !Number.isSafeInteger(reward.xp) || reward.xp < 1) return [];
+    return [{ id: `${story.id}-completion-xp`, type: 'xp', amount: Math.min(1000, reward.xp), label: `${reward.title || story.title} · ${reward.xp} XP` }];
   }
 
   function validateStory(story, embedded = false) {
@@ -28,7 +94,7 @@ globalThis.AxiomStorySystem = (() => {
       assert(isObject(scene) && ID.test(scene.id || '') && !sceneIds.has(scene.id) && ID.test(scene.backgroundId || ''), `Ungültige Szenen- oder Hintergrund-ID in ${story.id}.`);
       sceneIds.add(scene.id);
       if (scene.characterId !== undefined) assert(ID.test(scene.characterId), `Ungültige Charakter-ID in Szene ${scene.id}.`);
-      for (const field of ['narratorText', 'mathematicalExplanation']) if (scene[field] !== undefined) assert(typeof scene[field] === 'string', `Feld ${field} muss Text sein.`);
+      for (const field of ['title', 'narratorText', 'mathematicalExplanation', 'application', 'source']) if (scene[field] !== undefined) assert(text(scene[field]), `Feld ${field} muss Text enthalten.`);
       if (scene.dialogues !== undefined) {
         assert(Array.isArray(scene.dialogues) && scene.dialogues.length <= 30, `Ungültige Dialogliste in Szene ${scene.id}.`);
         for (const line of scene.dialogues) {
@@ -79,7 +145,8 @@ globalThis.AxiomStorySystem = (() => {
     assert(Array.isArray(incoming) && incoming.length > 0 && incoming.length <= 200, 'Der Import enthält keine Geschichten oder überschreitet 200 Geschichten.');
     const stories = normalizeStories(current), seen = new Set();
     let added = 0, updated = 0, unchanged = 0;
-    for (const story of incoming) {
+    for (const rawStory of incoming) {
+      const story = normalizeStory(rawStory);
       validateStory(story, embedded);
       assert(!seen.has(story.id), `Doppelte Geschichten-ID im Import: ${story.id}.`);
       seen.add(story.id);
@@ -101,6 +168,11 @@ globalThis.AxiomStorySystem = (() => {
     if (document.format === STORY_FORMAT) return importStories(current, [document], false);
     if (document.format === 'axiom-pack-v1' && Array.isArray(document.stories)) return importStories(current, document.stories, true);
     throw new Error('Keine Geschichte gefunden. Erwartet: axiom-story-v1 oder ein axiom-pack-v1-Paket mit stories.');
+  }
+
+  function isStoryDocument(document) {
+    const emptyOrMissingList = value => value === undefined || (Array.isArray(value) && value.length === 0);
+    return isObject(document) && (document.format === STORY_FORMAT || (document.format === 'axiom-pack-v1' && Array.isArray(document.stories) && document.stories.length > 0 && emptyOrMissingList(document.concepts) && emptyOrMissingList(document.questions)));
   }
 
   function emptyProgress(story, now = Date.now()) {
@@ -179,5 +251,5 @@ globalThis.AxiomStorySystem = (() => {
     return Object.values(stories || {}).filter(story => story.lecture === lecture && names.has(story.chapter)).sort((a, b) => a.title.localeCompare(b.title, 'de'));
   }
 
-  return { STORY_FORMAT, validateStory, normalizeStories, importStories, importDocument, emptyProgress, normalizeProgress, visit, pause, answer, complete, storiesForLocation };
+  return { STORY_FORMAT, validateStory, normalizeStory, normalizeStories, importStories, importDocument, isStoryDocument, emptyProgress, normalizeProgress, visit, pause, answer, complete, storiesForLocation };
 })();
