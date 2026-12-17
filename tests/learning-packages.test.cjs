@@ -13,7 +13,10 @@ const appScript = html.match(/<script>\s*([\s\S]*?)<\/script>/)[1];
 const packageFunctions = appScript.slice(appScript.indexOf('const emptyHero='), appScript.indexOf('function packageContents'));
 
 function api() {
-  const context = { FORMAT: 'axiom-pack-v1', starter, Date, Intl, JSON, Set, Object, Array, Number, String, Error, AxiomPixelAssets: { bossesMeta: { frostwarden: {} } }, AxiomCombat: { LEVELS: { normal: { bossHp: 150 }, beginner: { bossHp: 100 }, hard: { bossHp: 200 }, legendary: { bossHp: 300 } } } };
+  const rpgContext = {};
+  vm.createContext(rpgContext);
+  vm.runInContext(fs.readFileSync(path.join(root, 'game', 'rpg-state.js'), 'utf8'), rpgContext);
+  const context = { FORMAT: 'axiom-pack-v1', starter, Date, Intl, JSON, Set, Object, Array, Number, String, Error, AxiomRpgState: rpgContext.AxiomRpgState, AxiomPixelAssets: { bossesMeta: { frostwarden: {} } }, AxiomCombat: { LEVELS: { normal: { bossHp: 150 }, beginner: { bossHp: 100 }, hard: { bossHp: 200 }, legendary: { bossHp: 300 } } } };
   vm.createContext(context);
   vm.runInContext('let state;', context);
   vm.runInContext(`${packageFunctions};globalThis.packageApi={empty,importPack,deletePackageFromState,validBackup};`, context);
@@ -36,7 +39,7 @@ test('app JavaScript, starter data and embedded starter stay in sync', () => {
   new vm.Script(appScript);
   const serviceWorker = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
   new vm.Script(serviceWorker);
-  assert.match(serviceWorker, /axiom-mobile-2026-12-16-v10/);
+  assert.match(serviceWorker, /axiom-mobile-2026-12-17-v11/);
   const embedded = JSON.parse(html.match(/<script id="starter" type="application\/json">([\s\S]*?)<\/script>/)[1]);
   assert.equal(embedded.version, starter.version);
   assert.deepEqual(embedded.concepts.map(x => x.id), starter.concepts.map(x => x.id));
@@ -186,11 +189,14 @@ test('hero state survives backups and older backups receive fresh hero defaults'
   assert.equal(restored.hero.skills.endurance, 15);
   assert.equal(restored.hero.settings.animations, false);
   assert.equal(restored.hero.settings.sounds, true);
+  assert.equal(restored.rpg.version, 1);
   const old = { ...state };
   delete old.hero;
+  delete old.rpg;
   const upgraded = a.validBackup(old);
   assert.equal(upgraded.hero.xp, 0);
   assert.equal(upgraded.hero.settings.animations, true);
+  assert.equal(upgraded.rpg.version, 1, 'older backups receive a fresh, versioned RPG projection');
 });
 
 test('active quiz snapshots, selected answers, explanation state and selection survive backup restore', () => {

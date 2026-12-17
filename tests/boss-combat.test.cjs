@@ -80,6 +80,7 @@ test('pixel art assets are original local sprites and the canvas renderer stays 
   const ctx = { clearRect(...x) { calls.push(['clear', ...x]); }, fillRect(...x) { calls.push(['fill', ...x]); }, save() {}, restore() {}, translate() {}, scale() {}, globalAlpha: 1, fillStyle: '' };
   const canvas = { width: 320, height: 180, style: {}, getContext: () => ctx, hasAttribute: () => true, setAttribute() {} };
   context.AxiomPixelGame.draw(canvas, { scene: 'arena', world: 'moonarchive', boss: 'mothscribe', stage: 2, animate: false }, 0);
+  context.AxiomPixelGame.draw(canvas, { scene: 'map', world: 'ruins', animate: false, mapNodes: [{ progress: 0, complete: false }, { progress: 1, complete: true, active: true }] }, 100);
   assert.deepEqual([canvas.width, canvas.height], [320, 180], 'draw keeps the fixed logical game grid');
   assert.ok(calls.filter(x => x[0] === 'fill').length > 500, 'the layered environment and both sprites are rendered as many pixel blocks');
   assert.match(html, /game\/pixel-assets\.js/);

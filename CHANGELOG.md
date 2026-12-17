@@ -2,6 +2,17 @@
 
 Wichtige Änderungen pro veröffentlichter Axiom-Version. Versionsnummern folgen `MAJOR.MINOR.PATCH`.
 
+## 2.4.0 — 17. Dezember 2026
+
+### RPG-Grundlage und Weltkarte
+
+- Ergänzt ein versioniertes RPG-Datenmodell für Charakterprojektionen, Lernfortschritt je Begriff und Kapitel, jüngste Antworten und Fehler, Errungenschaften, frei verfügbare Lernorte, lokalen Spielstand-Metadaten und Asset-Referenzen.
+- Bestehende Hero-, Review-, Quiz- und Bosskampf-Felder bleiben die kompatiblen Quelldaten. Ältere lokale Zustände und `axiom-backup-v1`-Backups werden beim Laden ergänzt; bisherige individuelle Antworten werden nicht erfunden.
+- Fügt unter „Mein Hero“ eine interaktive Weltkarte hinzu. Vorlesungen, Hauptkapitel und Orte entstehen aus den importierten Kapitelangaben; Algebra-Kapitel 1–4 erhalten die Umgebungen Vergessene Ruinen, Kristallgebirge, Unterirdische Schmiede und Astrale Inseln.
+- Lernorte zeigen Fragen, fällige Wiederholungen und Fortschritt und verlinken Quiz, Lexikon und Bosskonfiguration. Lerninhalte werden nicht durch Spielregeln gesperrt.
+- Pixel-Art-Karte nutzt lokale, geschichtete Canvas-Hintergründe und Wegpunkte, die bei Lernfortschritt leuchten. Der Service-Worker-Cache wurde auf v11 angehoben.
+- Die Gesamtplanung steht in [RPG_ROADMAP.md](RPG_ROADMAP.md). Automatisierte Tests, Syntax- und JSON-Prüfungen bestehen; echte iPhone-/Safari-/Offline-Tests bleiben offen.
+
 ## 2.3.0 — 16. Dezember 2026
 
 ### Pixel-Art-Hero und Bosskämpfe

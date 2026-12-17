@@ -1,0 +1,146 @@
+/* Versioned RPG model and adapters over Axiom's established local learning state. */
+globalThis.AxiomRpgState = (() => {
+  const VERSION = 1, HISTORY_LIMIT = 500;
+  const isObject = value => value !== null && typeof value === 'object' && !Array.isArray(value);
+  const text = value => typeof value === 'string' ? value : '';
+  const cleanId = value => typeof value === 'string' && /^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,120}$/.test(value) ? value : '';
+  const count = value => Number.isSafeInteger(value) && value >= 0 ? value : 0;
+  const clone = value => JSON.parse(JSON.stringify(value));
+
+  function empty(now = Date.now()) {
+    return {
+      version: VERSION,
+      map: { course: '', region: '', location: '' },
+      learning: { termProgress: {}, chapterProgress: {} },
+      answerHistory: [],
+      historySequence: 0,
+      unlocks: { courses: [], regions: [], locations: [] },
+      achievements: {},
+      saves: { activeId: 'local', slots: { local: { id: 'local', name: 'Lokaler Spielstand', createdAt: now, updatedAt: now } } },
+      assets: { characters: [], bosses: [], worlds: [], animations: [] },
+      character: { id: 'hero', xp: 0, level: 1, stage: 0, skills: {}, totalCorrect: 0, combo: 0, bestCombo: 0 }
+    };
+  }
+
+  function normalize(raw, now = Date.now()) {
+    let base = empty(now);
+    if (!isObject(raw)) return base;
+    let history = Array.isArray(raw.answerHistory) ? raw.answerHistory.filter(isObject).slice(-HISTORY_LIMIT).map((event, index) => ({
+      id: cleanId(event.id) || `legacy-${index}`,
+      questionId: cleanId(event.questionId), conceptId: cleanId(event.conceptId),
+      chapter: text(event.chapter), category: text(event.category), source: event.source === 'boss' ? 'boss' : 'quiz',
+      correct: event.correct === true, selected: Array.isArray(event.selected) ? event.selected.filter(Number.isInteger).slice(0, 4) : [],
+      solution: Array.isArray(event.solution) ? event.solution.filter(Number.isInteger).slice(0, 4) : [],
+      xp: count(event.xp), at: Number.isFinite(event.at) ? event.at : now
+    })) : [];
+    let slots = isObject(raw.saves?.slots) ? raw.saves.slots : {};
+    let normalizedSlots = {};
+    for (const [key, slot] of Object.entries(slots)) {
+      let id = cleanId(key);
+      if (!id || !isObject(slot)) continue;
+      normalizedSlots[id] = { id, name: text(slot.name) || 'Spielstand', createdAt: Number.isFinite(slot.createdAt) ? slot.createdAt : now, updatedAt: Number.isFinite(slot.updatedAt) ? slot.updatedAt : now };
+    }
+    if (!normalizedSlots.local) normalizedSlots.local = { ...base.saves.slots.local };
+    let char = isObject(raw.character) ? raw.character : {};
+    let lists = isObject(raw.unlocks) ? raw.unlocks : {};
+    let achievements = {};
+    if (isObject(raw.achievements)) for (const [id, value] of Object.entries(raw.achievements)) if (cleanId(id) && Number.isFinite(value?.unlockedAt)) achievements[id] = { unlockedAt: value.unlockedAt };
+    let learning = isObject(raw.learning) ? raw.learning : {};
+    return {
+      ...base, version: VERSION,
+      map: { course: text(raw.map?.course), region: text(raw.map?.region), location: text(raw.map?.location) },
+      learning: {
+        termProgress: isObject(learning.termProgress) ? clone(learning.termProgress) : {},
+        chapterProgress: isObject(learning.chapterProgress) ? clone(learning.chapterProgress) : {}
+      },
+      answerHistory: history,
+      historySequence: Math.max(count(raw.historySequence), history.length),
+      unlocks: Object.fromEntries(['courses', 'regions', 'locations'].map(key => [key, Array.isArray(lists[key]) ? [...new Set(lists[key].map(cleanId).filter(Boolean))] : []])),
+      achievements,
+      saves: { activeId: cleanId(raw.saves?.activeId) && normalizedSlots[raw.saves.activeId] ? raw.saves.activeId : 'local', slots: normalizedSlots },
+      assets: isObject(raw.assets) ? { characters: Array.isArray(raw.assets.characters) ? raw.assets.characters.map(cleanId).filter(Boolean) : [], bosses: Array.isArray(raw.assets.bosses) ? raw.assets.bosses.map(cleanId).filter(Boolean) : [], worlds: Array.isArray(raw.assets.worlds) ? raw.assets.worlds.map(cleanId).filter(Boolean) : [], animations: Array.isArray(raw.assets.animations) ? raw.assets.animations.map(cleanId).filter(Boolean) : [] } : base.assets,
+      character: { id: cleanId(char.id) || 'hero', xp: count(char.xp), level: Math.max(1, count(char.level) || 1), stage: count(char.stage), skills: isObject(char.skills) ? Object.fromEntries(Object.entries(char.skills).map(([id, value]) => [cleanId(id), count(value)]).filter(([id]) => id)) : {}, totalCorrect: count(char.totalCorrect), combo: count(char.combo), bestCombo: count(char.bestCombo) }
+    };
+  }
+
+  function recordAnswer(rpg, question, result = {}, now = Date.now()) {
+    let model = normalize(rpg, now), history = model.answerHistory;
+    let selected = Array.isArray(result.selected) ? result.selected.filter(Number.isInteger).slice(0, 4) : [];
+    let sequence = model.historySequence + 1;
+    let event = {
+      id: `event-${sequence}-${now}-${cleanId(question?.id) || 'question'}`,
+      questionId: cleanId(question?.id), conceptId: cleanId(question?.concept), chapter: text(question?.chapter),
+      category: text(question?.category), source: result.source === 'boss' ? 'boss' : 'quiz',
+      correct: result.correct === true, selected,
+      solution: Array.isArray(question?.correct) ? question.correct.filter(Number.isInteger).slice(0, 4) : [],
+      xp: count(result.xp), at: now
+    };
+    model.answerHistory = [...history, event].slice(-HISTORY_LIMIT);
+    model.historySequence = sequence;
+    return model;
+  }
+
+  function learningProgress(questions, concepts, reviews, history, now) {
+    let terms = Object.fromEntries(concepts.map(concept => [concept.id, { id: concept.id, title: concept.title, chapter: concept.chapter, questionCount: 0, attemptedQuestions: 0, dueQuestions: 0, tries: 0, correct: 0, accuracy: 0, lastAnsweredAt: 0 }]));
+    let chapters = {};
+    for (const question of questions) {
+      let chapter = text(question.chapter);
+      if (!chapters[chapter]) chapters[chapter] = { chapter, questionCount: 0, attemptedQuestions: 0, dueQuestions: 0, tries: 0, correct: 0, accuracy: 0, lastAnsweredAt: 0 };
+      let groups = [chapters[chapter], terms[question.concept]].filter(Boolean), review = reviews[question.id];
+      for (const group of groups) {
+        group.questionCount++;
+        if (review) { group.attemptedQuestions++; group.tries += count(review.tries); group.correct += count(review.correct); }
+        if (!review || review.due <= now) group.dueQuestions++;
+      }
+    }
+    for (const event of history) {
+      let term = terms[event.conceptId], chapter = chapters[event.chapter];
+      if (term) term.lastAnsweredAt = Math.max(term.lastAnsweredAt, event.at);
+      if (chapter) chapter.lastAnsweredAt = Math.max(chapter.lastAnsweredAt, event.at);
+    }
+    for (const group of [...Object.values(terms), ...Object.values(chapters)]) group.accuracy = group.tries ? group.correct / group.tries : 0;
+    return { termProgress: terms, chapterProgress: chapters };
+  }
+
+  function synchronize(raw, data = {}, now = Date.now(), refreshLearning = false) {
+    let model = normalize(raw, now), hero = isObject(data.hero) ? data.hero : {}, skills = isObject(hero.skills) ? hero.skills : {};
+    model.character = { id: 'hero', xp: count(hero.xp), level: Math.floor(count(hero.xp) / 100) + 1, stage: typeof data.heroStage === 'function' ? data.heroStage(Math.floor(count(hero.xp) / 100) + 1) : 0, skills: Object.fromEntries(Object.entries(skills).map(([id, value]) => [id, count(value)])), totalCorrect: count(hero.totalCorrect), combo: count(hero.combo), bestCombo: count(hero.bestCombo) };
+    if (refreshLearning) model.learning = learningProgress(data.questions || [], data.concepts || [], data.reviews || {}, model.answerHistory, now);
+    let courseIds = [], regionIds = [], locationIds = [];
+    for (const course of data.world?.courses || []) {
+      courseIds.push(course.id);
+      for (const region of course.regions || []) { regionIds.push(region.id); for (const location of region.locations || []) locationIds.push(location.id); }
+    }
+    for (const [key, incoming] of Object.entries({ courses: courseIds, regions: regionIds, locations: locationIds })) model.unlocks[key] = [...new Set([...model.unlocks[key], ...incoming])];
+    const definitions = [
+      ['first-answer', count(hero.totalCorrect) >= 1], ['learning-streak', count(hero.bestCombo) >= 3],
+      ['level-five', model.character.level >= 5], ['endurance-100', count(skills.endurance) >= 100],
+      ['first-error', model.answerHistory.some(event => !event.correct)],
+      ['first-boss-victory', data.battle?.status === 'complete' && data.battle?.outcome === 'hero']
+    ];
+    for (const [id, unlocked] of definitions) if (unlocked && !model.achievements[id]) model.achievements[id] = { unlockedAt: now };
+    model.assets = {
+      characters: ['hero'], bosses: Object.keys(data.assets?.bossesMeta || {}),
+      worlds: Object.keys(data.assets?.worlds || {}),
+      animations: ['idle', 'training', 'attack', 'hit', 'power-up', 'special', 'level-up', 'victory', 'defeat']
+    };
+    let active = model.saves.slots[model.saves.activeId] || model.saves.slots.local;
+    active.updatedAt = now;
+    model.saves.slots[active.id] = active;
+    return model;
+  }
+
+  function achievements(model) {
+    let unlocked = model.achievements || {};
+    return [
+      ['first-answer', 'Erster Schritt', 'Eine Frage richtig beantworten'],
+      ['learning-streak', 'Lernserie', 'Drei richtige Antworten in Folge'],
+      ['level-five', 'Aufstieg', 'Level 5 erreichen'],
+      ['endurance-100', 'Durchhaltevermögen', '100 Ausdauer sammeln'],
+      ['first-error', 'Aus Fehlern lernen', 'Eine falsche Antwort auswerten'],
+      ['first-boss-victory', 'Erster Boss-Sieg', 'Einen Bosskampf gewinnen']
+    ].map(([id, title, goal]) => ({ id, title, goal, unlocked: !!unlocked[id], unlockedAt: unlocked[id]?.unlockedAt || null }));
+  }
+
+  return { VERSION, HISTORY_LIMIT, empty, normalize, recordAnswer, learningProgress, synchronize, achievements };
+})();
