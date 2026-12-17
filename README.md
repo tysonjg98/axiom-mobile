@@ -20,7 +20,7 @@ Ein möglicher kostenloser Weg ist GitHub Pages:
 
 ## Öffentliche Projektdokumentation
 
-Die statischen HTML-Dokumente sind unter [tysonjg98.github.io/axiom-mobile/docs](https://tysonjg98.github.io/axiom-mobile/docs/) abrufbar. GitHub Actions rendert bei jedem Commit auf `main` die vorhandenen Projektquellen `LEARNING_PACKAGE_SCHEMA.md`, `AGENTS.md`, `PROJECT_STATUS.md`, `RPG_ROADMAP.md`, `CHANGELOG.md` und `README.md` direkt ins Pages-Artefakt. Nicht vorhandene Dateien werden übersprungen. Die Dokumentseiten enthalten Commit-ID und Commit-Datum, benötigen kein clientseitiges JavaScript und werden nicht separat gepflegt. Der Pages-Build veröffentlicht nur die App-Dateien, die beiden öffentlichen Beispielpakete, das Storyschema und diese ausgewählten Dokumente; persönliche Backups und lokale Lernstände gehören nicht zum Build.
+Die statischen HTML-Dokumente sind unter [tysonjg98.github.io/axiom-mobile/project-context](https://tysonjg98.github.io/axiom-mobile/project-context/) abrufbar. GitHub Actions rendert bei jedem Commit auf `main` die vorhandenen Projektquellen `LEARNING_PACKAGE_SCHEMA.md`, `AGENTS.md`, `PROJECT_STATUS.md`, `RPG_ROADMAP.md`, `CHANGELOG.md` und `README.md` direkt ins Pages-Artefakt. Nicht vorhandene Dateien werden übersprungen. Die Dokumentseiten enthalten Commit-ID und Commit-Datum, benötigen kein clientseitiges JavaScript und werden nicht separat gepflegt. Der Pages-Build veröffentlicht nur die App-Dateien, die beiden öffentlichen Beispielpakete, das Storyschema und diese ausgewählten Dokumente; persönliche Backups und lokale Lernstände gehören nicht zum Build.
 
 ## Neue Fragen und Begriffe
 
