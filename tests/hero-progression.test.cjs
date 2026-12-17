@@ -59,7 +59,7 @@ test('XP advances visible character stages and a successful immediate repeat gra
 });
 
 test('answer handling still records the original review and awards XP exactly once', () => {
-  const context = { Math, Date, String, Number };
+  const context = { Math, Date, String, Number, AxiomRpgState: { recordAnswer(rpg, q, result) { return { ...(rpg || {}), answerHistory: [...(rpg?.answerHistory || []), { questionId: q.id, correct: result.correct }] }; } } };
   vm.createContext(context);
   vm.runInContext(`function emptyHero(){return {xp:0,skills:{strength:0,intelligence:0,defense:0,dexterity:0,magic:0,endurance:0},totalCorrect:0,combo:0,bestCombo:0,settings:{animations:true,sounds:false}}};let heroTransition=null,state={hero:emptyHero(),questions:{q:{id:'q',concept:'c',category:'Definition',correct:[0],options:['A','B']}},reviews:{},activeQuiz:null},session={ids:['q'],i:0,selected:[0],answered:false,correct:0,incorrect:0,order:[0,1],questions:{q:state.questions.q},concepts:{},reviewSnapshots:{},selection:{chapters:null,category:'all',mode:'all',count:5}};let saved=0,rendered=0;const clone=x=>JSON.parse(JSON.stringify(x));function quizQuestion(id){return session.questions[id]}function save(){saved++}function quiz(){rendered++}function playHeroSound(){}${heroFunctions}${answerFunction};answer();answer();globalThis.result={state,session,saved,rendered};`, context);
   assert.equal(context.result.state.hero.xp, 10);
@@ -67,6 +67,7 @@ test('answer handling still records the original review and awards XP exactly on
   assert.equal(context.result.session.heroEvent.xp, 10);
   assert.equal(context.result.state.activeQuiz.answered, true);
   assert.equal(context.result.state.activeQuiz.correct, 1);
+  assert.equal(context.result.state.rpg.answerHistory.length, 1);
   assert.equal(context.result.saved, 1, 'a restored, already-answered question cannot be scored twice');
   assert.equal(context.result.rendered, 1);
 });
@@ -81,13 +82,13 @@ test('navigation, opt-out controls, offline visuals and backup integration are p
   assert.match(html, /Bosskampf konfigurieren/);
   assert.match(html, /battle-arena-canvas/);
   assert.match(html, /clean\.hero=validHero\(b\.hero\)/);
-  assert.match(html, /VERSION 2\.3\.0/);
+  assert.match(html, /VERSION 2\.4\.0/);
   const sw = fs.readFileSync(path.join(__dirname, '..', 'sw.js'), 'utf8');
-  assert.match(sw, /axiom-mobile-2026-12-16-v10/);
+  assert.match(sw, /axiom-mobile-2026-12-17-v11/);
 });
 
 test('Hero page renders the pixel character, XP progress, skills and the boss arena entry', () => {
-  const context = { Math, Date, String, Number, AxiomPixelAssets: { bossesMeta: {} }, AxiomPixelGame: { mount() { return { destroy() {} }; } } };
+  const context = { Math, Date, String, Number, AxiomPixelAssets: { bossesMeta: {} }, AxiomRpgState: { achievements: () => [] }, AxiomPixelGame: { mount() { return { destroy() {} }; } } };
   vm.createContext(context);
   vm.runInContext(`let heroTransition=null,heroView='home',tab='hero',state={hero:{xp:0,skills:{strength:0,intelligence:0,defense:0,dexterity:0,magic:0,endurance:0},totalCorrect:0,combo:0,bestCombo:0,settings:{animations:true,sounds:false}},battle:null},view={innerHTML:''},pixelSceneHandle=null;function title(label,headline,sub){return '<h1>'+headline+'</h1>'}function button(text,action){return '<button data-action="'+action+'">'+text+'</button>'}function $(selector){return {}}function mountPixelCanvas(){}${heroFunctions}${heroUiFunctions};heroPage();globalThis.markup=view.innerHTML;`, context);
   assert.match(context.markup, /id="hero-pixel-canvas"/);
