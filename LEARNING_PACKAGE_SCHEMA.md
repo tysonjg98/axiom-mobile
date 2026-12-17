@@ -426,6 +426,9 @@ Das Schema bildet die Pflichtfelder und Typen des aktuellen Importers ab. IDs un
           "items": {
             "$ref": "#/$defs/storyQuestion"
           }
+        },
+        "audio": {
+          "$ref": "#/$defs/sceneAudio"
         }
       },
       "anyOf": [
@@ -534,11 +537,89 @@ Das Schema bildet die Pflichtfelder und Typen des aktuellen Importers ab. IDs un
           }
         }
       }
+    },
+    "sceneAudio": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Optionale Audioauswahl dieser Szene. Alle Sounds werden lokal/offline abgespielt; IDs verweisen auf die Kataloge im AudioManager.",
+      "properties": {
+        "musicId": {
+          "type": "string",
+          "enum": [
+            "main-menu",
+            "world-map",
+            "hero",
+            "region-ruins",
+            "region-frostpeak",
+            "region-emberfoundry",
+            "region-moonarchive",
+            "story",
+            "boss",
+            "victory",
+            "defeat"
+          ],
+          "description": "Loopender, vorinstallierter Musiktitel."
+        },
+        "enterEffectId": {
+          "type": "string",
+          "enum": [
+            "answer-correct",
+            "answer-wrong",
+            "navigation",
+            "dialogue",
+            "attack",
+            "hit",
+            "critical-hit",
+            "level-up",
+            "quest-complete",
+            "item-unlock",
+            "victory",
+            "defeat",
+            "combo",
+            "comeback"
+          ],
+          "description": "Ein Effekt beim ersten Öffnen dieser Szene."
+        },
+        "dialogueEffectId": {
+          "type": "string",
+          "enum": [
+            "answer-correct",
+            "answer-wrong",
+            "navigation",
+            "dialogue",
+            "attack",
+            "hit",
+            "critical-hit",
+            "level-up",
+            "quest-complete",
+            "item-unlock",
+            "victory",
+            "defeat",
+            "combo",
+            "comeback"
+          ],
+          "description": "Effekt pro Szene mit Dialogzeilen; Standard ist dialogue."
+        }
+      }
     }
   }
 }
 ```
 
+
+## Audio-IDs für Story-Szenen
+
+Jede kanonische Story-Szene darf ein optionales `audio`-Objekt enthalten. Diese IDs wählen bereits enthaltene, offline verfügbare Titel und Effekte aus; ein Import kann keine Audiodateien, Skripte oder externen URLs einschleusen. Bestehende Stories ohne `audio` bleiben kompatibel.
+
+```json
+"audio": {
+  "musicId": "region-frostpeak",
+  "enterEffectId": "quest-complete",
+  "dialogueEffectId": "dialogue"
+}
+```
+
+`musicId` darf `main-menu`, `world-map`, `hero`, `region-ruins`, `region-frostpeak`, `region-emberfoundry`, `region-moonarchive`, `story`, `boss`, `victory` oder `defeat` sein. `enterEffectId` und `dialogueEffectId` verwenden `answer-correct`, `answer-wrong`, `navigation`, `dialogue`, `attack`, `hit`, `critical-hit`, `level-up`, `quest-complete`, `item-unlock`, `victory`, `defeat`, `combo` oder `comeback`. Dialogeffekte werden pro geöffneter Szene höchstens einmal gespielt.
 
 ## Eigenständiges Story-Format
 

@@ -82,9 +82,9 @@ test('navigation, opt-out controls, offline visuals and backup integration are p
   assert.match(html, /Bosskampf konfigurieren/);
   assert.match(html, /battle-arena-canvas/);
   assert.match(html, /clean\.hero=validHero\(b\.hero\)/);
-  assert.match(html, /VERSION 2\.6\.1/);
+  assert.match(html, /VERSION 2\.7\.0/);
   const sw = fs.readFileSync(path.join(__dirname, '..', 'sw.js'), 'utf8');
-  assert.match(sw, /axiom-mobile-2026-12-17-v14/);
+  assert.match(sw, /axiom-mobile-2026-12-17-v15/);
 });
 
 test('Hero page renders the pixel character, XP progress, skills and the boss arena entry', () => {

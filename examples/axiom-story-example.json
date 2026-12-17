@@ -11,6 +11,7 @@
       "id": "gate",
       "backgroundId": "moonarchive",
       "characterId": "hero",
+      "audio": { "musicId": "story", "dialogueEffectId": "dialogue" },
       "narratorText": "Hinter dem Tor bewahrt das Archiv Aussagen über Gruppen. Die Torwächterin erklärt, woran man erkennt, dass eine Untergruppe für den Quotientenbau geeignet ist.",
       "dialogues": [
         {

@@ -277,6 +277,9 @@
           "items": {
             "$ref": "#/$defs/storyQuestion"
           }
+        },
+        "audio": {
+          "$ref": "#/$defs/sceneAudio"
         }
       },
       "anyOf": [
@@ -383,6 +386,70 @@
           "items": {
             "$ref": "#/$defs/storyReward"
           }
+        }
+      }
+    },
+    "sceneAudio": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Optionale Audioauswahl dieser Szene. Alle Sounds werden lokal/offline abgespielt; IDs verweisen auf die Kataloge im AudioManager.",
+      "properties": {
+        "musicId": {
+          "type": "string",
+          "enum": [
+            "main-menu",
+            "world-map",
+            "hero",
+            "region-ruins",
+            "region-frostpeak",
+            "region-emberfoundry",
+            "region-moonarchive",
+            "story",
+            "boss",
+            "victory",
+            "defeat"
+          ],
+          "description": "Loopender, vorinstallierter Musiktitel."
+        },
+        "enterEffectId": {
+          "type": "string",
+          "enum": [
+            "answer-correct",
+            "answer-wrong",
+            "navigation",
+            "dialogue",
+            "attack",
+            "hit",
+            "critical-hit",
+            "level-up",
+            "quest-complete",
+            "item-unlock",
+            "victory",
+            "defeat",
+            "combo",
+            "comeback"
+          ],
+          "description": "Ein Effekt beim ersten Öffnen dieser Szene."
+        },
+        "dialogueEffectId": {
+          "type": "string",
+          "enum": [
+            "answer-correct",
+            "answer-wrong",
+            "navigation",
+            "dialogue",
+            "attack",
+            "hit",
+            "critical-hit",
+            "level-up",
+            "quest-complete",
+            "item-unlock",
+            "victory",
+            "defeat",
+            "combo",
+            "comeback"
+          ],
+          "description": "Effekt pro Szene mit Dialogzeilen; Standard ist dialogue."
         }
       }
     }
