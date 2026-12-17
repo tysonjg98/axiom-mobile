@@ -2,6 +2,16 @@
 
 Wichtige Änderungen pro veröffentlichter Axiom-Version. Versionsnummern folgen `MAJOR.MINOR.PATCH`.
 
+## 2.7.0 — 17. Dezember 2026
+
+### Zentrales Offline-Audio
+
+- Fügt einen wiederverwendbaren AudioManager mit elf eigens erzeugten, kompakten Musikschleifen für Menü, Weltkarte, Hero, Kapitelregionen, Story, Boss und Kampfausgänge hinzu. Regionale Titel folgen der ausgewählten Welt.
+- Ergänzt lokal erzeugte Web-Audio-Effekte für Antworten, Navigation, Dialoge, Kampf, kritische Treffer, Levelaufstieg, Questabschluss, Freischaltungen sowie Sieg und Niederlage.
+- Bietet getrennte Schalter und Lautstärken für Musik, Effekte und Dialogsounds. Audio bleibt standardmäßig aus, beginnt in iOS erst nach einer Nutzerinteraktion und pausiert beim Verbergen oder Verlassen der App.
+- Erweitert Story-Szenen um optionale, dokumentierte Audio-IDs. Bestehende Lernpakete, Geschichten, Reviews und Spielstände bleiben kompatibel.
+- Aktualisiert die sichtbare Appversion auf 2.7.0 und den Offline-Cache auf v15. Automatisierte Audio- und Regressionstests laufen lokal; eine echte iPhone-/Safari-Prüfung bleibt auf einem Gerät zu verifizieren.
+
 ## 2.6.1 — 17. Dezember 2026
 
 ### iOS-Storyimport

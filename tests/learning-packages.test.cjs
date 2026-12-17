@@ -42,7 +42,7 @@ test('app JavaScript, starter data and embedded starter stay in sync', () => {
   new vm.Script(appScript);
   const serviceWorker = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
   new vm.Script(serviceWorker);
-  assert.match(serviceWorker, /axiom-mobile-2026-12-17-v14/);
+  assert.match(serviceWorker, /axiom-mobile-2026-12-17-v15/);
   const embedded = JSON.parse(html.match(/<script id="starter" type="application\/json">([\s\S]*?)<\/script>/)[1]);
   assert.equal(embedded.version, starter.version);
   assert.deepEqual(embedded.concepts.map(x => x.id), starter.concepts.map(x => x.id));
@@ -227,12 +227,17 @@ test('backup round-trip preserves package ownership and starter deletion choice'
 test('hero state survives backups and older backups receive fresh hero defaults', () => {
   const a = api();
   let state = a.importPack(pack('hero-test', '1.0.0', [concept('hero-term')], [question('hero-question', 'hero-term')]), a.empty()).next;
-  state.hero = { xp: 165, skills: { strength: 10, intelligence: 15, defense: 0, dexterity: 0, magic: 0, endurance: 15 }, totalCorrect: 8, combo: 2, bestCombo: 3, settings: { animations: false, sounds: true } };
+  state.hero = { xp: 165, skills: { strength: 10, intelligence: 15, defense: 0, dexterity: 0, magic: 0, endurance: 15 }, totalCorrect: 8, combo: 2, bestCombo: 3, settings: { animations: false, sounds: true, music: true, dialogueSounds: true, musicVolume: .2, effectsVolume: .6, dialogueVolume: .3 } };
   const restored = a.validBackup(state);
   assert.equal(restored.hero.xp, 165);
   assert.equal(restored.hero.skills.endurance, 15);
   assert.equal(restored.hero.settings.animations, false);
   assert.equal(restored.hero.settings.sounds, true);
+  assert.equal(restored.hero.settings.music, true);
+  assert.equal(restored.hero.settings.dialogueSounds, true);
+  assert.equal(restored.hero.settings.musicVolume, .2);
+  assert.equal(restored.hero.settings.effectsVolume, .6);
+  assert.equal(restored.hero.settings.dialogueVolume, .3);
   assert.equal(restored.rpg.version, 1);
   const old = { ...state };
   delete old.hero;
@@ -240,6 +245,8 @@ test('hero state survives backups and older backups receive fresh hero defaults'
   const upgraded = a.validBackup(old);
   assert.equal(upgraded.hero.xp, 0);
   assert.equal(upgraded.hero.settings.animations, true);
+  assert.equal(upgraded.hero.settings.music, false, 'older backups default to silent music');
+  assert.equal(upgraded.hero.settings.musicVolume, .28);
   assert.equal(upgraded.rpg.version, 1, 'older backups receive a fresh, versioned RPG projection');
 });
 

@@ -154,8 +154,11 @@ def copy_whitelisted_app(output: Path) -> None:
             if not source.is_file():
                 continue
             relative = source.relative_to(source_dir)
-            # Only checked-in app code, schemas, and the two public sample packages are published.
-            if directory == "game" and source.suffix != ".js":
+            # Only checked-in app code, the bundled MP3 soundtrack, schemas, and two public samples are published.
+            if directory == "game" and not (
+                source.suffix == ".js"
+                or (source.suffix == ".mp3" and relative.parts[0] == "audio")
+            ):
                 continue
             if directory == "examples" and relative.as_posix() not in {
                 "axiom-story-example.json",

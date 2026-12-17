@@ -49,6 +49,7 @@ globalThis.AxiomStorySystem = (() => {
           id: scene.id,
           ...(scene.title ? { title: scene.title } : {}),
           backgroundId: scene.backgroundId || scene.background_id || 'ruins',
+          ...(scene.audio ? { audio: scene.audio } : {}),
           ...(scene.characterId || scene.character_id ? { characterId: scene.characterId || scene.character_id } : {}),
           ...(scene.narratorText !== undefined || scene.narration !== undefined ? { narratorText: scene.narratorText ?? scene.narration } : {}),
           ...(dialogues.length ? { dialogues } : {}),
@@ -94,6 +95,17 @@ globalThis.AxiomStorySystem = (() => {
       assert(isObject(scene) && ID.test(scene.id || '') && !sceneIds.has(scene.id) && ID.test(scene.backgroundId || ''), `Ungültige Szenen- oder Hintergrund-ID in ${story.id}.`);
       sceneIds.add(scene.id);
       if (scene.characterId !== undefined) assert(ID.test(scene.characterId), `Ungültige Charakter-ID in Szene ${scene.id}.`);
+      if (scene.audio !== undefined) {
+        assert(isObject(scene.audio) && Object.keys(scene.audio).every(key => ['musicId', 'enterEffectId', 'dialogueEffectId'].includes(key)), `Ungültige Audioauswahl in Szene ${scene.id}.`);
+        for (const [key, id] of Object.entries(scene.audio)) {
+          assert(ID.test(id || ''), `Ungültige Audio-ID in Szene ${scene.id}.`);
+          const catalog = globalThis.AxiomAudioManager;
+          if (catalog) {
+            const available = key === 'musicId' ? catalog.MUSIC : catalog.EFFECTS;
+            assert(Object.prototype.hasOwnProperty.call(available, id), `Unbekannte Audio-ID ${id} in Szene ${scene.id}.`);
+          }
+        }
+      }
       for (const field of ['title', 'narratorText', 'mathematicalExplanation', 'application', 'source']) if (scene[field] !== undefined) assert(text(scene[field]), `Feld ${field} muss Text enthalten.`);
       if (scene.dialogues !== undefined) {
         assert(Array.isArray(scene.dialogues) && scene.dialogues.length <= 30, `Ungültige Dialogliste in Szene ${scene.id}.`);

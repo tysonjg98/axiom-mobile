@@ -47,7 +47,7 @@ test('multi-answer battle questions require the full set and cannot be scored tw
   const script = html.match(/<script>\s*([\s\S]*?)<\/script>/)[1];
   const start = script.indexOf('function submitBattleAnswer('), end = script.indexOf('\nfunction selectBattleOption', start);
   const context = {
-    Date, battleDeadline: 0,
+    Date, battleDeadline: 0, audioManager: { playEffect() {} },
     state: { hero: { skills: {}, combo: 0, bestCombo: 0 }, battle: {
       status: 'active', heroHp: 100, bossHp: 100, combo: 0, special: 0, specialArmed: false,
       config: { difficulty: 'normal' }, questions: [{ id: 'multi', category: 'Definition', question: 'Choose both', options: ['a', 'b', 'c'], correct: [0, 2] }], questionIndex: 0,

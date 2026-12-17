@@ -13,7 +13,7 @@ const controlFunctions = script.slice(script.indexOf('function pauseQuiz'), scri
 const quizFunction = script.match(/function quiz\(\)\{[^\n]*\}/)[0];
 
 test('tab navigation preserves the active quiz and restores its filters on return', () => {
-  const context = { window: { scrollTo() {} } };
+  const context = { window: { scrollTo() {} }, audioManager: { playEffect() {} } };
   vm.createContext(context);
   vm.runInContext(`let tab='learn',heroView='home',notice='',showQuizConfig=false,selection={chapters:['wrong'],category:'all',mode:'all',count:3};const saved={ids:['q1','q2'],i:1,correct:1,incorrect:0,selected:[2],answered:false,order:[2,0,1],selection:{chapters:['2.4'],category:'Zusammenhang',mode:'due',count:10}};let session=JSON.parse(JSON.stringify(saved)),state={activeQuiz:JSON.parse(JSON.stringify(saved)),hero:{combo:3}};let saves=0,renders=0;const clone=x=>JSON.parse(JSON.stringify(x));function save(){saves++}function render(){renders++}${navigation}${persist};for(const t of ['concepts','hero','home','library','learn'])navigate(t);session.selected=[1];persistQuiz();globalThis.result={tab,session,state,selection,saves,renders};`, context);
   assert.equal(context.result.session.i, 1);
@@ -46,7 +46,7 @@ test('dashboard offers resume and the service worker cache is versioned', () => 
   assert.match(script, /quiz-termination/);
   assert.match(script, /state\.activeQuiz\?`<section class="card quiz-termination"/);
   const sw = fs.readFileSync(path.join(__dirname, '..', 'sw.js'), 'utf8');
-  assert.match(sw, /axiom-mobile-2026-12-17-v14/);
+  assert.match(sw, /axiom-mobile-2026-12-17-v15/);
 });
 
 test('pause saves the round and keeps reviews and Hero XP intact', () => {

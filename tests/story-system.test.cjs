@@ -9,12 +9,13 @@ const sample = JSON.parse(fs.readFileSync(path.join(root, 'examples', 'axiom-sto
 function api() {
   const context = {};
   vm.createContext(context);
-  for (const file of ['story-system.js', 'story-controller.js', 'story-ui.js']) vm.runInContext(fs.readFileSync(path.join(root, 'game', file), 'utf8'), context, { filename: file });
-  return { system: context.AxiomStorySystem, controller: context.AxiomStoryController, ui: context.AxiomStoryUI };
+  for (const file of ['audio-manager.js', 'story-system.js', 'story-controller.js', 'story-ui.js']) vm.runInContext(fs.readFileSync(path.join(root, 'game', file), 'utf8'), context, { filename: file });
+  return { system: context.AxiomStorySystem, controller: context.AxiomStoryController, ui: context.AxiomStoryUI, audio: context.AxiomAudioManager };
 }
 
 test('standalone example validates, imports idempotently and updates only with its own higher version', () => {
   const { system } = api();
+  assert.deepEqual(sample.scenes[0].audio, { musicId: 'story', dialogueEffectId: 'dialogue' });
   const first = system.importDocument(sample, {});
   assert.equal(first.added, 1);
   assert.equal(first.stories[sample.id].title, sample.title);
@@ -127,6 +128,7 @@ test('Story list offers independent import when empty and resume choices when po
 });
 
 test('schema and sample files document both story import formats and remain valid JSON', () => {
+  const { audio } = api();
   const schemaDoc = fs.readFileSync(path.join(root, 'LEARNING_PACKAGE_SCHEMA.md'), 'utf8');
   const packageSchema = JSON.parse(schemaDoc.match(/## Maschinenlesbares Schema[\s\S]*?```json\r?\n([\s\S]*?)\r?\n```/)[1]);
   const standaloneSchema = JSON.parse(fs.readFileSync(path.join(root, 'schemas', 'axiom-story-v1.schema.json'), 'utf8'));
@@ -134,12 +136,27 @@ test('schema and sample files document both story import formats and remain vali
   assert.ok(packageSchema.$defs.story.properties.scenes);
   assert.ok(packageSchema.anyOf.some(condition => condition.properties?.stories?.minItems === 1), 'story-only packages are documented');
   assert.ok(packageSchema.$defs.storyScene.properties.application, 'applications are part of the portable scene schema');
+  assert.ok(packageSchema.$defs.storyScene.properties.audio, 'scene audio is an optional import field');
+  assert.ok(packageSchema.$defs.sceneAudio.properties.musicId.enum.includes('region-frostpeak'));
+  assert.deepEqual(packageSchema.$defs.sceneAudio.properties.musicId.enum.slice().sort(), Object.keys(audio.MUSIC).sort());
+  assert.deepEqual(packageSchema.$defs.sceneAudio.properties.enterEffectId.enum.slice().sort(), Object.keys(audio.EFFECTS).sort());
   assert.equal(standaloneSchema.properties.format.const, 'axiom-story-v1');
   assert.ok(standaloneSchema.$defs.storyQuestion.properties.optionNotes);
+  assert.ok(standaloneSchema.$defs.storyScene.properties.audio);
   assert.equal(systemSafeStory(sample), true);
   const serviceWorker = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
   assert.ok(serviceWorker.includes('./examples/axiom-story-example.json'));
   assert.ok(serviceWorker.includes('./examples/algebra-kapitel-1-storypaket.json'));
+});
+
+test('story scene audio IDs survive legacy normalization and reject malformed audio objects', () => {
+  const { system } = api(), scene = sample.scenes[0];
+  const legacy = { ...sample, version: 1, subject: sample.lecture, scenes: [{ ...scene, background_id: scene.backgroundId }] };
+  const normalized = system.normalizeStory(legacy);
+  assert.deepEqual(normalized.scenes[0].audio, { musicId: 'story', dialogueEffectId: 'dialogue' });
+  assert.throws(() => system.validateStory({ ...sample, scenes: [{ ...scene, audio: { arbitraryUrl: 'https://example.com/song.mp3' } }] }), /Audioauswahl/);
+  assert.throws(() => system.validateStory({ ...sample, scenes: [{ ...scene, audio: { musicId: 'bad id' } }] }), /Audio-ID/);
+  assert.throws(() => system.validateStory({ ...sample, scenes: [{ ...scene, audio: { musicId: 'unknown-track' } }] }), /Unbekannte Audio-ID/);
 });
 
 function systemSafeStory(story) {
