@@ -1,0 +1,54 @@
+/* Pixel-art visual-novel presentation; all content is local JSON. */
+globalThis.AxiomStoryUI = (() => {
+  const text = value => typeof value === 'string' ? value : '';
+  const escapeHtml = value => text(value).replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[character]));
+
+  function typewriter(textValue, enabled) {
+    const value = text(textValue), chars = Math.max(1, Math.min(800, value.length));
+    return `<span class="${enabled ? 'story-typing' : ''}" style="--story-chars:${chars}">${escapeHtml(value)}</span>`;
+  }
+
+  function list(app) {
+    const progress = app.state.rpg.storyProgress || {};
+    app.view.innerHTML = app.title('Weltkarte · Geschichte', app.location?.label || 'Geschichten', app.location ? `${app.location.chapterNames.join(' · ')} · ${app.course.label}` : 'Importierte Geschichten') +
+      (app.stories.length ? `<section class="card story-list">${app.stories.map(story => {
+        const saved = AxiomStorySystem.normalizeProgress(progress[story.id], story), currentScene = Math.max(0, story.scenes.findIndex(scene => scene.id === saved.currentSceneId)), status = saved.completedAt ? 'Abgeschlossen' : saved.visitedSceneIds.length ? 'Pausiert · Szene ' + (currentScene + 1) : 'Neu';
+        return `<button class="item story-list-item" data-story-open="${app.esc(story.id)}"><span class="row"><b>${app.esc(story.title)}</b><span class="chip">v${app.esc(story.version)}</span></span><small>${app.esc(story.description)}</small><small>${app.esc(story.lecture)} · ${app.esc(story.chapter)} · ${story.scenes.length} Szenen · ${status}</small></button>`;
+      }).join('')}</section>${app.button('Zur Weltkarte', 'story-back', 'btn secondary')}` : `<section class="card"><p>Für diesen Lernort ist noch keine Geschichte importiert. Storydateien lassen sich unabhängig von Fragen importieren.</p>${app.button('Geschichte importieren', 'story-import')}${app.button('Zur Weltkarte', 'story-back', 'btn secondary')}</section>`);
+  }
+
+  function reader(app) {
+    const story = app.story, progress = app.progress, index = app.sceneIndex, scene = story.scenes[index], completed = !!progress.completedAt, typeEnabled = app.typewriter && app.animations;
+    const castIds = [...new Set([scene.characterId, ...(scene.dialogues || []).map(line => line.characterId)].filter(Boolean))].slice(0, 2);
+    if (!castIds.length) castIds.push('hero');
+    const cast = castIds.map((characterId, i) => ({ characterId, side: i ? 'right' : 'left' }));
+    const narration = scene.narratorText ? `<div class="story-narration">${typewriter(scene.narratorText, typeEnabled)}</div>` : '';
+    const dialogue = (scene.dialogues || []).map(line => `<div class="story-dialogue"><b>${app.esc(line.speaker)}</b><p>${typewriter(line.text, typeEnabled)}</p></div>`).join('');
+    const math = scene.mathematicalExplanation ? `<section class="story-math"><span class="eyebrow">Mathematische Erkenntnis</span><p>${app.esc(scene.mathematicalExplanation)}</p></section>` : '';
+    const formulas = (scene.formulas || []).map(formula => `<pre class="story-formula"><code>${app.esc(formula)}</code></pre>`).join('');
+    const concepts = (scene.lexiconRefs || []).map(id => {
+      const concept = app.state.concepts[id];
+      return concept ? `<button class="smallbtn" data-story-concept="${app.esc(id)}">Lexikon: ${app.esc(concept.title)}</button>` : `<span class="chip">Lexikonverweis folgt: ${app.esc(id)}</span>`;
+    }).join('');
+    const quizRefs = (scene.quizRefs || []).map(id => {
+      const question = app.state.questions[id];
+      return question ? `<article class="story-question-ref"><b>Weiterlernen</b><p>${app.esc(question.question)}</p><small>${app.esc(question.chapter)} · ${app.esc(question.category)}</small><button class="smallbtn" data-story-train="${app.esc(id)}">Im Quiz trainieren</button></article>` : `<span class="chip">Quizfrage folgt: ${app.esc(id)}</span>`;
+    }).join('');
+    const questions = (scene.questions || []).map(question => {
+      const answer = progress.answers[question.id], editing = app.editingQuestion === question.id, picked = app.selections[question.id] || [];
+      let response = '';
+      if (answer && !editing) response = `<div class="story-check-result ${answer.correct ? 'correct' : 'retry'}"><b>${answer.correct ? 'Richtig' : 'Noch nicht'}</b><p>${answer.correct ? app.esc(question.explanation) : `Lösung: ${question.correct.map(i => question.options[i]).map(app.esc).join(' · ')}. ${app.esc(question.explanation)}`}</p>${answer.correct ? '' : `<button class="smallbtn" data-story-retry="${app.esc(question.id)}">Noch einmal versuchen</button>`}</div>`;
+      let form = !answer || editing ? `<div class="story-choices">${question.options.map((option, i) => `<label class="story-choice"><input type="checkbox" data-story-choice="${app.esc(question.id)}" value="${i}" ${picked.includes(i) ? 'checked' : ''}><span>${app.esc(option)}</span></label>`).join('')}</div><button class="smallbtn" data-action="story-answer" data-story-question="${app.esc(question.id)}" ${picked.length ? '' : 'disabled'}>Antwort prüfen</button>` : '';
+      return `<article class="story-checkpoint"><span class="eyebrow">Verständnisfrage</span><h3>${app.esc(question.prompt)}</h3>${form}${response}</article>`;
+    }).join('');
+    const visited = new Set(progress.visitedSceneIds || []);
+    const scenePicker = visited.size > 1 ? `<details class="story-scene-picker"><summary>Besuchte Szenen öffnen (${visited.size})</summary>${story.scenes.map((item, i) => visited.has(item.id) ? `<button class="smallbtn" data-story-goto="${app.esc(item.id)}">Szene ${i + 1}</button>` : '').join('')}</details>` : '';
+    const rewards = completed && story.rewards?.length ? `<section class="story-reward"><b>Geschichte abgeschlossen</b>${story.rewards.map(reward => `<p>${app.esc(reward.label)}</p>`).join('')}</section>` : completed ? `<section class="story-reward"><b>Geschichte abgeschlossen</b></section>` : '';
+    const next = index < story.scenes.length - 1 ? `<button class="btn" data-action="story-next">Nächste Szene</button>` : completed ? `<button class="btn" data-action="story-restart">Geschichte erneut lesen</button>` : `<button class="btn" data-action="story-complete">Geschichte abschließen</button>`;
+    app.view.innerHTML = app.title('Die Chroniken der Algebra', story.title, `${story.lecture} · ${story.chapter} · Version ${story.version}`) +
+      `<section class="card story-reader"><p class="muted">${app.esc(story.description)}</p><div class="story-canvas-frame"><canvas id="story-canvas" width="320" height="180" aria-label="Pixel-Art-Szene ${index + 1}: ${app.esc(story.title)}"></canvas><span class="story-scene-label">Szene ${index + 1} / ${story.scenes.length}</span></div><div class="story-progress" role="progressbar" aria-label="Storyfortschritt" aria-valuemin="0" aria-valuemax="${story.scenes.length}" aria-valuenow="${progress.visitedSceneIds.length}"><span style="width:${Math.round(progress.visitedSceneIds.length / story.scenes.length * 100)}%"></span></div>${narration}${dialogue}${math}${formulas}${concepts ? `<div class="story-reference-list">${concepts}</div>` : ''}${quizRefs ? `<section class="story-quiz-refs"><h3>Fragen aus dem Lernpaket</h3>${quizRefs}</section>` : ''}${questions ? `<section class="story-checkpoints">${questions}</section>` : ''}${rewards}<div class="story-options"><label class="story-typewriter-toggle"><input type="checkbox" data-story-setting="typewriter" ${app.typewriter ? 'checked' : ''}><span>Schreibmaschineneffekt</span></label>${scenePicker}</div><div class="story-navigation">${index > 0 ? `<button class="btn secondary" data-action="story-prev">Vorherige Szene</button>` : '<span></span>'}${next}</div>${!completed ? app.button('Pausieren und zur Weltkarte', 'story-pause', 'smallbtn') : app.button('Zur Weltkarte', 'story-back', 'smallbtn')}</section>`;
+    app.mount(app.$('#story-canvas'), { scene: 'story', world: app.world, cast, stage: app.stage, animate: app.animations });
+  }
+
+  return { list, reader };
+})();

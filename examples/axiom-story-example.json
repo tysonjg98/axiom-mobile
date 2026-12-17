@@ -1,0 +1,44 @@
+{
+  "format": "axiom-story-v1",
+  "id": "algebra-normalteiler-gate-example",
+  "version": "1.0.0",
+  "lecture": "Algebra",
+  "chapter": "2.4 Normalteiler und Isomorphiesätze",
+  "title": "Beispiel: Das Tor des Archivs",
+  "description": "Ein minimales Formatbeispiel, keine vollständige Algebra-Kampagne.",
+  "scenes": [
+    {
+      "id": "gate",
+      "backgroundId": "moonarchive",
+      "characterId": "hero",
+      "narratorText": "Hinter dem Tor bewahrt das Archiv Aussagen über Gruppen. Die Torwächterin erklärt, woran man erkennt, dass eine Untergruppe für den Quotientenbau geeignet ist.",
+      "dialogues": [
+        {
+          "speaker": "Archivarin",
+          "characterId": "archivist",
+          "text": "Bei einem Normalteiler stimmen die Links- und Rechtsnebenklassen überein. Das ist eine Aussage über Mengen, nicht darüber, dass alle Elemente miteinander kommutieren."
+        }
+      ],
+      "mathematicalExplanation": "Normalität fordert Gleichheit der Nebenklassen, nicht elementweise Kommutativität.",
+      "formulas": ["gN = Ng  für alle g ∈ G"],
+      "lexiconRefs": ["normal"],
+      "quizRefs": ["n01"],
+      "questions": [
+        {
+          "id": "gate-check",
+          "prompt": "Welche Bedingung definiert einen Normalteiler N von G?",
+          "options": [
+            "gN = Ng für alle g ∈ G",
+            "gn = ng für alle g ∈ G und n ∈ N",
+            "gN = N für alle g ∈ G"
+          ],
+          "correct": [0],
+          "explanation": "Die Gleichheit der Links- und Rechtsnebenklassen ist die Definition. Elementweise Kommutativität wird nicht verlangt."
+        }
+      ]
+    }
+  ],
+  "rewards": [
+    { "id": "archive-visit", "type": "xp", "amount": 5, "label": "5 XP für den Abschluss" }
+  ]
+}

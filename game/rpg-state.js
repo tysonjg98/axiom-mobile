@@ -3,7 +3,7 @@ globalThis.AxiomRpgState = (() => {
   const VERSION = 1, HISTORY_LIMIT = 500;
   const isObject = value => value !== null && typeof value === 'object' && !Array.isArray(value);
   const text = value => typeof value === 'string' ? value : '';
-  const cleanId = value => typeof value === 'string' && /^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,120}$/.test(value) ? value : '';
+  const cleanId = value => typeof value === 'string' && /^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,120}$/.test(value) && !['__proto__', 'constructor', 'prototype'].includes(value) ? value : '';
   const count = value => Number.isSafeInteger(value) && value >= 0 ? value : 0;
   const clone = value => JSON.parse(JSON.stringify(value));
 
@@ -14,6 +14,8 @@ globalThis.AxiomRpgState = (() => {
       learning: { termProgress: {}, chapterProgress: {} },
       answerHistory: [],
       historySequence: 0,
+      storyProgress: {},
+      storySettings: { typewriter: false },
       unlocks: { courses: [], regions: [], locations: [] },
       achievements: {},
       saves: { activeId: 'local', slots: { local: { id: 'local', name: 'Lokaler Spielstand', createdAt: now, updatedAt: now } } },
@@ -46,6 +48,23 @@ globalThis.AxiomRpgState = (() => {
     let achievements = {};
     if (isObject(raw.achievements)) for (const [id, value] of Object.entries(raw.achievements)) if (cleanId(id) && Number.isFinite(value?.unlockedAt)) achievements[id] = { unlockedAt: value.unlockedAt };
     let learning = isObject(raw.learning) ? raw.learning : {};
+    let storyProgress = {};
+    if (isObject(raw.storyProgress)) for (const [storyId, entry] of Object.entries(raw.storyProgress)) {
+      if (!cleanId(storyId) || !isObject(entry)) continue;
+      let answers = {};
+      if (isObject(entry.answers)) for (const [questionId, answer] of Object.entries(entry.answers)) {
+        if (!cleanId(questionId) || !isObject(answer)) continue;
+        answers[questionId] = { selected: Array.isArray(answer.selected) ? answer.selected.filter(Number.isInteger).slice(0, 4) : [], correct: answer.correct === true, attempts: count(answer.attempts), updatedAt: Number.isFinite(answer.updatedAt) ? answer.updatedAt : now };
+      }
+      storyProgress[storyId] = {
+        storyVersion: text(entry.storyVersion), status: ['reading', 'paused', 'complete'].includes(entry.status) ? entry.status : 'paused',
+        currentSceneId: cleanId(entry.currentSceneId), visitedSceneIds: Array.isArray(entry.visitedSceneIds) ? [...new Set(entry.visitedSceneIds.map(cleanId).filter(Boolean))] : [],
+        answers, completedAt: Number.isFinite(entry.completedAt) ? entry.completedAt : 0,
+        rewardGrantedAt: Number.isFinite(entry.rewardGrantedAt) ? entry.rewardGrantedAt : 0,
+        updatedAt: Number.isFinite(entry.updatedAt) ? entry.updatedAt : now
+      };
+    }
+    let storySettings = isObject(raw.storySettings) ? raw.storySettings : {};
     return {
       ...base, version: VERSION,
       map: { course: text(raw.map?.course), region: text(raw.map?.region), location: text(raw.map?.location) },
@@ -55,6 +74,8 @@ globalThis.AxiomRpgState = (() => {
       },
       answerHistory: history,
       historySequence: Math.max(count(raw.historySequence), history.length),
+      storyProgress,
+      storySettings: { typewriter: storySettings.typewriter === true },
       unlocks: Object.fromEntries(['courses', 'regions', 'locations'].map(key => [key, Array.isArray(lists[key]) ? [...new Set(lists[key].map(cleanId).filter(Boolean))] : []])),
       achievements,
       saves: { activeId: cleanId(raw.saves?.activeId) && normalizedSlots[raw.saves.activeId] ? raw.saves.activeId : 'local', slots: normalizedSlots },
@@ -120,7 +141,7 @@ globalThis.AxiomRpgState = (() => {
     ];
     for (const [id, unlocked] of definitions) if (unlocked && !model.achievements[id]) model.achievements[id] = { unlockedAt: now };
     model.assets = {
-      characters: ['hero'], bosses: Object.keys(data.assets?.bossesMeta || {}),
+      characters: [...new Set(['hero', ...Object.keys(data.assets?.characters || {})])], bosses: Object.keys(data.assets?.bossesMeta || {}),
       worlds: Object.keys(data.assets?.worlds || {}),
       animations: ['idle', 'training', 'attack', 'hit', 'power-up', 'special', 'level-up', 'victory', 'defeat']
     };

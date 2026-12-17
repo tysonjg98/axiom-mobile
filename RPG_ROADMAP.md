@@ -49,6 +49,7 @@ Eine atmosphärische, interaktive Karte, deren Struktur direkt aus Vorlesungen, 
 - Ein Ort zeigt Fragenzahl, fällige Wiederholungen, Trefferquote und bearbeiteten Anteil. Er bietet direkte Wege zu einer Quizkonfiguration, den passenden Lexikoneinträgen und – sofern Fragen vorhanden sind – einer Bosskampfkonfiguration.
 - Die 320×180-Canvas-Karte verwendet lokale Parallax-Hintergründe, Wegpunkte, Partikel und Fortschrittsfarben. Einstellungen für Animationen und `prefers-reduced-motion` werden berücksichtigt.
 - Lernfortschritt kann Wegpunkte und Regionen visuell beleben. Er schränkt die Auswahl oder den Zugang zu Lerninhalten nicht ein.
+- In Version 2.5.0 ergänzt ein allgemeiner Story-Reader die Orte um extern importierte Visual-Novel-Szenen mit Pausen, Verständnisfragen, Lexikon-/Quizverweisen und einmaligen Belohnungen. Er bildet kein Quest-, Inventar- oder Dungeon-System.
 
 ### Abnahmekriterien für Kartenänderungen
 
