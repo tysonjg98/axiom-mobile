@@ -1,4 +1,4 @@
-const CACHE='axiom-mobile-2026-12-17-v16';
+const CACHE='axiom-mobile-2026-12-17-v17';
 const ASSETS=['./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./game/pixel-assets.js','./game/combat-rules.js','./game/pixel-renderer.js','./game/rpg-state.js','./game/story-system.js','./game/story-ui.js','./game/story-controller.js','./game/world-map.js','./game/file-reader.js','./game/audio-manager.js','./examples/axiom-story-example.json','./examples/algebra-kapitel-1-storypaket.json','./game/audio/boss.mp3','./game/audio/defeat.mp3','./game/audio/hero.mp3','./game/audio/main-menu.mp3','./game/audio/region-emberfoundry.mp3','./game/audio/region-frostpeak.mp3','./game/audio/region-moonarchive.mp3','./game/audio/region-ruins.mp3','./game/audio/story.mp3','./game/audio/victory.mp3','./game/audio/world-map.mp3'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('axiom-mobile-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));

@@ -120,9 +120,9 @@ test('story scene audio is triggered once per visit and settings can pause/resum
 
 test('compressed original tracks are present and cached by the service worker', () => {
   const serviceWorker = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
-  assert.match(serviceWorker, /axiom-mobile-2026-12-17-v16/);
+  assert.match(serviceWorker, /axiom-mobile-2026-12-17-v17/);
   const app = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-  assert.match(app, /VERSION 2\.7\.1/);
+  assert.match(app, /VERSION 2\.7\.2/);
   assert.match(app, /game\/audio-manager\.js/);
   assert.match(app, /data-audio-setting="music"/);
   assert.match(app, /data-audio-setting="dialogueSounds"/);
@@ -132,9 +132,12 @@ test('compressed original tracks are present and cached by the service worker', 
   assert.match(serviceWorker, /\.\/game\/audio-manager\.js/);
   for (const id of ['main-menu', 'world-map', 'hero', 'region-ruins', 'region-frostpeak', 'region-emberfoundry', 'region-moonarchive', 'story', 'boss', 'victory', 'defeat']) {
     const file = fs.readFileSync(path.join(root, 'game', 'audio', `${id}.mp3`));
-    assert.ok(file.length > 1000 && file.length < 150000, `${id} is compact MP3 audio`);
-    assert.equal(file[0], 0xff);
-    assert.equal(file[1] & 0xe0, 0xe0, `${id} begins with an MPEG audio frame`);
+    assert.ok(file.length > 1000 && file.length < (id === 'main-menu' ? 5_000_000 : 150_000), `${id} is compact MP3 audio`);
+    if (id === 'main-menu') assert.equal(file.subarray(0, 3).toString('ascii'), 'ID3', 'the provided theme is installed as the menu and quiz track');
+    else {
+      assert.equal(file[0], 0xff);
+      assert.equal(file[1] & 0xe0, 0xe0, `${id} begins with an MPEG audio frame`);
+    }
     assert.ok(serviceWorker.includes(`./game/audio/${id}.mp3`), `${id} is precached for offline use`);
   }
 });
