@@ -64,10 +64,17 @@ globalThis.AxiomAudioManager = (() => {
     let context = null, master = null, musicBus = null, effectsBus = null, dialogueBus = null;
     let settings = normalizeSettings(), requestedTrack = '', sceneTrack = 'main-menu', current = null, switchToken = 0;
     let unlockPending = null, storySceneKey = '', previewing = false, previewTimer = 0, randomTimer = 0;
+    let nativePlayer = null, nativeCurrent = null, nativeFallback = false;
     let randomBag = [];
     const buffers = new Map();
     const Context = options.AudioContext || globalThis.AudioContext || globalThis.webkitAudioContext;
+    const NativeAudio = options.Audio || globalThis.Audio;
+    const navigatorInfo = options.navigator || globalThis.navigator;
+    const preferNativeMusic = options.forceNativeMusic === true || (options.forceNativeMusic !== false && !!navigatorInfo &&
+      (/iPhone|iPad|iPod/i.test(navigatorInfo.userAgent || '') || (navigatorInfo.platform === 'MacIntel' && Number(navigatorInfo.maxTouchPoints) > 1)));
     const fadeSeconds = .9;
+
+    function activeTrackId() { return nativeCurrent?.id || current?.id || ''; }
 
     function ramp(param, target, duration = .12) {
       if (!param || !context) return;
@@ -85,6 +92,78 @@ globalThis.AxiomAudioManager = (() => {
       ramp(musicBus?.gain, settings.music || previewing ? settings.musicVolume : 0);
       ramp(effectsBus?.gain, settings.sounds ? settings.effectsVolume : 0);
       ramp(dialogueBus?.gain, settings.dialogueSounds ? settings.dialogueVolume : 0);
+      if (nativePlayer) {
+        // iOS Safari ignores HTMLMediaElement.volume; retaining this assignment
+        // still gives the fallback the requested level on browsers that support it.
+        try { nativePlayer.volume = settings.music || previewing ? settings.musicVolume : 0; } catch { }
+      }
+    }
+
+    function ensureNativePlayer() {
+      if (nativePlayer || typeof NativeAudio !== 'function') return !!nativePlayer;
+      try {
+        nativePlayer = new NativeAudio();
+        nativePlayer.preload = 'auto';
+        nativePlayer.onended = () => {
+          if (settings.musicMode !== 'random' || !settings.music || previewing) return;
+          void playNativeTrack(takeRandomTrack());
+        };
+        return true;
+      } catch { nativePlayer = null; return false; }
+    }
+
+    function stopWebAudioMusic() {
+      ++switchToken;
+      stopRandomTimer();
+      if (!current || !context) return;
+      const previous = current;
+      current = null;
+      ramp(previous.gain.gain, 0, 0);
+      try { previous.source.stop(context.currentTime); } catch { }
+    }
+
+    function playNativeTrack(id) {
+      const wanted = MUSIC[id] ? id : 'fantasy-orchestral-theme-v1';
+      requestedTrack = wanted;
+      if ((!settings.music && !previewing) || !ensureNativePlayer()) return Promise.resolve(false);
+      if (nativeCurrent?.id === wanted && !nativePlayer.paused) return Promise.resolve(true);
+      if (nativeCurrent?.id === wanted && nativePlayer.paused) {
+        try { return Promise.resolve(nativePlayer.play()).then(() => true, () => false); }
+        catch { return Promise.resolve(false); }
+      }
+      stopWebAudioMusic();
+      const token = ++switchToken;
+      nativeFallback = true;
+      nativePlayer.loop = settings.musicMode !== 'random' || previewing;
+      try { nativePlayer.volume = settings.music || previewing ? settings.musicVolume : 0; } catch { }
+      nativePlayer.src = MUSIC[wanted];
+      nativeCurrent = { id: wanted };
+      let playback;
+      try { playback = nativePlayer.play(); }
+      catch { nativeCurrent = null; return Promise.resolve(false); }
+      return Promise.resolve(playback).then(() => token === switchToken && nativeCurrent?.id === wanted, () => {
+        if (token === switchToken) nativeCurrent = null;
+        return false;
+      });
+    }
+
+    function pauseNative() {
+      if (!nativePlayer) return;
+      try { nativePlayer.pause(); } catch { }
+    }
+
+    function stopNative() {
+      if (!nativePlayer) return;
+      ++switchToken;
+      try { nativePlayer.pause(); nativePlayer.currentTime = 0; } catch { }
+      nativeCurrent = null;
+    }
+
+    function preferredTrack() {
+      if (previewing) return requestedTrack || settings.selectedMusicId;
+      if (settings.musicMode === 'manual') return settings.selectedMusicId;
+      if (settings.musicMode === 'random') return activeTrackId() || takeRandomTrack();
+      return resolveSceneTrack(sceneTrack);
     }
 
     function ensureContext() {
@@ -163,7 +242,7 @@ globalThis.AxiomAudioManager = (() => {
         const j = Math.floor(Math.random() * (i + 1));
         [ids[i], ids[j]] = [ids[j], ids[i]];
       }
-      if (ids.length > 1 && ids[0] === current?.id) [ids[0], ids[1]] = [ids[1], ids[0]];
+      if (ids.length > 1 && ids[0] === activeTrackId()) [ids[0], ids[1]] = [ids[1], ids[0]];
       return ids;
     }
 
@@ -190,6 +269,7 @@ globalThis.AxiomAudioManager = (() => {
     async function playTrack(id) {
       const wanted = MUSIC[id] ? id : 'fantasy-orchestral-theme-v1';
       requestedTrack = wanted;
+      if (preferNativeMusic || nativeFallback) return playNativeTrack(wanted);
       if ((!settings.music && !previewing) || !context || context.state !== 'running') return false;
       if (current?.id === wanted) return true;
       const token = ++switchToken;
@@ -225,7 +305,7 @@ globalThis.AxiomAudioManager = (() => {
 
     function resolveSceneTrack(id) {
       const alias = LEGACY_MUSIC_ALIASES[id];
-      if (alias === 'continue') return current?.id || '';
+      if (alias === 'continue') return activeTrackId();
       return alias || (MUSIC[id] ? id : 'fantasy-orchestral-theme-v1');
     }
 
@@ -234,8 +314,8 @@ globalThis.AxiomAudioManager = (() => {
       if (previewing) return Promise.resolve(true);
       if (settings.musicMode === 'manual') return playTrack(settings.selectedMusicId);
       if (settings.musicMode === 'random') {
-        if (!settings.music || !context || context.state !== 'running') return Promise.resolve(false);
-        if (current) return Promise.resolve(true);
+        if (!settings.music || (!preferNativeMusic && !nativeFallback && (!context || context.state !== 'running'))) return Promise.resolve(false);
+        if (activeTrackId()) return Promise.resolve(true);
         if (!randomBag.length) randomBag = shuffledTracks();
         return playTrack(takeRandomTrack());
       }
@@ -252,11 +332,13 @@ globalThis.AxiomAudioManager = (() => {
     function stopMusic() {
       ++switchToken;
       stopRandomTimer();
-      if (!current || !context) return;
-      const previous = current;
-      current = null;
-      ramp(previous.gain.gain, 0, .18);
-      try { previous.source.stop(context.currentTime + .2); } catch { }
+      if (nativeCurrent) stopNative();
+      if (current && context) {
+        const previous = current;
+        current = null;
+        ramp(previous.gain.gain, 0, .18);
+        try { previous.source.stop(context.currentTime + .2); } catch { }
+      }
     }
 
     function stopPreview() {
@@ -280,6 +362,16 @@ globalThis.AxiomAudioManager = (() => {
       if (!settings.music) {
         if (previewing) { previewing = false; if (previewTimer) clearTimeout(previewTimer); previewTimer = 0; }
         stopMusic();
+      } else if (nativeFallback || preferNativeMusic) {
+        if (nativePlayer) nativePlayer.loop = settings.musicMode !== 'random' || previewing;
+        if (settings.musicMode !== previousMode) {
+          stopRandomTimer();
+          if (settings.musicMode === 'random') randomBag = shuffledTracks();
+          else void setSceneTrack(sceneTrack);
+        }
+        if ((settings.musicMode === previousMode && settings.musicMode === 'manual' && settings.selectedMusicId !== previousSelection) || !activeTrackId()) {
+          void setSceneTrack(sceneTrack);
+        }
       } else if (context?.state === 'running') {
         if (settings.musicMode !== previousMode) {
           stopRandomTimer();
@@ -298,14 +390,48 @@ globalThis.AxiomAudioManager = (() => {
       return { ...settings };
     }
 
+    async function resumeContext() {
+      if (!context) return false;
+      if (context.state === 'running') return true;
+      let timeoutId = 0;
+      try {
+        const resumed = Promise.resolve(context.resume()).then(() => true, () => false);
+        const timeout = new Promise(resolve => { timeoutId = setTimeout(() => resolve(false), 1200); });
+        const ok = await Promise.race([resumed, timeout]);
+        return ok && context.state === 'running';
+      } catch { return false; }
+      finally { if (timeoutId) clearTimeout(timeoutId); }
+    }
+
     async function unlock() {
       if (unlockPending) return unlockPending;
-      if (!ensureContext()) return false;
       unlockPending = (async () => {
-        try { if (context.state !== 'running') await context.resume(); }
-        catch { return false; }
-        if (previewing) await playTrack(requestedTrack || settings.selectedMusicId);
-        else if (settings.music) await setSceneTrack(sceneTrack);
+        // iOS Safari can leave Web Audio interrupted after the PWA is resumed.
+        // Start its single native media element synchronously within this gesture;
+        // otherwise wait for Web Audio to unlock before falling back.
+        const hasNativeStart = (preferNativeMusic || nativeFallback) && (settings.music || previewing);
+        const nativeStart = hasNativeStart ? playNativeTrack(preferredTrack()) : Promise.resolve(false);
+        if (!ensureContext()) {
+          if (settings.music || previewing) {
+            nativeFallback = true;
+            return await (hasNativeStart ? nativeStart : playNativeTrack(preferredTrack()));
+          }
+          return false;
+        }
+        const resumed = await resumeContext();
+        if (!resumed) {
+          if (settings.music || previewing) {
+            nativeFallback = true;
+            return await (hasNativeStart ? nativeStart : playNativeTrack(preferredTrack()));
+          }
+          return false;
+        }
+        // Do not wait for fetch/decodeAudioData here. iOS Safari can interrupt
+        // a context while an asset loads; keep the gesture unlock immediate.
+        if (!preferNativeMusic && !nativeFallback) {
+          if (previewing) void playTrack(requestedTrack || settings.selectedMusicId);
+          else if (settings.music) void setSceneTrack(sceneTrack);
+        }
         return context.state === 'running';
       })().finally(() => { unlockPending = null; });
       return unlockPending;
@@ -317,8 +443,19 @@ globalThis.AxiomAudioManager = (() => {
       if (previewTimer) clearTimeout(previewTimer);
       previewing = true;
       applyVolumes();
+      if (preferNativeMusic || nativeFallback) {
+        const started = await playNativeTrack(id);
+        if (!started) { previewing = false; applyVolumes(); return false; }
+        previewTimer = setTimeout(() => { void stopPreview(); }, 20000);
+        return true;
+      }
       if (!await unlock()) { previewing = false; applyVolumes(); return false; }
-      await playTrack(id);
+      let started = await playTrack(id);
+      if (!started && typeof NativeAudio === 'function') {
+        nativeFallback = true;
+        started = await playNativeTrack(id);
+      }
+      if (!started) { previewing = false; applyVolumes(); return false; }
       previewTimer = setTimeout(() => { void stopPreview(); }, 20000);
       return true;
     }
@@ -341,17 +478,24 @@ globalThis.AxiomAudioManager = (() => {
 
     function pause() {
       stopRandomTimer();
+      pauseNative();
       if (context?.state === 'running') return context.suspend().catch(() => undefined);
       return Promise.resolve();
     }
 
     async function resume() {
-      if (!context) return false;
-      try { if (context.state !== 'running') await context.resume(); }
-      catch { return false; }
-      if (previewing) await playTrack(requestedTrack || settings.selectedMusicId);
+      if (nativeFallback || preferNativeMusic) {
+        const nativePlayback = (settings.music || previewing) && activeTrackId()
+          ? playNativeTrack(activeTrackId()) : Promise.resolve(false);
+        if (ensureContext() && context.state !== 'running') await resumeContext();
+        return await nativePlayback || context?.state === 'running';
+      } else if (!context || !await resumeContext()) {
+        if (settings.music || previewing) return await playNativeTrack(preferredTrack());
+        return false;
+      }
+      if (previewing) void playTrack(requestedTrack || settings.selectedMusicId);
       else if (settings.music) {
-        await setSceneTrack(sceneTrack);
+        void setSceneTrack(sceneTrack);
         if (settings.musicMode === 'random' && current && !current.source.loop) scheduleRandomNext(current.source, current.buffer);
       }
       return context.state === 'running';
@@ -363,7 +507,7 @@ globalThis.AxiomAudioManager = (() => {
       if (!effect) return false;
       if (effect.channel === 'dialogue' ? !settings.dialogueSounds : !settings.sounds) return false;
       if (!context || context.state !== 'running') {
-        void unlock().then(running => { if (running) playEffect(alias); });
+        void unlock().then(running => { if (running && context?.state === 'running') playEffect(alias); });
         return true;
       }
       const bus = effect.channel === 'dialogue' ? dialogueBus : effectsBus, now = context.currentTime + .006;
@@ -405,7 +549,7 @@ globalThis.AxiomAudioManager = (() => {
     return {
       configure, unlock, setTrack, setSceneTrack, setStoryScene, playEffect,
       previewTrack, stopPreview, testTone, pause, resume,
-      state: () => ({ settings: { ...settings }, requestedTrack, currentTrack: current?.id || '', previewing, previewTrack: previewing ? current?.id || requestedTrack : '', contextState: context?.state || 'uninitialized', loadedTracks: [...buffers.keys()] })
+      state: () => ({ settings: { ...settings }, requestedTrack, currentTrack: activeTrackId(), previewing, previewTrack: previewing ? activeTrackId() || requestedTrack : '', contextState: context?.state || 'uninitialized', nativeFallback: nativeFallback || preferNativeMusic, loadedTracks: [...buffers.keys()] })
     };
   }
 

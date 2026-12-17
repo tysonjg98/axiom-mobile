@@ -2,6 +2,15 @@
 
 Wichtige Änderungen pro veröffentlichter Axiom-Version. Versionsnummern folgen `MAJOR.MINOR.PATCH`.
 
+## 2.8.1 — 17. Dezember 2026
+
+### iPhone-Musikwiedergabe
+
+- Verwendet auf iPhone/iPad im bestehenden AudioManager einen nativen Safari-Audioplayer für Musik. Die Vorschau startet direkt bei der Berührung und benötigt keine erfolgreiche Wiederaufnahme eines unterbrochenen Web-Audio-Contexts.
+- Verwendet einen wiederverwendeten Audioplayer für Titelwechsel und Zufallswiedergabe; Pause und Fortsetzen behalten die aktuelle Position. Effekte verwenden weiterhin den Web Audio API-Pfad.
+- Ergänzt automatisierte Tests für iOS-Musikvorschau, Wiedergabefortsetzung und Zufallsmodus. iOS kann die Lautstärke einzelner HTML-Audioelemente ignorieren; auf iPhone steuert die Systemlautstärke die Musik. Ein abschließender Gerätetest steht noch aus.
+- Aktualisiert die sichtbare Appversion auf 2.8.1 und den Service-Worker-Cache auf v20.
+
 ## 2.8.0 — 17. Dezember 2026
 
 ### Zentrale Audioeinstellungen und Musikbibliothek

@@ -27,6 +27,15 @@ class FakeContext {
   async suspend() { this.state = 'suspended'; }
 }
 
+class FakeAudio {
+  constructor() { this.paused = true; this.currentTime = 0; this.plays = 0; this.pauseCount = 0; FakeAudio.last = this; }
+  load() {}
+  play() { this.paused = false; this.plays++; return Promise.resolve(); }
+  pause() { this.paused = true; this.pauseCount++; }
+}
+
+async function flushMusicLoad() { await new Promise(resolve => setTimeout(resolve, 10)); }
+
 function audioApi() {
   const listeners = new Map(), timers = new Map();
   let nextTimer = 1;
@@ -62,6 +71,7 @@ test('automatic playback waits for user activation and the Hero scene continues 
   await audio.setSceneTrack('main-menu');
   assert.equal(audio.state().contextState, 'uninitialized');
   await audio.unlock();
+  await flushMusicLoad();
   assert.equal(audio.state().currentTrack, 'fantasy-orchestral-theme-v1');
   const context = FakeContext.last, originalSource = context.sources[0];
   assert.equal(originalSource.loop, true);
@@ -74,10 +84,67 @@ test('automatic playback waits for user activation and the Hero scene continues 
   assert.equal(context.sources.filter(source => !source.stopped).length, 1, 'a scene transition leaves one active track after its fade');
 });
 
+test('gesture unlock does not wait for a slow music download or decode', async () => {
+  const { manager } = audioApi();
+  class SlowDecodeContext extends FakeContext { decodeAudioData() { return new Promise(() => {}); } }
+  const audio = manager.create({ AudioContext: SlowDecodeContext });
+  audio.configure({ music: true });
+  await audio.setSceneTrack('main-menu');
+  const startedAt = Date.now();
+  assert.equal(await audio.unlock(), true);
+  assert.ok(Date.now() - startedAt < 100, 'unlock reports the gesture result before asset decoding');
+});
+
+test('iOS native music preview uses one reusable offline player and resumes without restarting', async () => {
+  const { manager } = audioApi();
+  const audio = manager.create({ AudioContext: FakeContext, Audio: FakeAudio, forceNativeMusic: true });
+  audio.configure({ music: false, musicMode: 'manual', selectedMusicId: 'getting-a-haircut-v1' });
+  assert.equal(await audio.previewTrack('getting-a-haircut-v1'), true);
+  const player = FakeAudio.last;
+  assert.equal(player.src, './game/audio/getting-a-haircut-v1.mp3');
+  assert.equal(audio.state().currentTrack, 'getting-a-haircut-v1');
+  assert.equal(audio.state().nativeFallback, true);
+  player.currentTime = 17;
+  await audio.pause();
+  assert.equal(player.paused, true);
+  await audio.resume();
+  assert.equal(player.currentTime, 17, 'resuming a paused song keeps its playback position');
+  assert.equal(player.plays, 2);
+  await audio.stopPreview();
+  assert.equal(player.paused, true);
+  assert.equal(audio.state().currentTrack, '');
+});
+
+test('iOS native random playback advances with one media element', async () => {
+  const { manager } = audioApi();
+  const audio = manager.create({ AudioContext: FakeContext, Audio: FakeAudio, forceNativeMusic: true });
+  audio.configure({ music: true, musicMode: 'random' });
+  assert.equal(await audio.unlock(), true);
+  const player = FakeAudio.last, first = audio.state().currentTrack;
+  assert.ok(first);
+  player.onended();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.notEqual(audio.state().currentTrack, first);
+  assert.equal(FakeAudio.last, player, 'random playback reuses one native player');
+  assert.equal(player.plays, 2);
+});
+
+test('iOS native playback honors manual selection after changing modes', async () => {
+  const { manager } = audioApi();
+  const audio = manager.create({ AudioContext: FakeContext, Audio: FakeAudio, forceNativeMusic: true });
+  audio.configure({ music: true, musicMode: 'random' });
+  await audio.unlock();
+  audio.configure({ musicMode: 'manual', selectedMusicId: 'baby-bear-v1' });
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(audio.state().currentTrack, 'baby-bear-v1');
+  assert.equal(FakeAudio.last.loop, true);
+});
+
 test('manual selection stays through tab changes and switches only when the chosen song changes', async () => {
   const { audio } = audioApi();
   audio.configure({ music: true, musicMode: 'manual', selectedMusicId: 'getting-a-haircut-v1' });
   await audio.unlock();
+  await flushMusicLoad();
   assert.equal(audio.state().currentTrack, 'getting-a-haircut-v1');
   const count = FakeContext.last.sources.length;
   await audio.setSceneTrack('region-moonarchive');
@@ -93,6 +160,7 @@ test('random mode advances through a shuffled playlist without replaying the sam
   audio.configure({ music: true, musicMode: 'random' });
   await audio.setSceneTrack('main-menu');
   await audio.unlock();
+  await flushMusicLoad();
   const context = FakeContext.last, first = audio.state().currentTrack;
   assert.ok(['fantasy-orchestral-theme-v1', 'getting-a-haircut-v1', 'baby-bear-v1', 'world-map', 'region-ruins', 'region-frostpeak', 'region-emberfoundry', 'region-moonarchive', 'story', 'boss', 'victory', 'defeat'].includes(first));
   assert.equal(context.sources[0].loop, false, 'random playback advances after each track');
@@ -109,6 +177,7 @@ test('switching playback modes keeps the current song but changes loop behavior 
   const { audio } = audioApi();
   audio.configure({ music: true, musicMode: 'manual', selectedMusicId: 'baby-bear-v1' });
   await audio.unlock();
+  await flushMusicLoad();
   const context = FakeContext.last;
   assert.equal(context.sources[0].loop, true);
   audio.configure({ musicMode: 'random' });
@@ -151,6 +220,7 @@ test('touching audio settings unlocks iOS audio before switches change', async (
   listeners.get('pointerdown')({ target: { closest: selector => selector === '.audio-settings' ? {} : null } });
   audio.configure({ sounds: true, music: true });
   await audio.unlock();
+  await flushMusicLoad();
   assert.equal(audio.state().contextState, 'running');
   assert.equal(audio.playEffect('answer-correct'), true);
   assert.equal(audio.state().currentTrack, 'fantasy-orchestral-theme-v1');
@@ -186,8 +256,8 @@ test('settings page is separate from Hero; all versioned tracks are cached for o
   const { manager } = audioApi();
   const serviceWorker = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
   const app = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-  assert.match(serviceWorker, /axiom-mobile-2026-12-17-v19/);
-  assert.match(app, /VERSION 2\.8\.0/);
+  assert.match(serviceWorker, /axiom-mobile-2026-12-17-v20/);
+  assert.match(app, /VERSION 2\.8\.1/);
   assert.match(app, /data-action="settings-open"/);
   assert.match(app, /function settingsPage\(\)/);
   assert.match(app, /settingsReturnScroll=window.scrollY;settingsOpen=true/);
