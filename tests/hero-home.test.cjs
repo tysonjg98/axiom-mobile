@@ -109,7 +109,10 @@ test('tapping the Hero triggers speech bubble & pose, daily quests award coins, 
   app.click({ action: 'hero-shop-open' });
   assert.equal(app.get('heroShopOpen'), true);
   assert.match(app.markup(), /<h1>Abenteurer-Shop<\/h1>/);
-  assert.match(app.markup(), /Waffen-Skins/);
+  assert.match(app.markup(), /data-shop-category="weapon"/);
+  assert.match(app.markup(), /data-shop-category="offhand"/);
+  assert.match(app.markup(), /data-shop-category="armor"/);
+  assert.match(app.markup(), /data-shop-category="accessory"/);
   assert.match(app.markup(), /Bosskampf-Tränke/);
 
   app.click({ shopBuy: 'blade-crystal' }); // 40 gold -> 65 left
@@ -417,4 +420,70 @@ test('trophy shelf renders pixel-art PNG icons, darkens locked trophies via CSS 
   assert.match(app.markup(), /class="hero-trophy-item unlocked" data-trophy-id="first-answer"/);
   const buildScript = fs.readFileSync(path.join(root, 'scripts', 'build_public_site.py'), 'utf8');
   assert.match(buildScript, /trophies-manifest\.json/);
+  assert.match(buildScript, /items-manifest\.json/);
+  assert.match(buildScript, /obstacles-manifest\.json/);
+});
+
+test('all 25 pixel-art items from items-manifest.json are integrated into Shop, Inventory slots, Hero gear strip and sw.js with legacy backup compatibility', () => {
+  const itemsManifest = JSON.parse(fs.readFileSync(path.join(root, 'assets', 'items', 'items-manifest.json'), 'utf8'));
+  const swText = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
+  const assetsList = JSON.parse(swText.match(/const ASSETS=(\[[\s\S]*?\]);/)[1]);
+  assert.equal(itemsManifest.items.length, 25);
+  assert.ok(assetsList.includes('./assets/items/items-manifest.json'), 'items-manifest.json in sw.js');
+
+  const app = createApp();
+  const rpgApi = app.get('AxiomHeroRpg');
+
+  for (const entry of itemsManifest.items) {
+    const item = rpgApi.itemById(entry.id);
+    assert.ok(item, `Shop-Katalog enthält ${entry.id}`);
+    assert.equal(item.slot, entry.slot, `Slot für ${entry.id} stimmt mit items-manifest.json überein`);
+    assert.equal(item.asset, './' + entry.file, `Asset-Pfad für ${entry.id} stimmt überein`);
+    assert.ok(item.price > 0, `Ausbalancierter Münzpreis für ${entry.id}`);
+    assert.ok(fs.existsSync(path.join(root, entry.file)), `Item-PNG existiert: ${entry.file}`);
+    assert.ok(assetsList.includes('./' + entry.file), `Item-PNG in sw.js gecacht: ${entry.file}`);
+  }
+
+  // Buy bow, shield, armor & accessory -> auto-equips slots, displays pixel icons in Shop & Hero gear strip, and supports unequip
+  app.run('AxiomHeroRpg.awardCoins(state, 500); save(state, false); render();');
+  app.click({ action: 'hero-shop-open' });
+  app.click({ shopBuy: 'bow-hunter' });
+  app.click({ shopBuy: 'shield-iron' });
+  app.click({ shopBuy: 'hat-wizard' });
+  app.click({ shopBuy: 'ring-arcane' });
+
+  assert.equal(app.get('state.rpg.loadout.weapon'), 'bow-hunter');
+  assert.equal(app.get('state.rpg.loadout.offhand'), 'shield-iron');
+  assert.equal(app.get('state.rpg.loadout.head'), 'hat-wizard');
+  assert.equal(app.get('state.rpg.loadout.ring'), 'ring-arcane');
+
+  const shopMarkup = app.markup();
+  assert.match(shopMarkup, /Ausrüstung &amp; Inventar/);
+  assert.match(shopMarkup, /src="\.\/assets\/items\/weapons\/bow-hunter\.png"/);
+  assert.match(shopMarkup, /src="\.\/assets\/items\/weapons\/shield-iron\.png"/);
+  assert.match(shopMarkup, /src="\.\/assets\/items\/armor\/hat-wizard\.png"/);
+  assert.match(shopMarkup, /src="\.\/assets\/items\/accessories\/ring-arcane\.png"/);
+
+  // Unequip optional slot (ring-arcane) via toggle button
+  app.click({ equipSlot: 'ring', equipItem: 'ring-arcane' });
+  assert.equal(app.get('state.rpg.loadout.ring'), '');
+  // Re-equip ring-arcane
+  app.click({ equipSlot: 'ring', equipItem: 'ring-arcane' });
+  assert.equal(app.get('state.rpg.loadout.ring'), 'ring-arcane');
+
+  // Return to Mein Hero -> compact gear strip displays all equipped pixel-art icons
+  app.click({ action: 'hero-shop-close' });
+  const heroMarkup = app.markup();
+  assert.match(heroMarkup, /class="hero-gear-strip"/);
+  assert.match(heroMarkup, /src="\.\/assets\/items\/weapons\/bow-hunter\.png"/);
+  assert.match(heroMarkup, /src="\.\/assets\/items\/weapons\/shield-iron\.png"/);
+  assert.match(heroMarkup, /src="\.\/assets\/items\/armor\/hat-wizard\.png"/);
+
+  // Legacy backup with only { weapon, title } still restores cleanly with empty defaults for new slots
+  const backup = JSON.parse(app.store['axiom-mobile-v1']);
+  backup.rpg.loadout = { weapon: 'blade-standard', title: '' };
+  const restored = createApp({ storage: { 'axiom-mobile-v1': JSON.stringify(backup) }, settle: false });
+  assert.equal(restored.get('state.rpg.loadout.weapon'), 'blade-standard');
+  assert.equal(restored.get('state.rpg.loadout.offhand'), '');
+  assert.equal(restored.get('state.rpg.loadout.head'), '');
 });

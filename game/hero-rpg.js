@@ -2,17 +2,65 @@
    Reine Funktionen ohne DOM-Abhängigkeit, offline-fähig und abwärtskompatibel mit bestehenden Backups. */
 globalThis.AxiomHeroRpg = (() => {
   const DEFAULT_WEAPON_ID = 'blade-standard';
+  const LEGACY_WEAPON_IDS = Object.freeze(['blade-standard', 'blade-crystal', 'blade-ember', 'blade-astral']);
+  const EQUIPMENT_SLOTS = Object.freeze([
+    Object.freeze({ id: 'weapon', label: 'Waffe', icon: '⚔' }),
+    Object.freeze({ id: 'offhand', label: 'Schild', icon: '⛨' }),
+    Object.freeze({ id: 'head', label: 'Kopf', icon: '✦' }),
+    Object.freeze({ id: 'body', label: 'Rüstung', icon: '❖' }),
+    Object.freeze({ id: 'cloak', label: 'Mantel', icon: '✧' }),
+    Object.freeze({ id: 'ring', label: 'Ring', icon: '◎' }),
+    Object.freeze({ id: 'amulet', label: 'Amulett', icon: '◈' }),
+    Object.freeze({ id: 'talisman', label: 'Talisman', icon: '★' })
+  ]);
+  const SLOT_IDS = Object.freeze(EQUIPMENT_SLOTS.map(s => s.id));
 
   const SHOP_CATALOG = Object.freeze([
-    Object.freeze({ id: 'blade-standard', category: 'weapon', name: 'Klinge der Ruinen', icon: '⚔', price: 0, accent: '#8cebd1', description: 'Deine bewährte Startklinge – stets zuverlässig.' }),
-    Object.freeze({ id: 'blade-crystal', category: 'weapon', name: 'Kristallklinge', icon: '❖', price: 40, accent: '#7ce2ff', description: 'Geschliffene Klinge aus dem Kristallgebirge.' }),
-    Object.freeze({ id: 'blade-ember', category: 'weapon', name: 'Glutklinge', icon: '✦', price: 75, accent: '#ff9d5c', description: 'Geschmiedet in der Unterirdischen Schmiede.' }),
-    Object.freeze({ id: 'blade-astral', category: 'weapon', name: 'Astralklinge', icon: '✧', price: 120, accent: '#d6a4ff', description: 'Leuchtet im Sternenlicht der Astralen Inseln.' }),
+    // Klassische Klingen-Skins (100 % abwärtskompatibel für bestehende Spielstände & Spezialangriff-VFX)
+    Object.freeze({ id: 'blade-standard', category: 'weapon', slot: 'weapon', weaponType: 'sword', vfxId: 'blade-standard', name: 'Klinge der Ruinen', icon: '⚔', asset: './assets/items/weapons/sword-wood.png', price: 0, accent: '#8cebd1', description: 'Deine bewährte Startklinge – stets zuverlässig.' }),
+    Object.freeze({ id: 'blade-crystal', category: 'weapon', slot: 'weapon', weaponType: 'sword', vfxId: 'blade-crystal', name: 'Kristallklinge', icon: '❖', asset: './assets/items/weapons/sword-crystal.png', price: 40, accent: '#7ce2ff', description: 'Geschliffene Klinge aus dem Kristallgebirge.' }),
+    Object.freeze({ id: 'blade-ember', category: 'weapon', slot: 'weapon', weaponType: 'sword', vfxId: 'blade-ember', name: 'Glutklinge', icon: '✦', asset: './assets/items/weapons/sword-rune.png', price: 75, accent: '#ff9d5c', description: 'Geschmiedet in der Unterirdischen Schmiede.' }),
+    Object.freeze({ id: 'blade-astral', category: 'weapon', slot: 'weapon', weaponType: 'sword', vfxId: 'blade-astral', name: 'Astralklinge', icon: '✧', asset: './assets/items/weapons/sword-axiom.png', price: 120, accent: '#d6a4ff', description: 'Leuchtet im Sternenlicht der Astralen Inseln.' }),
 
-    Object.freeze({ id: 'title-pioneer', category: 'title', name: 'Beweis-Pionier', icon: '★', price: 30, description: 'Titel über deinem Charakternamen auf Mein Hero.' }),
-    Object.freeze({ id: 'title-guardian', category: 'title', name: 'Hüter der Axiome', icon: '♛', price: 60, description: 'Ehrentitel für standhafte Beweisführung.' }),
-    Object.freeze({ id: 'title-sage', category: 'title', name: 'Meister der Symmetrie', icon: '◈', price: 100, description: 'Seltener Titel für erfahrene Abenteurer.' }),
+    // Waffen aus assets/items/items-manifest.json (Schwerter, Äxte, Bögen, Bumerangs)
+    Object.freeze({ id: 'sword-wood', category: 'weapon', slot: 'weapon', weaponType: 'sword', vfxId: 'blade-standard', name: 'Holzschwert', icon: '⚔', asset: './assets/items/weapons/sword-wood.png', price: 15, accent: '#c9a36a', description: 'Leichtes Übungsschwert mit sauberem Schwertstoß.' }),
+    Object.freeze({ id: 'sword-crystal', category: 'weapon', slot: 'weapon', weaponType: 'sword', vfxId: 'blade-crystal', name: 'Kristallklinge (Schwert)', icon: '❖', asset: './assets/items/weapons/sword-crystal.png', price: 55, accent: '#7ce2ff', description: 'Klar geschliffenes Kristallschwert für schnelle Stöße.' }),
+    Object.freeze({ id: 'sword-rune', category: 'weapon', slot: 'weapon', weaponType: 'sword', vfxId: 'blade-ember', name: 'Runenschwert', icon: '✦', asset: './assets/items/weapons/sword-rune.png', price: 90, accent: '#72d9c2', description: 'Mit leuchtenden Beweis-Runen gravierte Klinge.' }),
+    Object.freeze({ id: 'sword-axiom', category: 'weapon', slot: 'weapon', weaponType: 'sword', vfxId: 'blade-astral', name: 'Axiomschwert', icon: '✧', asset: './assets/items/weapons/sword-axiom.png', price: 150, accent: '#f6d372', description: 'Legendäres Schwert der reinen Logik.' }),
+    Object.freeze({ id: 'axe-hand', category: 'weapon', slot: 'weapon', weaponType: 'axe', vfxId: 'blade-ember', name: 'Handaxt', icon: '🪓', asset: './assets/items/weapons/axe-hand.png', price: 35, accent: '#e08e5a', description: 'Kompakte Axt für wuchtige Schmetterschläge.' }),
+    Object.freeze({ id: 'axe-battle', category: 'weapon', slot: 'weapon', weaponType: 'axe', vfxId: 'blade-ember', name: 'Streitaxt', icon: '🪓', asset: './assets/items/weapons/axe-battle.png', price: 85, accent: '#ff9d5c', description: 'Schwere Doppelaxt – spaltet Kristalle und Runensteine.' }),
+    Object.freeze({ id: 'bow-hunter', category: 'weapon', slot: 'weapon', weaponType: 'bow', vfxId: 'blade-standard', name: 'Jagdbogen', icon: '🏹', asset: './assets/items/weapons/bow-hunter.png', price: 45, accent: '#7dd3a8', description: 'Präziser Fernkampfbogen mit leuchtenden Pfeilen.' }),
+    Object.freeze({ id: 'bow-star', category: 'weapon', slot: 'weapon', weaponType: 'bow', vfxId: 'blade-astral', name: 'Sternenbogen', icon: '🏹', asset: './assets/items/weapons/bow-star.png', price: 110, accent: '#d6a4ff', description: 'Schießt astrale Lichtpfeile über die gesamte Arena.' }),
+    Object.freeze({ id: 'boomerang-wood', category: 'weapon', slot: 'weapon', weaponType: 'boomerang', vfxId: 'blade-standard', name: 'Holzbumerang', icon: '🪃', asset: './assets/items/weapons/boomerang-wood.png', price: 40, accent: '#d4a66a', description: 'Kehrt nach dem Wurf mit sicherem Schwung zurück.' }),
+    Object.freeze({ id: 'boomerang-silver', category: 'weapon', slot: 'weapon', weaponType: 'boomerang', vfxId: 'blade-crystal', name: 'Silberbumerang', icon: '🪃', asset: './assets/items/weapons/boomerang-silver.png', price: 95, accent: '#b7e3f7', description: 'Silberner Wirbelbumerang mit strahlendem Rückflug.' }),
 
+    // Schilde (Offhand – zeigt Schildblock-Animation bei Fehlern/Boss-Angriffen)
+    Object.freeze({ id: 'shield-wood', category: 'offhand', slot: 'offhand', weaponType: 'shield', name: 'Holzschild', icon: '⛨', asset: './assets/items/weapons/shield-wood.png', price: 30, accent: '#c9a36a', description: 'Solider Holzschild – aktiviert die Schildblock-Animation.' }),
+    Object.freeze({ id: 'shield-iron', category: 'offhand', slot: 'offhand', weaponType: 'shield', name: 'Eisenschild', icon: '⛨', asset: './assets/items/weapons/shield-iron.png', price: 65, accent: '#9bb4c7', description: 'Geschmiedeter Rundschild aus der Unterirdischen Schmiede.' }),
+    Object.freeze({ id: 'shield-crystal', category: 'offhand', slot: 'offhand', weaponType: 'shield', name: 'Kristallschild', icon: '⛨', asset: './assets/items/weapons/shield-crystal.png', price: 115, accent: '#7ce2ff', description: 'Reflektiert arkanes Feuer in klarem Kristalllicht.' }),
+
+    // Rüstung & Kleidung (Mantel, Rüstung, Kopf)
+    Object.freeze({ id: 'cloak-traveler', category: 'armor', slot: 'cloak', name: 'Reisemantel', icon: '✧', asset: './assets/items/armor/cloak-traveler.png', price: 35, accent: '#5aa68f', description: 'Wetterfester Mantel für lange Expeditionen durch die Ruinen.' }),
+    Object.freeze({ id: 'robe-scholar', category: 'armor', slot: 'body', name: 'Gelehrtenrobe', icon: '❖', asset: './assets/items/armor/robe-scholar.png', price: 50, accent: '#7ca7e6', description: 'Fein gewebte Robe der Archiv-Gelehrten.' }),
+    Object.freeze({ id: 'armor-leather', category: 'armor', slot: 'body', name: 'Lederwams', icon: '❖', asset: './assets/items/armor/armor-leather.png', price: 55, accent: '#b8845c', description: 'Geschmeidiger Schutz für schnelle Schritte in Dungeons.' }),
+    Object.freeze({ id: 'armor-crystal', category: 'armor', slot: 'body', name: 'Kristallplatte', icon: '❖', asset: './assets/items/armor/armor-crystal.png', price: 125, accent: '#7ce2ff', description: 'Strahlende Plattenrüstung aus geschliffenem Bergkristall.' }),
+    Object.freeze({ id: 'hat-wizard', category: 'armor', slot: 'head', name: 'Zauberhut', icon: '✦', asset: './assets/items/armor/hat-wizard.png', price: 60, accent: '#a88cf0', description: 'Spitzer Gelehrtenhut für tiefes Beweisverständnis.' }),
+    Object.freeze({ id: 'circlet-focus', category: 'armor', slot: 'head', name: 'Stirnreif', icon: '✦', asset: './assets/items/armor/circlet-focus.png', price: 70, accent: '#f6d372', description: 'Goldener Fokus-Reif für klare Konzentration.' }),
+
+    // Accessoires (Ring, Amulett, Talisman)
+    Object.freeze({ id: 'ring-copper', category: 'accessory', slot: 'ring', name: 'Kupferring', icon: '◎', asset: './assets/items/accessories/ring-copper.png', price: 25, accent: '#d68a5c', description: 'Schlichter Ring der ersten Schritte.' }),
+    Object.freeze({ id: 'ring-arcane', category: 'accessory', slot: 'ring', name: 'Arkanring', icon: '◎', asset: './assets/items/accessories/ring-arcane.png', price: 80, accent: '#b594ff', description: 'Pulsiert leise im Takt mathematischer Strukturen.' }),
+    Object.freeze({ id: 'amulet-compass', category: 'accessory', slot: 'amulet', name: 'Kompass-Amulett', icon: '◈', asset: './assets/items/accessories/amulet-compass.png', price: 45, accent: '#72d9c2', description: 'Zeigt in jedem Kapitel verlässlich den nächsten Weg.' }),
+    Object.freeze({ id: 'amulet-knowledge', category: 'accessory', slot: 'amulet', name: 'Wissensmedaillon', icon: '◈', asset: './assets/items/accessories/amulet-knowledge.png', price: 95, accent: '#f6d372', description: 'Ehrenzeichen der Hüter des Grimoires.' }),
+    Object.freeze({ id: 'talisman-owl', category: 'accessory', slot: 'talisman', name: 'Eulen-Talisman', icon: '★', asset: './assets/items/accessories/talisman-owl.png', price: 65, accent: '#d9c48c', description: 'Symbol wacher Übersicht bei schwierigen Gegenbeispielen.' }),
+    Object.freeze({ id: 'talisman-time', category: 'accessory', slot: 'talisman', name: 'Zeitkristall', icon: '★', asset: './assets/items/accessories/talisman-time.png', price: 130, accent: '#7ce2ff', description: 'Schimmernder Kristall ruhiger Gelassenheit.' }),
+
+    // Titel
+    Object.freeze({ id: 'title-pioneer', category: 'title', slot: 'title', name: 'Beweis-Pionier', icon: '★', price: 30, description: 'Titel über deinem Charakternamen auf Mein Hero.' }),
+    Object.freeze({ id: 'title-guardian', category: 'title', slot: 'title', name: 'Hüter der Axiome', icon: '♛', price: 60, description: 'Ehrentitel für standhafte Beweisführung.' }),
+    Object.freeze({ id: 'title-sage', category: 'title', slot: 'title', name: 'Meister der Symmetrie', icon: '◈', price: 100, description: 'Seltener Titel für erfahrene Abenteurer.' }),
+
+    // Bosskampf-Tränke (Verbrauchsgegenstände)
     Object.freeze({ id: 'potion-heal', category: 'potion', name: 'Heiltrank (+35 LP)', icon: '🧪', price: 25, consumable: true, description: 'Stellt im Bosskampf sofort +35 LP wieder her.' }),
     Object.freeze({ id: 'potion-focus', category: 'potion', name: 'Fokustrank (+50 % Spezial)', icon: '⚡', price: 35, consumable: true, description: 'Lädt deine Spezialleiste im Bosskampf um +50 % auf.' })
   ]);
@@ -129,6 +177,44 @@ globalThis.AxiomHeroRpg = (() => {
     return itemById(DEFAULT_WEAPON_ID);
   }
 
+  function equippedInSlot(rpg, slot) {
+    if (slot === 'weapon') return equippedWeapon(rpg);
+    if (slot === 'title') return equippedTitle(rpg);
+    if (!SLOT_IDS.includes(slot)) return null;
+    const id = rpg?.loadout?.[slot] || '';
+    if (!id) return null;
+    const item = itemById(id);
+    return item && item.slot === slot && ownsItem(rpg, item.id) ? item : null;
+  }
+
+  function equippedShield(rpg) {
+    return equippedInSlot(rpg, 'offhand');
+  }
+
+  function equippedLoadout(rpg) {
+    const map = {};
+    for (const slot of EQUIPMENT_SLOTS) map[slot.id] = equippedInSlot(rpg, slot.id);
+    return map;
+  }
+
+  function weaponTypeFor(itemOrId) {
+    const item = typeof itemOrId === 'string' ? itemById(itemOrId) : itemOrId;
+    if (item?.weaponType) return item.weaponType;
+    const id = typeof itemOrId === 'string' ? itemOrId : (item?.id || '');
+    if (/^axe-/.test(id)) return 'axe';
+    if (/^bow-/.test(id)) return 'bow';
+    if (/^boomerang-/.test(id)) return 'boomerang';
+    if (/^shield-/.test(id)) return 'shield';
+    return 'sword';
+  }
+
+  function weaponVfxFor(itemOrId) {
+    const item = typeof itemOrId === 'string' ? itemById(itemOrId) : itemOrId;
+    if (item?.vfxId) return item.vfxId;
+    const id = typeof itemOrId === 'string' ? itemOrId : (item?.id || '');
+    return LEGACY_WEAPON_IDS.includes(id) ? id : 'default';
+  }
+
   function equippedTitle(rpg) {
     const id = rpg?.loadout?.title || '';
     if (!id) return null;
@@ -142,6 +228,10 @@ globalThis.AxiomHeroRpg = (() => {
 
   function unlockedTitles(rpg) {
     return itemsByCategory('title').filter(item => ownsItem(rpg, item.id));
+  }
+
+  function ownedEquipment(rpg) {
+    return SHOP_CATALOG.filter(item => !item.consumable && item.slot && item.slot !== 'title' && ownsItem(rpg, item.id));
   }
 
   function resolveDailyQuests(state, now = Date.now()) {
@@ -231,10 +321,9 @@ globalThis.AxiomHeroRpg = (() => {
     }
     nextRpg.inventory = list;
     if (!nextRpg.loadout || typeof nextRpg.loadout !== 'object') {
-      nextRpg.loadout = { weapon: DEFAULT_WEAPON_ID, title: '' };
+      nextRpg.loadout = { weapon: DEFAULT_WEAPON_ID, offhand: '', head: '', body: '', cloak: '', ring: '', amulet: '', talisman: '', title: '' };
     }
-    if (item.category === 'weapon') nextRpg.loadout.weapon = item.id;
-    if (item.category === 'title') nextRpg.loadout.title = item.id;
+    if (!item.consumable && item.slot) nextRpg.loadout[item.slot] = item.id;
     return { ok: true, item, coins: remaining, rpg: nextRpg };
   }
 
@@ -272,12 +361,12 @@ globalThis.AxiomHeroRpg = (() => {
     return { ok: true, item, popupText, effectKind, rpg: nextRpg, battle: nextBattle };
   }
 
-  function equipItem(rpg, category, itemId) {
+  function equipItem(rpg, categoryOrSlot, itemId) {
     const nextRpg = JSON.parse(JSON.stringify(rpg || {}));
     if (!nextRpg.loadout || typeof nextRpg.loadout !== 'object') {
-      nextRpg.loadout = { weapon: DEFAULT_WEAPON_ID, title: '' };
+      nextRpg.loadout = { weapon: DEFAULT_WEAPON_ID, offhand: '', head: '', body: '', cloak: '', ring: '', amulet: '', talisman: '', title: '' };
     }
-    if (category === 'weapon') {
+    if (categoryOrSlot === 'weapon') {
       const item = itemById(itemId);
       if (!item || item.category !== 'weapon' || !ownsItem(nextRpg, item.id)) {
         return { ok: false, error: 'Waffe nicht freigeschaltet.' };
@@ -285,7 +374,7 @@ globalThis.AxiomHeroRpg = (() => {
       nextRpg.loadout.weapon = item.id;
       return { ok: true, item, rpg: nextRpg };
     }
-    if (category === 'title') {
+    if (categoryOrSlot === 'title') {
       if (!itemId) {
         nextRpg.loadout.title = '';
         return { ok: true, item: null, rpg: nextRpg };
@@ -296,6 +385,18 @@ globalThis.AxiomHeroRpg = (() => {
       }
       nextRpg.loadout.title = nextRpg.loadout.title === item.id ? '' : item.id;
       return { ok: true, item: nextRpg.loadout.title ? item : null, rpg: nextRpg };
+    }
+    if (SLOT_IDS.includes(categoryOrSlot) && categoryOrSlot !== 'weapon') {
+      if (!itemId) {
+        nextRpg.loadout[categoryOrSlot] = '';
+        return { ok: true, item: null, rpg: nextRpg };
+      }
+      const item = itemById(itemId);
+      if (!item || item.slot !== categoryOrSlot || !ownsItem(nextRpg, item.id)) {
+        return { ok: false, error: 'Gegenstand nicht freigeschaltet.' };
+      }
+      nextRpg.loadout[categoryOrSlot] = nextRpg.loadout[categoryOrSlot] === item.id ? '' : item.id;
+      return { ok: true, item: nextRpg.loadout[categoryOrSlot] ? item : null, rpg: nextRpg };
     }
     return { ok: false, error: 'Unbekannte Ausrüstungskategorie.' };
   }
@@ -333,6 +434,8 @@ globalThis.AxiomHeroRpg = (() => {
 
   return {
     DEFAULT_WEAPON_ID,
+    LEGACY_WEAPON_IDS,
+    EQUIPMENT_SLOTS,
     SHOP_CATALOG,
     DAILY_QUEST_DEFS,
     TROPHY_ICONS,
@@ -350,9 +453,15 @@ globalThis.AxiomHeroRpg = (() => {
     inventoryQty,
     ownsItem,
     equippedWeapon,
+    equippedInSlot,
+    equippedShield,
+    equippedLoadout,
+    weaponTypeFor,
+    weaponVfxFor,
     equippedTitle,
     unlockedWeapons,
     unlockedTitles,
+    ownedEquipment,
     resolveDailyQuests,
     claimDailyQuest,
     purchaseItem,

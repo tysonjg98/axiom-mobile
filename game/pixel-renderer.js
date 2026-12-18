@@ -4,6 +4,7 @@ globalThis.AxiomPixelGame = (() => {
   const spriteSheets=new Map();
   const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
   const ARENA_TIMING=Object.freeze({approachMs:380,strikeMs:540,retreatMs:380,totalMs:1300,dodgeMs:700,heroHomeX:74,bossHomeX:246,heroStrikeX:198,bossStrikeX:126,groundY:140});
+  const QUIZ_ADVENTURE_TIMING=Object.freeze({heroHomeX:112,heroStrikeX:184,obstacleX:228,groundY:144,approachMs:220,strikeMs:880,retreatMs:240,rangedHitMs:620,rangedTotalMs:1120,wrongHitMs:620,blockMs:920});
   const HERO_HOME_BEHAVIORS=Object.freeze(['walk-left','walk-right','sit-jump','weapon-check','look-around','ready-pose']);
   const HERO_HOME_TIMING=Object.freeze({initialPauseMs:1100,minPauseMs:2200,maxPauseMs:3900,effectDurationMs:1400,walkOutMs:1050,walkPauseMs:550,walkBackMs:1050,walkDistancePx:38,sitJumpMs:1650,weaponCheckMs:1250,lookAroundMs:1750,readyPoseMs:1300});
   const easeInOut=p=>p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
@@ -45,19 +46,107 @@ globalThis.AxiomPixelGame = (() => {
     }
     return calm;
   }
-  function resolveArenaChoreography({action=null,outcome=null,elapsedMs=Infinity,animate=true,time=0}={}){
+  function resolveQuizAdventureChoreography({animId='from-idle',elapsedMs=0,animate=true,weaponType='',hasShield=false,obstacleId='',combo=0,time=0}={}){
+    let t=Math.max(0,Number(time)||0),elapsed=Number.isFinite(elapsedMs)?Math.max(0,elapsedMs):0;
+    let isResult=/^result-/.test(animId||''),isCorrect=/^correct-/.test(animId||''),isWrong=/^wrong-/.test(animId||'');
+    let hasObstacle=!!obstacleId&&!isResult;
+    let {heroHomeX,heroStrikeX,obstacleX,groundY,approachMs,strikeMs,retreatMs,rangedHitMs,rangedTotalMs,wrongHitMs,blockMs}=QUIZ_ADVENTURE_TIMING;
+    let base={mode:'open',heroX:hasObstacle?heroHomeX:(isResult?160:148),heroY:groundY,heroFaceRight:true,heroAnim:animId||'from-idle',useWeaponAnim:false,weaponAnimType:'',heroElapsed:animate?elapsed:0,obstacleVisible:hasObstacle,obstacleX,obstacleY:groundY,obstacleAnim:'idle',obstacleElapsed:animate?t:0,projectile:null,impact:null,walking:!isResult&&!isCorrect&&!isWrong&&animId!=='idle'};
+    if(isResult)return {...base,mode:'result',obstacleVisible:false,walking:false};
+    if(!isCorrect&&!isWrong)return base;
+    let clearKind=(combo>=3||animId==='correct-energy-burst'||animId==='correct-magic-cast'||weaponType==='bow')?'bomb':'smash';
+    if(!animate){
+      if(isCorrect)return {...base,mode:'correct-reduced',walking:false,useWeaponAnim:!!weaponType,weaponAnimType:weaponType||'',heroElapsed:420,obstacleAnim:'cleared',obstacleElapsed:600};
+      return {...base,mode:'wrong-reduced',walking:false,heroAnim:hasShield?'action-shield-block':animId,useWeaponAnim:!!hasShield,weaponAnimType:hasShield?'shield':'',heroElapsed:300,obstacleAnim:'hit_hero',obstacleElapsed:260};
+    }
+    if(isCorrect){
+      base.walking=false;
+      let isRanged=weaponType==='bow'||weaponType==='boomerang';
+      if(isRanged&&hasObstacle){
+        let startX=heroHomeX+22,targetX=obstacleX-8,projY=groundY-30;
+        if(elapsed<rangedTotalMs){
+          base.mode='ranged-attack';base.useWeaponAnim=true;base.weaponAnimType=weaponType;base.heroElapsed=elapsed;
+          if(weaponType==='bow'&&elapsed>=260&&elapsed<=rangedHitMs+40){
+            let p=clamp((elapsed-260)/Math.max(1,rangedHitMs-260),0,1);
+            base.projectile={id:'projectile-arrow',x:Math.round(startX+(targetX-startX)*p),y:projY,faceRight:true,elapsed:elapsed-260};
+          }else if(weaponType==='boomerang'&&elapsed>=200&&elapsed<=rangedTotalMs-60){
+            let hitT=rangedHitMs;
+            if(elapsed<=hitT){
+              let p=clamp((elapsed-200)/Math.max(1,hitT-200),0,1);
+              base.projectile={id:'projectile-boomerang-spin',x:Math.round(startX+(targetX-startX)*p),y:Math.round(projY-Math.sin(p*Math.PI)*10),faceRight:true,elapsed:elapsed-200};
+            }else{
+              let p=clamp((elapsed-hitT)/Math.max(1,rangedTotalMs-60-hitT),0,1);
+              base.projectile={id:'projectile-boomerang-spin',x:Math.round(targetX+(startX-targetX)*p),y:Math.round(projY+Math.sin(p*Math.PI)*7),faceRight:false,elapsed:elapsed-200};
+            }
+          }
+          if(elapsed>=rangedHitMs){
+            base.obstacleAnim=clearKind;base.obstacleElapsed=elapsed-rangedHitMs;
+            if(elapsed<rangedHitMs+360)base.impact={x:obstacleX,y:groundY-26,kind:clearKind==='bomb'?'special':'attack',target:'obstacle'};
+          }
+          return base;
+        }
+        base.mode='celebrate';base.heroAnim=animId;base.heroElapsed=elapsed-rangedTotalMs;
+        base.obstacleAnim=elapsed<rangedHitMs+520?clearKind:'cleared';base.obstacleElapsed=elapsed<rangedHitMs+520?elapsed-rangedHitMs:Math.max(0,elapsed-rangedHitMs-520);
+        return base;
+      }
+      if((weaponType==='sword'||weaponType==='axe')&&hasObstacle){
+        let strikeEnd=approachMs+strikeMs,retreatEnd=strikeEnd+retreatMs,hitAt=approachMs+220;
+        if(elapsed<approachMs){
+          let p=easeInOut(clamp(elapsed/approachMs,0,1));
+          return {...base,mode:'approach',heroX:Math.round(heroHomeX+(heroStrikeX-heroHomeX)*p),heroAnim:'walk',heroElapsed:elapsed,obstacleAnim:'idle',obstacleElapsed:t};
+        }
+        if(elapsed<strikeEnd){
+          let se=elapsed-approachMs;
+          base.mode='strike';base.heroX=heroStrikeX;base.useWeaponAnim=true;base.weaponAnimType=weaponType;base.heroElapsed=se;
+          if(elapsed>=hitAt){
+            base.obstacleAnim=clearKind;base.obstacleElapsed=elapsed-hitAt;
+            if(elapsed<hitAt+380)base.impact={x:obstacleX,y:groundY-26,kind:clearKind==='bomb'?'special':'attack',target:'obstacle'};
+          }
+          return base;
+        }
+        if(elapsed<retreatEnd){
+          let p=easeInOut(clamp((elapsed-strikeEnd)/retreatMs,0,1));
+          return {...base,mode:'retreat',heroX:Math.round(heroStrikeX+(heroHomeX-heroStrikeX)*p),heroFaceRight:false,heroAnim:'walk',heroElapsed:elapsed-strikeEnd,obstacleAnim:'cleared',obstacleElapsed:Math.max(0,elapsed-hitAt-500)};
+        }
+        return {...base,mode:'celebrate',heroAnim:animId,heroElapsed:elapsed-retreatEnd,obstacleAnim:'cleared',obstacleElapsed:Math.max(0,elapsed-hitAt-500)};
+      }
+      // Fallback without weaponType: preserve standard reaction & still clear obstacle cleanly
+      base.mode='correct';base.heroElapsed=elapsed;
+      if(hasObstacle){
+        if(elapsed<240){base.obstacleAnim='idle';base.obstacleElapsed=t}
+        else if(elapsed<760){base.obstacleAnim=clearKind;base.obstacleElapsed=elapsed-240;base.impact={x:obstacleX,y:groundY-26,kind:clearKind==='bomb'?'special':'attack',target:'obstacle'}}
+        else{base.obstacleAnim='cleared';base.obstacleElapsed=elapsed-760}
+      }
+      return base;
+    }
+    // Wrong answer: obstacle attacks hero; shield blocks visually if equipped
+    base.walking=false;base.mode=hasShield&&elapsed<blockMs?'shield-block':'wrong';
+    if(hasObstacle){
+      if(elapsed<wrongHitMs){base.obstacleAnim='hit_hero';base.obstacleElapsed=elapsed;if(elapsed>=160&&elapsed<=480)base.impact={x:heroHomeX+12,y:groundY-26,kind:hasShield?'attack':'hit',target:'hero'}}
+      else{base.obstacleAnim='idle';base.obstacleElapsed=t}
+    }
+    if(hasShield&&elapsed<blockMs){
+      base.useWeaponAnim=true;base.weaponAnimType='shield';base.heroAnim='action-shield-block';base.heroElapsed=elapsed;
+    }else{
+      base.heroAnim=animId;base.heroElapsed=hasShield?elapsed-blockMs:elapsed;
+    }
+    return base;
+  }
+  function resolveArenaChoreography({action=null,outcome=null,elapsedMs=Infinity,animate=true,time=0,weaponType='',hasShield=false}={}){
     let a=action&&typeof action==='object'?action:{},t=Math.max(0,Number(time)||0),elapsed=Number.isFinite(elapsedMs)?Math.max(0,elapsedMs):Infinity;
     let heroMelee=a.side==='hero'&&(a.kind==='attack'||a.kind==='special');
     let bossMelee=(a.side==='boss'&&(a.kind==='attack'||a.kind==='special'))||(a.side==='hero'&&a.kind==='hit');
     let bossStrikeKind=a.side==='boss'&&(a.kind==='attack'||a.kind==='special')?a.kind:'attack';
     let bossDodge=a.side==='boss'&&a.kind==='dodge';
-    let base={phase:'settled',attacker:null,heroX:ARENA_TIMING.heroHomeX,heroY:ARENA_TIMING.groundY,bossX:ARENA_TIMING.bossHomeX,bossY:ARENA_TIMING.groundY,heroFaceRight:true,bossFaceRight:false,heroAnim:'idle',bossAnim:'idle',heroElapsed:t,bossElapsed:t,heroRepeats:1,bossRepeats:1,impact:null};
+    let effWeaponType=a.weaponType||weaponType||'';
+    let useShield=Boolean(a.hasShield||hasShield);
+    let base={phase:'settled',attacker:null,heroX:ARENA_TIMING.heroHomeX,heroY:ARENA_TIMING.groundY,bossX:ARENA_TIMING.bossHomeX,bossY:ARENA_TIMING.groundY,heroFaceRight:true,bossFaceRight:false,heroAnim:'idle',bossAnim:'idle',heroElapsed:t,bossElapsed:t,heroRepeats:1,bossRepeats:1,useWeaponAnim:false,weaponAnimType:'',projectile:null,impact:null};
     if(!animate){
       base.phase='reduced';base.heroElapsed=0;base.bossElapsed=0;
       if(outcome==='hero'){base.heroAnim='victory';base.bossAnim='defeat';return base}
       if(outcome==='boss'){base.heroAnim='defeat';base.bossAnim='special';return base}
-      if(heroMelee){base.heroAnim=a.kind;base.bossAnim='hit';return base}
-      if(bossMelee){base.heroAnim='hit';base.bossAnim=bossStrikeKind;return base}
+      if(heroMelee){base.heroAnim=a.kind;base.bossAnim='hit';if(a.kind==='attack'&&effWeaponType){base.useWeaponAnim=true;base.weaponAnimType=effWeaponType}return base}
+      if(bossMelee){base.heroAnim=useShield?'action-shield-block':'hit';base.bossAnim=bossStrikeKind;if(useShield){base.useWeaponAnim=true;base.weaponAnimType='shield'}return base}
       if(bossDodge){base.bossAnim='dodge';return base}
       return base;
     }
@@ -66,12 +155,51 @@ globalThis.AxiomPixelGame = (() => {
       let strikeEnd=approachMs+strikeMs;
       if(heroMelee){
         base.attacker='hero';
+        let isRangedAttack=a.kind==='attack'&&(effWeaponType==='bow'||effWeaponType==='boomerang');
+        if(isRangedAttack){
+          let startX=heroHomeX+24,targetX=bossHomeX-16,projY=groundY-32;
+          base.heroX=heroHomeX;base.heroAnim='attack';base.useWeaponAnim=true;base.weaponAnimType=effWeaponType;base.heroElapsed=elapsed;
+          if(elapsed<approachMs){
+            base.phase='approach';
+            if(effWeaponType==='boomerang'&&elapsed>=200){
+              let p=clamp((elapsed-200)/Math.max(1,approachMs+140-200),0,1);
+              base.projectile={id:'projectile-boomerang-spin',x:Math.round(startX+(targetX-startX)*p),y:Math.round(projY-Math.sin(p*Math.PI)*12),faceRight:true,elapsed:elapsed-200};
+            }else if(effWeaponType==='bow'&&elapsed>=240){
+              let p=clamp((elapsed-240)/Math.max(1,approachMs+160-240),0,1);
+              base.projectile={id:'projectile-arrow',x:Math.round(startX+(targetX-startX)*p),y:projY,faceRight:true,elapsed:elapsed-240};
+            }
+          }else if(elapsed<strikeEnd){
+            let se=elapsed-approachMs;
+            base.phase='strike';
+            if(effWeaponType==='bow'&&se<160){
+              let p=clamp((elapsed-240)/Math.max(1,approachMs+160-240),0,1);
+              base.projectile={id:'projectile-arrow',x:Math.round(startX+(targetX-startX)*p),y:projY,faceRight:true,elapsed:elapsed-240};
+            }else if(effWeaponType==='boomerang'){
+              if(se<140){
+                let p=clamp((elapsed-200)/Math.max(1,approachMs+140-200),0,1);
+                base.projectile={id:'projectile-boomerang-spin',x:Math.round(startX+(targetX-startX)*p),y:Math.round(projY-Math.sin(p*Math.PI)*12),faceRight:true,elapsed:elapsed-200};
+              }else{
+                let p=clamp((se-140)/Math.max(1,strikeMs-140+retreatMs*0.5),0,1);
+                base.projectile={id:'projectile-boomerang-spin',x:Math.round(targetX+(startX-targetX)*p),y:Math.round(projY+Math.sin(p*Math.PI)*8),faceRight:false,elapsed:elapsed-200};
+              }
+            }
+            if(se>=120){
+              base.bossX=bossHomeX+Math.round(Math.sin(se*.08)*3);base.bossAnim=outcome==='hero'?'defeat':'hit';base.bossElapsed=se-120;
+              base.impact={x:bossHomeX-14,y:100,kind:a.kind,target:'boss'};
+            }
+          }else{
+            base.phase='retreat';base.useWeaponAnim=false;base.heroAnim='idle';base.heroElapsed=t;
+            base.bossAnim=outcome==='hero'?'defeat':'idle';base.bossElapsed=outcome==='hero'?Math.max(0,elapsed-approachMs):t;
+          }
+          return base;
+        }
         if(elapsed<approachMs){
           let p=easeInOut(clamp(elapsed/approachMs,0,1));
           base.phase='approach';base.heroX=Math.round(heroHomeX+(heroStrikeX-heroHomeX)*p);base.heroAnim='walk';base.heroElapsed=elapsed;
         }else if(elapsed<strikeEnd){
           let se=elapsed-approachMs;
           base.phase='strike';base.heroX=heroStrikeX;base.heroAnim=a.kind;base.heroElapsed=se;
+          if(a.kind==='attack'&&(effWeaponType==='sword'||effWeaponType==='axe')){base.useWeaponAnim=true;base.weaponAnimType=effWeaponType}
           base.bossX=bossHomeX+Math.round(Math.sin(se*.08)*3);base.bossAnim=outcome==='hero'?'defeat':'hit';base.bossElapsed=se;
           base.impact={x:Math.round((heroStrikeX+bossHomeX)/2),y:100,kind:a.kind,target:'boss'};
         }else{
@@ -88,7 +216,8 @@ globalThis.AxiomPixelGame = (() => {
       }else if(elapsed<strikeEnd){
         let se=elapsed-approachMs;
         base.phase='strike';base.bossX=bossStrikeX;base.bossAnim=bossStrikeKind;base.bossElapsed=se;
-        base.heroX=heroHomeX+Math.round(Math.sin(se*.08)*3);base.heroAnim=outcome==='boss'?'defeat':'hit';base.heroElapsed=se;
+        base.heroX=heroHomeX+Math.round(Math.sin(se*.08)*3);base.heroAnim=outcome==='boss'?'defeat':(useShield?'action-shield-block':'hit');base.heroElapsed=se;
+        if(useShield&&outcome!=='boss'){base.useWeaponAnim=true;base.weaponAnimType='shield'}
         base.impact={x:Math.round((heroHomeX+bossStrikeX)/2),y:100,kind:bossStrikeKind,target:'hero'};
       }else{
         let p=easeInOut(clamp((elapsed-strikeEnd)/retreatMs,0,1));
@@ -109,6 +238,9 @@ globalThis.AxiomPixelGame = (() => {
   function drawBossAsset(c,bossId,animId,elapsedMs,cx,foot,opts={}){let S=globalThis.AxiomHeroSprites;if(!S||typeof S.resolveBossAnimation!=='function')return null;let animate=opts.animate!==false,spec=S.resolveBossAnimation(bossId,animId,{requireLoaded:true});if(!spec)return null;let sampled=S.sampleFrame(spec,elapsedMs,animate,{repeatCount:opts.repeatCount}),activeSpec=spec,activeSample=sampled;if(sampled.finished&&sampled.returnTo){let nextSpec=S.resolveBossAnimation(bossId,sampled.returnTo,{requireLoaded:true});if(nextSpec){activeSpec=nextSpec;activeSample=S.sampleFrame(nextSpec,Math.max(0,(Number(elapsedMs)||0)-(sampled.totalDurationMs||spec.durationMs||0)),animate)}}let flip=opts.faceRight===true?activeSpec.flipForRight!==false:!activeSpec.flipForRight;let scale=(activeSpec.scale||1)*(Number(opts.scale)||1);let drawn=drawSpriteSheet(c,{sheet:{image:activeSpec.image},sx:activeSample.sx,sy:activeSample.sy,sw:activeSample.sw,sh:activeSample.sh,scale,anchorX:activeSpec.anchorX,anchorY:activeSpec.anchorY,anchorMode:'px'},cx,foot,flip,opts.offsetX||0,opts.offsetY||0);return drawn?{...drawn,animId:activeSpec.id,bossId}:null}
   function drawWeaponSpecialEffect(c,weaponId,elapsedMs,cx,cy,opts={}){let S=globalThis.AxiomHeroSprites;if(!S||typeof S.resolveWeaponEffect!=='function')return null;let animate=opts.animate!==false,spec=S.resolveWeaponEffect(weaponId,{requireLoaded:true});if(!spec)return null;let sampled=S.sampleFrame(spec,elapsedMs,animate);if(sampled.finished&&animate)return {finished:true,effectId:spec.id};let scale=(spec.scale||1)*(Number(opts.scale)||1);let drawn=drawSpriteSheet(c,{sheet:{image:spec.image},sx:sampled.sx,sy:sampled.sy,sw:sampled.sw,sh:sampled.sh,scale,anchorX:spec.anchorX,anchorY:spec.anchorY,anchorMode:'px'},cx,cy,false,opts.offsetX||0,opts.offsetY||0);return drawn?{...drawn,effectId:spec.id,accent:spec.accent}:null}
   function drawHeroHomeIdleAsset(c,homeAnimId,elapsedMs,cx,foot,opts={}){let S=globalThis.AxiomHeroSprites;if(!S||typeof S.resolveHomeIdleAnimation!=='function'||!homeAnimId)return null;let level=Math.max(1,Number(opts.level)||1);if(typeof S.tierForLevel==='function'&&S.tierForLevel(level)!=='lv1')return null;let animate=opts.animate!==false,spec=S.resolveHomeIdleAnimation(homeAnimId,{requireLoaded:true});if(!spec)return null;let sampled=S.sampleFrame(spec,elapsedMs,animate);let flip=opts.faceRight!==false?spec.flipForRight!==false:!spec.flipForRight;let scale=(spec.scale||1)*(Number(opts.scale)||1);let drawn=drawSpriteSheet(c,{sheet:{image:spec.image},sx:sampled.sx,sy:sampled.sy,sw:sampled.sw,sh:sampled.sh,scale,anchorX:spec.anchorX,anchorY:spec.anchorY,anchorMode:'px'},cx,foot,flip,opts.offsetX||0,opts.offsetY||0);return drawn?{...drawn,animId:spec.id}:null}
+  function drawHeroWeaponAsset(c,weaponTypeOrId,elapsedMs,cx,foot,opts={}){let S=globalThis.AxiomHeroSprites;if(!S||typeof S.resolveWeaponAnimation!=='function'||!weaponTypeOrId)return null;let level=Math.max(1,Number(opts.level)||1),animate=opts.animate!==false,spec=S.resolveWeaponAnimation(weaponTypeOrId,{level,requireLoaded:true,fallbackToHero:true});if(!spec)return null;let sampled=S.sampleFrame(spec,elapsedMs,animate,{repeatCount:opts.repeatCount||1}),activeSpec=spec,activeSample=sampled;if(sampled.finished&&sampled.returnTo){let nextSpec=S.resolveAnimation(sampled.returnTo,{level,requireLoaded:true});if(nextSpec){activeSpec=nextSpec;activeSample=S.sampleFrame(nextSpec,Math.max(0,(Number(elapsedMs)||0)-(sampled.totalDurationMs||spec.durationMs||0)),animate)}}let flip=opts.faceRight!==false?activeSpec.flipForRight!==false:!activeSpec.flipForRight;let scale=(activeSpec.scale||1)*(Number(opts.scale)||1);let drawn=drawSpriteSheet(c,{sheet:{image:activeSpec.image},sx:activeSample.sx,sy:activeSample.sy,sw:activeSample.sw,sh:activeSample.sh,scale,anchorX:activeSpec.anchorX,anchorY:activeSpec.anchorY,anchorMode:'px'},cx,foot,flip,opts.offsetX||0,opts.offsetY||0);return drawn?{...drawn,animId:activeSpec.id}:null}
+  function drawProjectileAsset(c,projectile,opts={}){if(!projectile||!projectile.id)return null;let S=globalThis.AxiomHeroSprites,animate=opts.animate!==false,spec=S?.resolveProjectile?S.resolveProjectile(projectile.id,{requireLoaded:true}):null;if(spec){let sampled=S.sampleFrame(spec,projectile.elapsed||0,animate);let flip=projectile.faceRight!==false?spec.flipForRight!==false:!spec.flipForRight;return drawSpriteSheet(c,{sheet:{image:spec.image},sx:sampled.sx,sy:sampled.sy,sw:sampled.sw,sh:sampled.sh,scale:1,anchorX:spec.anchorX,anchorY:spec.anchorY,anchorMode:'px'},projectile.x,projectile.y,flip,0,0)}if(projectile.id==='projectile-arrow'){rect(c,projectile.x-9,projectile.y-1,16,2,'#f6d372');rect(c,projectile.x+5,projectile.y-2,4,4,'#fff4c2')}else{rect(c,projectile.x-5,projectile.y-5,10,3,'#9be3ff');rect(c,projectile.x-5,projectile.y-2,3,7,'#f6d372')}return {x:projectile.x-8,y:projectile.y-6,width:16,height:12}}
+  function drawObstacleAsset(c,obstacleId,animId,elapsedMs,cx,foot,opts={}){let S=globalThis.AxiomHeroSprites;if(!obstacleId)return null;let animate=opts.animate!==false,spec=S?.resolveObstacleAnimation?S.resolveObstacleAnimation(obstacleId,animId,{requireLoaded:true}):null;if(spec){let sampled=S.sampleFrame(spec,elapsedMs,animate),activeSpec=spec,activeSample=sampled;if(sampled.finished&&sampled.returnTo){let nextSpec=S.resolveObstacleAnimation(obstacleId,sampled.returnTo,{requireLoaded:true});if(nextSpec){activeSpec=nextSpec;activeSample=S.sampleFrame(nextSpec,Math.max(0,(Number(elapsedMs)||0)-(sampled.totalDurationMs||spec.durationMs||0)),animate)}}let drawn=drawSpriteSheet(c,{sheet:{image:activeSpec.image},sx:activeSample.sx,sy:activeSample.sy,sw:activeSample.sw,sh:activeSample.sh,scale:Number(opts.scale)||1.15,anchorX:activeSpec.anchorX,anchorY:activeSpec.anchorY,anchorMode:'px'},cx,foot,false,opts.offsetX||0,opts.offsetY||0);return drawn?{...drawn,obstacleId,animId:activeSpec.id}:null}let p=A.worlds[opts.world||'frostpeak']||A.worlds.frostpeak;if(animId==='cleared'){rect(c,cx-14,foot-5,8,5,p.far,.8);rect(c,cx+5,foot-4,9,4,p.near,.8);rect(c,cx-3,foot-3,6,3,p.accent,.55);return {x:cx-14,y:foot-5,width:28,height:5,obstacleId,animId:'cleared'}}let shake=animId==='smash'||animId==='bomb'||animId==='hit_hero'?Math.round(Math.sin((elapsedMs||0)*.09)*2):0;rect(c,cx-14+shake,foot-34,28,34,p.near);rect(c,cx-10+shake,foot-38,20,6,p.far);rect(c,cx-4+shake,foot-26,8,12,animId==='hit_hero'?'#e05a65':p.accent,.9);return {x:cx-14+shake,y:foot-38,width:28,height:38,obstacleId,animId}}
   function rect(c,x,y,w,h,color,alpha=1){c.globalAlpha=alpha;c.fillStyle=color;c.fillRect(Math.round(x),Math.round(y),Math.max(1,Math.round(w)),Math.max(1,Math.round(h)));c.globalAlpha=1}
   function ridge(c,color,base,amp,phase,offset){c.fillStyle=color;for(let x=-8;x<W+8;x+=6){let wx=x+offset,y=base-Math.sin(wx*.021+phase)*amp-Math.sin(wx*.047+phase*.6)*amp*.32;c.fillRect(Math.round(x),Math.round(y),7,H-Math.round(y))}}
   function pine(c,x,y,s,color){rect(c,x+3*s,y,2*s,11*s,color);for(let i=0;i<4;i++){let w=(8-i)*s;rect(c,x+(8*s-w)/2,y+i*3*s,w,4*s,color)}}
@@ -160,34 +292,46 @@ globalThis.AxiomPixelGame = (() => {
       });
       if(animate){for(let i=0;i<5;i++){let x=(i*67+Math.floor(t*.009))%W,y=43+(i*29+Math.floor(t*.006))%76;rect(c,x,y,2,2,A.worlds[world].light,.48)}}
     }else if(quizScene){
-      let p=A.worlds[world]||A.worlds.frostpeak,cx=148,foot=144,qa=options.quizAnim||{},animId=qa.id||'from-idle',elapsed=animate?(qa.startedAt?Math.max(0,Date.now()-qa.startedAt):t):0;
-      let S=globalThis.AxiomHeroSprites,walking=animId==='walk'||animId==='from-idle'||animId==='fromIdle';
+      let p=A.worlds[world]||A.worlds.frostpeak,qa=options.quizAnim||{},animId=qa.id||'from-idle',nowQuiz=Number.isFinite(options.now)?options.now:Date.now(),elapsed=animate?(qa.startedAt?Math.max(0,nowQuiz-qa.startedAt):t):0;
+      let S=globalThis.AxiomHeroSprites;
+      let obstacleId=qa.obstacleId||options.obstacleId||'';
+      let weaponType=qa.weaponType||options.weaponType||'';
+      let hasShield=Boolean(qa.hasShield??options.hasShield);
+      let choreo=resolveQuizAdventureChoreography({animId,elapsedMs:elapsed,animate,weaponType,hasShield,obstacleId,combo:qa.combo||options.combo||0,time:t});
+      let cx=choreo.heroX,foot=choreo.heroY,walking=choreo.walking;
       if(walking&&animate){
         let farScroll=Math.floor(t*.02)%64,nearScroll=Math.floor(t*.065)%32;
         for(let x=-64;x<W+64;x+=64){rect(c,x-farScroll,126,6,14,p.far,.45);rect(c,x-farScroll+2,122,2,4,p.accent,.5)}
         for(let x=-32;x<W+32;x+=32){rect(c,x-nearScroll,foot-2,16,2,p.light,.5);rect(c,x-nearScroll+18,foot+3,8,2,p.accent,.48);rect(c,x-nearScroll+6,foot+8,5,2,p.near,.55)}
         for(let d=0;d<3;d++){let phase=(t*.012+d*.33)%1,dx=cx-16-Math.round(phase*26),dy=foot-2-Math.round(Math.sin(phase*Math.PI)*5);rect(c,dx,dy,3,2,p.light,.55*(1-phase))}
       }
-      let resolvedSpec=S?.resolveAnimation?S.resolveAnimation(animId,{level,requireLoaded:false}):null;
+      if(choreo.obstacleVisible){
+        rect(c,choreo.obstacleX-22,choreo.obstacleY-1,44,3,'#0c1421',.48);
+        drawObstacleAsset(c,obstacleId,choreo.obstacleAnim,choreo.obstacleElapsed,choreo.obstacleX,choreo.obstacleY,{animate,world});
+      }
+      let resolvedSpec=S?.resolveAnimation?S.resolveAnimation(choreo.heroAnim,{level,requireLoaded:false}):null;
       let walkBounce=walking&&animate&&resolvedSpec&&resolvedSpec.id==='idle'?Math.round(Math.abs(Math.sin(t*.011))*-3.5):0;
       let walkSway=walking&&animate&&resolvedSpec&&resolvedSpec.id==='idle'?Math.round(Math.sin(t*.0055)*2):0;
       rect(c,cx-24+walkSway,foot-1,48,3,'#0c1421',.45);
-      let heroSheet=resolveSpriteFrame('hero',animId,t,{stage,animate});
-      let drawn=heroSheet?drawSpriteSheet(c,heroSheet,cx+walkSway,foot+walkBounce,false):drawHeroAsset(c,animId,elapsed,cx+walkSway,foot+walkBounce,{level,animate,faceRight:true,repeatCount:qa.repeatCount});
+      let heroSheet=resolveSpriteFrame('hero',choreo.heroAnim,t,{stage,animate});
+      let drawn=heroSheet?drawSpriteSheet(c,heroSheet,cx+walkSway,foot+walkBounce,!choreo.heroFaceRight):choreo.useWeaponAnim?drawHeroWeaponAsset(c,choreo.weaponAnimType,choreo.heroElapsed,cx+walkSway,foot+walkBounce,{level,animate,faceRight:choreo.heroFaceRight,repeatCount:1}):drawHeroAsset(c,choreo.heroAnim,choreo.heroElapsed,cx+walkSway,foot+walkBounce,{level,animate,faceRight:choreo.heroFaceRight,repeatCount:qa.repeatCount});
       if(!drawn){
         let palette={...A.palettes.hero};if(stage===1){palette.T='#238c83';palette.C='#8cebd1'}if(stage===2){palette.T='#5756a5';palette.C='#c1a8ff'}if(stage>=3){palette.T='#a85f42';palette.C='#ffd877';palette.Y='#fff0a3'}
         let bob=animate?(walking?Math.abs(Math.sin(t*.01))*-3:Math.sin(t*.0032)*2):0,heroScale=stage>=2?5:4;
-        heroGear(c,cx,foot,heroScale,stage,palette,true);sprite(c,heroRows,palette,cx,foot,heroScale,false,0,bob);heroGear(c,cx,foot,heroScale,stage,palette,false);
+        heroGear(c,cx,foot,heroScale,stage,palette,true);sprite(c,heroRows,palette,cx,foot,heroScale,!choreo.heroFaceRight,0,bob);heroGear(c,cx,foot,heroScale,stage,palette,false);
         if(animate&&/^correct-|^result-(heroic|legendary)/.test(animId))effect(c,cx,102,palette.C,'special',t,animate);
       }
+      if(choreo.projectile)drawProjectileAsset(c,choreo.projectile,{animate});
+      if(choreo.impact&&animate)effect(c,choreo.impact.x,choreo.impact.y,choreo.impact.target==='hero'?(hasShield?'#ffe79a':'#e05a65'):p.accent,choreo.impact.kind,t,animate);
     }else if(arena){let action=options.action||{},nowTs=Number.isFinite(options.now)?options.now:Date.now(),elapsedMs=action.at?Math.max(0,nowTs-action.at):Infinity;
-      let choreo=resolveArenaChoreography({action,outcome:options.outcome||null,elapsedMs,animate,time:t});
-      let {heroX,heroY,bossX,bossY,heroAnim,bossAnim,heroFaceRight,bossFaceRight,heroElapsed,bossElapsed,heroRepeats,bossRepeats,impact,attacker}=choreo;
+      let choreo=resolveArenaChoreography({action,outcome:options.outcome||null,elapsedMs,animate,time:t,weaponType:action.weaponType||options.weaponType||'',hasShield:Boolean(action.hasShield??options.hasShield)});
+      let {heroX,heroY,bossX,bossY,heroAnim,bossAnim,heroFaceRight,bossFaceRight,heroElapsed,bossElapsed,heroRepeats,bossRepeats,useWeaponAnim,weaponAnimType,projectile,impact,attacker}=choreo;
       let heroPalette={...A.palettes.hero};if(stage===1){heroPalette.T='#238c83';heroPalette.C='#8cebd1'}if(stage===2){heroPalette.T='#5756a5';heroPalette.C='#c1a8ff'}if(stage>=3){heroPalette.T='#a85f42';heroPalette.C='#ffd877';heroPalette.Y='#fff0a3'}
       let heroScale=stage>=2?5:4,heroDraw=null,bDraw=null;
-      const drawHeroActor=()=>{let heroSheet=resolveSpriteFrame('hero',heroAnim,t,{stage,animate});heroDraw=heroSheet?drawSpriteSheet(c,heroSheet,heroX,heroY,!heroFaceRight,0,heroAnim==='victory'?-6:0):drawHeroAsset(c,heroAnim==='defeat'?'hit':heroAnim,heroElapsed,heroX,heroY,{level,animate,faceRight:heroFaceRight,repeatCount:heroRepeats});if(!heroDraw){heroGear(c,heroX,heroY,heroScale,stage,heroPalette,true);heroDraw=sprite(c,heroRows,heroPalette,heroX,heroY,heroScale,!heroFaceRight,0,heroAnim==='walk'?Math.abs(Math.sin(t*.014))*-3:heroAnim==='idle'?Math.sin(t*.004)*2:heroAnim==='victory'?-6:0);heroGear(c,heroX,heroY,heroScale,stage,heroPalette,false)}};
+      const drawHeroActor=()=>{let heroSheet=resolveSpriteFrame('hero',heroAnim,t,{stage,animate});heroDraw=heroSheet?drawSpriteSheet(c,heroSheet,heroX,heroY,!heroFaceRight,0,heroAnim==='victory'?-6:0):useWeaponAnim?drawHeroWeaponAsset(c,weaponAnimType,heroElapsed,heroX,heroY,{level,animate,faceRight:heroFaceRight,repeatCount:1}):drawHeroAsset(c,heroAnim==='defeat'?'hit':heroAnim,heroElapsed,heroX,heroY,{level,animate,faceRight:heroFaceRight,repeatCount:heroRepeats});if(!heroDraw){heroGear(c,heroX,heroY,heroScale,stage,heroPalette,true);heroDraw=sprite(c,heroRows,heroPalette,heroX,heroY,heroScale,!heroFaceRight,0,heroAnim==='walk'?Math.abs(Math.sin(t*.014))*-3:heroAnim==='idle'?Math.sin(t*.004)*2:heroAnim==='victory'?-6:0);heroGear(c,heroX,heroY,heroScale,stage,heroPalette,false)}};
       const drawBossActor=()=>{bDraw=drawBossAsset(c,boss,bossAnim,bossElapsed,bossX,bossY,{animate,faceRight:bossFaceRight,repeatCount:bossRepeats});if(!bDraw)bDraw=sprite(c,bossRows,A.palettes[meta.palette],bossX,bossY,4,!bossFaceRight,0,bossAnim==='idle'?Math.sin(t*.003+1)*2:0)};
       if(attacker==='hero'){drawBossActor();drawHeroActor()}else{drawHeroActor();drawBossActor()}
+      if(projectile)drawProjectileAsset(c,projectile,{animate});
       if(stage>0){for(let i=0;i<5;i++){let a=t*.0015+i*1.25,px=heroX+Math.cos(a)*25,py=98+Math.sin(a)*26;rect(c,px,py,2,2,heroPalette.C,.7)}}
       if(options.sceneEffect==='training'||heroAnim==='training'){let barY=heroY-45+Math.sin(t*.009)*5;rect(c,heroX-23,barY,46,3,heroPalette.Y);rect(c,heroX-28,barY-5,5,13,'#c8d6dd');rect(c,heroX+23,barY-5,5,13,'#c8d6dd')}
       let weaponId=action.weaponId||options.weaponId||'';
@@ -230,5 +374,5 @@ globalThis.AxiomPixelGame = (() => {
     if(options.frame)rect(c,0,0,W,2,options.frame,.7);
   }
   function mount(canvas,initial={}){let options={...initial},frame=0,lastDraw=0,destroyed=false;let homeState={active:null,lastKind:'',nextAt:0,initialized:false,effectStartedAt:null};const scheduleHomePause=(baseNow,initial=false)=>{homeState.nextAt=baseNow+(initial?HERO_HOME_TIMING.initialPauseMs:(HERO_HOME_TIMING.minPauseMs+Math.random()*(HERO_HOME_TIMING.maxPauseMs-HERO_HOME_TIMING.minPauseMs)))};const syncHomeBehavior=now=>{let animOn=options.animate!==false&&!(globalThis.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);if(options.scene!=='hero'||!animOn){homeState.active=null;homeState.nextAt=0;return null}if(options.sceneEffect&&options.sceneEffect!=='idle'){if(homeState.effectStartedAt===null)homeState.effectStartedAt=now;if(now-homeState.effectStartedAt<HERO_HOME_TIMING.effectDurationMs){homeState.active=null;homeState.nextAt=0;return null}options.sceneEffect='idle';homeState.effectStartedAt=null;homeState.initialized=true;scheduleHomePause(now,false);return null}homeState.effectStartedAt=null;if(!homeState.nextAt&&!homeState.active){let first=!homeState.initialized;homeState.initialized=true;scheduleHomePause(now,first);return null}if(homeState.active){let check=resolveHeroHomeChoreography({behavior:homeState.active.kind,elapsedMs:Math.max(0,now-homeState.active.startedAt),animate:true,sceneEffect:'idle',time:now});if(check.finished){homeState.active=null;scheduleHomePause(now,false)}}else if(now>=homeState.nextAt){let kind=pickNextHeroHomeBehavior(homeState.lastKind);homeState.lastKind=kind;homeState.active={kind,startedAt:now}}return homeState.active};const effectElapsedAt=now=>homeState.effectStartedAt===null?0:Math.max(0,now-homeState.effectStartedAt);canvas.width=W;canvas.height=H;canvas.style.imageRendering='pixelated';canvas.setAttribute('role','img');if(!canvas.hasAttribute('aria-label'))canvas.setAttribute('aria-label',options.scene==='arena'?'Pixel-Art-Bosskampfarena':options.scene==='quiz'?'Animierter Hero im Quiz':'Pixel-Art-Hero');let offUpdate=globalThis.AxiomHeroSprites?.onUpdate?AxiomHeroSprites.onUpdate(()=>{if(!destroyed){let n=typeof performance!=='undefined'?performance.now():0;draw(canvas,{...options,homeBehavior:homeState.active,effectElapsed:effectElapsedAt(n),now:n},n)}}):null;function loop(now){if(destroyed)return;if(now-lastDraw>42){let activeHome=syncHomeBehavior(now);draw(canvas,{...options,homeBehavior:activeHome,effectElapsed:effectElapsedAt(now),now},now);lastDraw=now}if(options.animate!==false&&!(globalThis.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))frame=requestAnimationFrame(loop)}draw(canvas,{...options,homeBehavior:null,effectElapsed:0,now:0},0);if(options.animate!==false&&!(globalThis.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))frame=requestAnimationFrame(loop);return {update(next){let prevEffect=options.sceneEffect;options={...options,...next};let n=typeof performance!=='undefined'?performance.now():0;if(options.sceneEffect&&options.sceneEffect!=='idle'&&options.sceneEffect!==prevEffect)homeState.effectStartedAt=n;let activeHome=syncHomeBehavior(n);draw(canvas,{...options,homeBehavior:activeHome,effectElapsed:effectElapsedAt(n),now:n},n)},destroy(){destroyed=true;if(offUpdate)offUpdate();if(frame)cancelAnimationFrame(frame)}}}
-  return {mount,assets:A,draw,registerSpriteSheet,resolveSpriteFrame,resolveArenaChoreography,ARENA_TIMING,HERO_HOME_BEHAVIORS,HERO_HOME_TIMING,pickNextHeroHomeBehavior,resolveHeroHomeChoreography};
+  return {mount,assets:A,draw,registerSpriteSheet,resolveSpriteFrame,resolveArenaChoreography,resolveQuizAdventureChoreography,ARENA_TIMING,QUIZ_ADVENTURE_TIMING,HERO_HOME_BEHAVIORS,HERO_HOME_TIMING,pickNextHeroHomeBehavior,resolveHeroHomeChoreography};
 })();

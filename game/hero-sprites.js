@@ -7,9 +7,27 @@ globalThis.AxiomHeroSprites = (() => {
   const BOSSES_MANIFEST_URL = './assets/bosses/bosses-manifest.json';
   const WEAPON_EFFECTS_MANIFEST_URL = './assets/effects/weapons/weapon-effects-manifest.json';
   const HOME_IDLE_MANIFEST_URL = './assets/hero/home-idle/home-idle-manifest.json';
+  const OBSTACLES_MANIFEST_URL = './assets/obstacles/obstacles-manifest.json';
+  const ITEMS_MANIFEST_URL = './assets/items/items-manifest.json';
   const SPRITES_BASE = './assets/sprites/hero/';
   const BOSS_ANIMATIONS = Object.freeze(['idle', 'attack', 'special', 'dodge', 'hit', 'defeat']);
   const HOME_IDLE_ANIMATIONS = Object.freeze(['home-walk', 'home-sit-jump', 'home-weapon-check', 'home-look-around', 'home-ready-pose']);
+  const WEAPON_ANIMATIONS = Object.freeze({
+    sword: 'attack-sword-thrust',
+    axe: 'attack-axe-smash',
+    bow: 'attack-bow-shot',
+    boomerang: 'attack-boomerang-throw',
+    shield: 'action-shield-block'
+  });
+  const PROJECTILE_IDS = Object.freeze(['projectile-arrow', 'projectile-boomerang-spin']);
+  const OBSTACLE_IDS = Object.freeze(['rune-stone', 'crystal-barrier', 'magma-totem', 'arcane-gate']);
+  const OBSTACLE_ANIMATIONS = Object.freeze(['idle', 'smash', 'bomb', 'hit_hero', 'cleared']);
+  const WORLD_OBSTACLES = Object.freeze({
+    frostpeak: 'rune-stone',
+    ruins: 'crystal-barrier',
+    emberfoundry: 'magma-totem',
+    moonarchive: 'arcane-gate'
+  });
   const BOSS_ALIASES = Object.freeze({ victory: 'special', miss: 'dodge' });
   const CORRECT_ANIMATIONS = Object.freeze([
     'correct-sword-slash',
@@ -68,6 +86,7 @@ globalThis.AxiomHeroSprites = (() => {
   let bossesManifest = null;
   let weaponEffectsManifest = null;
   let homeIdleManifest = null;
+  let obstaclesManifest = null;
   let initPromise = null;
   const imageCache = new Map();
   const listeners = new Set();
@@ -124,6 +143,8 @@ globalThis.AxiomHeroSprites = (() => {
       repeatCount: entry.loop === true ? 1 : (isReactionId(entry.id) ? REACTION_REPEAT_COUNT : isResultId(entry.id) ? RESULT_REPEAT_COUNT : 1),
       returnTo: entry.returnTo || null,
       durationMs: Number.isFinite(entry.durationMs) ? entry.durationMs : Math.round((frameOrder.length / fps) * 1000),
+      weaponType: text(entry.weaponType) || '',
+      projectile: entry.projectile && typeof entry.projectile === 'object' ? { ...entry.projectile } : null,
       facing: catalogMeta?.facing || 'left',
       flipForRight: catalogMeta?.flipHorizontallyForRightFacing !== false
     };
@@ -295,7 +316,11 @@ globalThis.AxiomHeroSprites = (() => {
       seenSrc.add(spec.src);
       candidates.push(spec);
     };
-    const key = text(weaponId);
+    const rawKey = text(weaponId);
+    const mappedKey = rawKey && !own(effects, rawKey) && typeof globalThis.AxiomHeroRpg?.weaponVfxFor === 'function'
+      ? text(globalThis.AxiomHeroRpg.weaponVfxFor(rawKey))
+      : rawKey;
+    const key = own(effects, rawKey) ? rawKey : mappedKey;
     const fallbackKey = text(activeWeaponEffectsManifest?.defaultEffect) || 'default';
     if (key && own(effects, key)) {
       push(normalizeWeaponEffectEntry(key, effects[key], activeWeaponEffectsManifest));
@@ -399,6 +424,201 @@ globalThis.AxiomHeroSprites = (() => {
     for (const animId of HOME_IDLE_ANIMATIONS) {
       const spec = resolveHomeIdleAnimation(animId, { requireLoaded: false });
       if (spec) getImageRecord(spec.src);
+    }
+  }
+
+  function weaponAnimIdFor(weaponTypeOrId) {
+    const key = text(weaponTypeOrId);
+    if (!key) return WEAPON_ANIMATIONS.sword;
+    if (own(WEAPON_ANIMATIONS, key)) return WEAPON_ANIMATIONS[key];
+    if (Object.values(WEAPON_ANIMATIONS).includes(key)) return key;
+    if (typeof globalThis.AxiomHeroRpg?.weaponTypeFor === 'function') {
+      const wt = globalThis.AxiomHeroRpg.weaponTypeFor(key);
+      if (own(WEAPON_ANIMATIONS, wt)) return WEAPON_ANIMATIONS[wt];
+    }
+    return WEAPON_ANIMATIONS.sword;
+  }
+
+  function resolveWeaponAnimation(weaponTypeOrId, options = {}) {
+    const {
+      level = 1,
+      requireLoaded = false,
+      fallbackToHero = true,
+      activeCatalog = catalog,
+      activeManifest = manifest,
+      ImageCtor = globalThis.Image
+    } = options;
+    const animId = weaponAnimIdFor(weaponTypeOrId);
+    const catalogAnims = Array.isArray(activeCatalog?.animations) ? activeCatalog.animations : [];
+    const entry = catalogAnims.find(item => item.id === animId && item.status !== 'pending');
+    const spec = entry ? normalizeCatalogEntry(entry, activeCatalog) : null;
+    if (spec) {
+      if (!requireLoaded) {
+        const rec = imageCache.get(spec.src);
+        if (rec?.status !== 'error') return spec;
+      } else {
+        const rec = getImageRecord(spec.src, ImageCtor);
+        if (rec?.status === 'ready' && rec.image && rec.image.complete && rec.image.naturalWidth > 0) {
+          return { ...spec, image: rec.image };
+        }
+      }
+    }
+    if (!fallbackToHero) return null;
+    const fallbackCore = animId === 'action-shield-block' ? 'hit' : 'attack';
+    return resolveAnimation(fallbackCore, { level, requireLoaded, activeManifest, activeCatalog, ImageCtor });
+  }
+
+  function normalizeProjectileEntry(entry) {
+    if (!entry || !entry.id || !entry.file) return null;
+    const cols = Math.max(1, Number(entry.cols) || Number(entry.frameCount) || 1);
+    const rows = Math.max(1, Number(entry.rows) || 1);
+    const frameCount = Math.max(1, Number(entry.frameCount) || cols * rows);
+    const frameWidth = Math.max(1, Number(entry.frameWidth) || 24);
+    const frameHeight = Math.max(1, Number(entry.frameHeight) || 16);
+    const fps = Math.max(1, Number(entry.fps) || 12);
+    const facing = entry.facing || 'left';
+    return {
+      id: entry.id,
+      category: 'projectile',
+      src: normalizePath(entry.file, './'),
+      frameWidth,
+      frameHeight,
+      cols,
+      rows,
+      frameCount,
+      frameOrder: Array.from({ length: frameCount }, (_, i) => i),
+      fps,
+      anchorX: Math.round(frameWidth / 2),
+      anchorY: Math.round(frameHeight / 2),
+      scale: 1,
+      loop: true,
+      repeatCount: 1,
+      returnTo: null,
+      durationMs: Math.round((frameCount / fps) * 1000),
+      facing,
+      flipForRight: facing === 'left'
+    };
+  }
+
+  function resolveProjectile(projectileId, options = {}) {
+    const { requireLoaded = false, activeCatalog = catalog, ImageCtor = globalThis.Image } = options;
+    const list = Array.isArray(activeCatalog?.projectiles) ? activeCatalog.projectiles : [];
+    const entry = list.find(item => item.id === projectileId);
+    const spec = entry ? normalizeProjectileEntry(entry) : null;
+    if (!spec) return null;
+    if (!requireLoaded) {
+      const rec = imageCache.get(spec.src);
+      return rec?.status === 'error' ? null : spec;
+    }
+    const rec = getImageRecord(spec.src, ImageCtor);
+    if (rec?.status === 'ready' && rec.image && rec.image.complete && rec.image.naturalWidth > 0) {
+      return { ...spec, image: rec.image };
+    }
+    return null;
+  }
+
+  function preloadWeapons() {
+    for (const animId of Object.values(WEAPON_ANIMATIONS)) {
+      const spec = resolveWeaponAnimation(animId, { requireLoaded: false, fallbackToHero: false });
+      if (spec) getImageRecord(spec.src);
+    }
+    for (const projId of PROJECTILE_IDS) {
+      const pSpec = resolveProjectile(projId, { requireLoaded: false });
+      if (pSpec) getImageRecord(pSpec.src);
+    }
+  }
+
+  function obstacleForWorld(world = 'frostpeak', seed = 0) {
+    if (world && own(WORLD_OBSTACLES, world)) return WORLD_OBSTACLES[world];
+    const idx = Math.abs(Math.floor(Number(seed) || 0)) % OBSTACLE_IDS.length;
+    return OBSTACLE_IDS[idx];
+  }
+
+  function normalizeObstacleEntry(obstacleId, animId, entry, manifestMeta) {
+    if (!entry || !entry.file) return null;
+    const cols = Math.max(1, Number(entry.cols) || Number(entry.frames) || 1);
+    const rows = Math.max(1, Number(entry.rows) || 1);
+    const frameCount = Math.max(1, Number(entry.frames) || cols * rows);
+    const frameWidth = Math.max(1, Number(entry.frameWidth) || Number(manifestMeta?.frameWidth) || 48);
+    const frameHeight = Math.max(1, Number(entry.frameHeight) || Number(manifestMeta?.frameHeight) || 48);
+    const anchorX = Number.isFinite(entry.anchorX) ? entry.anchorX : (Number.isFinite(manifestMeta?.anchorX) ? manifestMeta.anchorX : Math.round(frameWidth / 2));
+    const anchorY = Number.isFinite(entry.footY) ? entry.footY : (Number.isFinite(manifestMeta?.footY) ? manifestMeta.footY : frameHeight);
+    const fps = Math.max(1, Number(entry.fps) || 8);
+    const returnTo = animId === 'cleared' ? null : (animId === 'smash' || animId === 'bomb') ? 'cleared' : (entry.loop === true ? null : 'idle');
+    return {
+      id: animId,
+      obstacleId,
+      label: `${obstacleId}:${animId}`,
+      category: 'obstacle',
+      src: normalizePath(entry.file, './'),
+      frameWidth,
+      frameHeight,
+      cols,
+      rows,
+      frameCount,
+      frameOrder: Array.from({ length: frameCount }, (_, i) => i),
+      fps,
+      anchorX,
+      anchorY,
+      scale: 1,
+      loop: entry.loop === true,
+      repeatCount: 1,
+      returnTo,
+      durationMs: Math.round((frameCount / fps) * 1000)
+    };
+  }
+
+  function resolveObstacleCandidates(obstacleId, animId = 'idle', { activeObstaclesManifest = obstaclesManifest } = {}) {
+    const obstacles = activeObstaclesManifest?.obstacles;
+    if (!obstacles || typeof obstacles !== 'object') return [];
+    const targetId = own(obstacles, obstacleId) ? obstacleId : (own(obstacles, 'rune-stone') ? 'rune-stone' : Object.keys(obstacles)[0]);
+    const obs = targetId ? obstacles[targetId] : null;
+    if (!obs || !obs.animations) return [];
+    const candidates = [];
+    const seenSrc = new Set();
+    const push = spec => {
+      if (!spec || !spec.src || seenSrc.has(spec.src)) return;
+      seenSrc.add(spec.src);
+      candidates.push(spec);
+    };
+    const key = text(animId) || 'idle';
+    if (own(obs.animations, key)) {
+      push(normalizeObstacleEntry(targetId, key, obs.animations[key], activeObstaclesManifest));
+    }
+    if (key !== 'idle' && own(obs.animations, 'idle')) {
+      push(normalizeObstacleEntry(targetId, 'idle', obs.animations.idle, activeObstaclesManifest));
+    }
+    return candidates;
+  }
+
+  function resolveObstacleAnimation(obstacleId, animId = 'idle', options = {}) {
+    const { requireLoaded = false, activeObstaclesManifest = obstaclesManifest, ImageCtor = globalThis.Image } = options;
+    const candidates = resolveObstacleCandidates(obstacleId, animId, { activeObstaclesManifest });
+    if (!candidates.length) return null;
+    if (!requireLoaded) {
+      for (const spec of candidates) {
+        const rec = imageCache.get(spec.src);
+        if (rec?.status === 'error') continue;
+        return spec;
+      }
+      return null;
+    }
+    for (const spec of candidates) {
+      const rec = getImageRecord(spec.src, ImageCtor);
+      if (rec?.status === 'ready' && rec.image && rec.image.complete && rec.image.naturalWidth > 0) {
+        return { ...spec, image: rec.image };
+      }
+    }
+    return null;
+  }
+
+  function preloadObstacles(obstacleId = '') {
+    const ids = obstacleId ? [obstacleId] : OBSTACLE_IDS;
+    for (const id of ids) {
+      for (const animId of OBSTACLE_ANIMATIONS) {
+        const spec = resolveObstacleAnimation(id, animId, { requireLoaded: false });
+        if (spec) getImageRecord(spec.src);
+      }
     }
   }
 
@@ -684,13 +904,21 @@ globalThis.AxiomHeroSprites = (() => {
     return entry ? { id, minLevel: entry.minLevel, title: text(entry.title), status: text(entry.status) } : { id, minLevel: 1, title: '', status: '' };
   }
 
-  function loadData(nextManifest, nextCatalog, nextBossesManifest, nextWeaponEffectsManifest, nextHomeIdleManifest) {
+  function loadData(nextManifest, nextCatalog, nextBossesManifest, nextWeaponEffectsManifest, nextHomeIdleManifest, nextObstaclesManifest) {
     if (nextManifest && typeof nextManifest === 'object') manifest = nextManifest;
     if (nextCatalog && typeof nextCatalog === 'object') catalog = nextCatalog;
     if (nextBossesManifest && typeof nextBossesManifest === 'object') bossesManifest = nextBossesManifest;
     if (nextWeaponEffectsManifest && typeof nextWeaponEffectsManifest === 'object') weaponEffectsManifest = nextWeaponEffectsManifest;
     if (nextHomeIdleManifest && typeof nextHomeIdleManifest === 'object') homeIdleManifest = nextHomeIdleManifest;
+    if (nextObstaclesManifest && typeof nextObstaclesManifest === 'object') obstaclesManifest = nextObstaclesManifest;
     notify();
+  }
+
+  function loadObstaclesData(nextObstaclesManifest) {
+    if (nextObstaclesManifest && typeof nextObstaclesManifest === 'object') {
+      obstaclesManifest = nextObstaclesManifest;
+      notify();
+    }
   }
 
   function loadBossesData(nextBossesManifest) {
@@ -718,16 +946,19 @@ globalThis.AxiomHeroSprites = (() => {
     if (initPromise) return initPromise;
     if (typeof fetchImpl !== 'function') return Promise.resolve(false);
     const loadJson = url => fetchImpl(url).then(res => (res && res.ok ? res.json() : null)).catch(() => null);
-    initPromise = Promise.all([loadJson(MANIFEST_URL), loadJson(CATALOG_URL), loadJson(BOSSES_MANIFEST_URL), loadJson(WEAPON_EFFECTS_MANIFEST_URL), loadJson(HOME_IDLE_MANIFEST_URL)]).then(([m, c, b, w, h]) => {
+    initPromise = Promise.all([loadJson(MANIFEST_URL), loadJson(CATALOG_URL), loadJson(BOSSES_MANIFEST_URL), loadJson(WEAPON_EFFECTS_MANIFEST_URL), loadJson(HOME_IDLE_MANIFEST_URL), loadJson(OBSTACLES_MANIFEST_URL)]).then(([m, c, b, w, h, o]) => {
       if (m) manifest = m;
       if (c) catalog = c;
       if (b) bossesManifest = b;
       if (w) weaponEffectsManifest = w;
       if (h) homeIdleManifest = h;
-      if (manifest || catalog || bossesManifest || weaponEffectsManifest || homeIdleManifest) {
+      if (o) obstaclesManifest = o;
+      if (manifest || catalog || bossesManifest || weaponEffectsManifest || homeIdleManifest || obstaclesManifest) {
         preloadForLevel(1);
+        if (catalog) preloadWeapons();
         if (weaponEffectsManifest) preloadWeaponEffects();
         if (homeIdleManifest) preloadHomeIdle();
+        if (obstaclesManifest) preloadObstacles();
         notify();
         return true;
       }
@@ -742,6 +973,7 @@ globalThis.AxiomHeroSprites = (() => {
     bossesManifest = null;
     weaponEffectsManifest = null;
     homeIdleManifest = null;
+    obstaclesManifest = null;
     initPromise = null;
     imageCache.clear();
   }
@@ -752,11 +984,18 @@ globalThis.AxiomHeroSprites = (() => {
     BOSSES_MANIFEST_URL,
     WEAPON_EFFECTS_MANIFEST_URL,
     HOME_IDLE_MANIFEST_URL,
+    OBSTACLES_MANIFEST_URL,
+    ITEMS_MANIFEST_URL,
     CORRECT_ANIMATIONS,
     WRONG_ANIMATIONS,
     RESULT_ANIMATIONS,
     BOSS_ANIMATIONS,
     HOME_IDLE_ANIMATIONS,
+    WEAPON_ANIMATIONS,
+    PROJECTILE_IDS,
+    OBSTACLE_IDS,
+    OBSTACLE_ANIMATIONS,
+    WORLD_OBSTACLES,
     REACTION_REPEAT_COUNT,
     RESULT_REPEAT_COUNT,
     tierForLevel,
@@ -769,6 +1008,12 @@ globalThis.AxiomHeroSprites = (() => {
     resolveWeaponEffectCandidates,
     resolveWeaponEffect,
     resolveHomeIdleAnimation,
+    weaponAnimIdFor,
+    resolveWeaponAnimation,
+    resolveProjectile,
+    obstacleForWorld,
+    resolveObstacleCandidates,
+    resolveObstacleAnimation,
     sampleFrame,
     pickQuizReaction,
     pickQuizResult,
@@ -779,13 +1024,16 @@ globalThis.AxiomHeroSprites = (() => {
     preloadWeaponEffect,
     preloadWeaponEffects,
     preloadHomeIdle,
+    preloadWeapons,
+    preloadObstacles,
     loadData,
     loadBossesData,
     loadWeaponEffectsData,
     loadHomeIdleData,
+    loadObstaclesData,
     init,
     onUpdate,
     reset,
-    state: () => ({ hasManifest: !!manifest, hasCatalog: !!catalog, hasBossesManifest: !!bossesManifest, hasWeaponEffectsManifest: !!weaponEffectsManifest, hasHomeIdleManifest: !!homeIdleManifest, cachedImages: imageCache.size })
+    state: () => ({ hasManifest: !!manifest, hasCatalog: !!catalog, hasBossesManifest: !!bossesManifest, hasWeaponEffectsManifest: !!weaponEffectsManifest, hasHomeIdleManifest: !!homeIdleManifest, hasObstaclesManifest: !!obstaclesManifest, cachedImages: imageCache.size })
   };
 })();
