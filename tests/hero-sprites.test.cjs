@@ -386,23 +386,23 @@ test('boss sprite loader, combat choreography, defeat hold and procedural fallba
   fresh.context.Image = ReadyBossAndHeroImage;
   try {
     fresh.sprites.preloadBoss('ironmonger');
-    // 1. Hero attacks -> Hero plays attack, Boss reacts with hit
+    // 1. Hero attacks (strike phase @ +500ms) -> Hero plays attack, Boss reacts with hit
     drawnImages.length = 0;
-    fresh.renderer.draw(canvas, { scene: 'arena', world: 'emberfoundry', boss: 'ironmonger', level: 10, stage: 2, action: { side: 'hero', kind: 'attack', at: Date.now() }, animate: true }, 50);
+    fresh.renderer.draw(canvas, { scene: 'arena', world: 'emberfoundry', boss: 'ironmonger', level: 10, stage: 2, action: { side: 'hero', kind: 'attack', at: Date.now() - 500 }, animate: true }, 50);
     assert.equal(drawnImages.length, 2);
     assert.ok(drawnImages.some(s => s.includes('/lv10/attack.png')));
     assert.ok(drawnImages.some(s => s.includes('/ironmonger/hit.png')));
 
-    // 2. Boss special attacks -> Boss plays special, Hero reacts with hit
+    // 2. Boss special attacks (strike phase @ +500ms) -> Boss plays special, Hero reacts with hit
     drawnImages.length = 0;
-    fresh.renderer.draw(canvas, { scene: 'arena', world: 'emberfoundry', boss: 'ironmonger', level: 10, stage: 2, action: { side: 'boss', kind: 'special', at: Date.now() }, animate: true }, 50);
+    fresh.renderer.draw(canvas, { scene: 'arena', world: 'emberfoundry', boss: 'ironmonger', level: 10, stage: 2, action: { side: 'boss', kind: 'special', at: Date.now() - 500 }, animate: true }, 50);
     assert.equal(drawnImages.length, 2);
     assert.ok(drawnImages.some(s => s.includes('/lv10/hit.png')));
     assert.ok(drawnImages.some(s => s.includes('/ironmonger/special.png')));
 
-    // 3. Hero wrong answer (hero hit) -> Boss strikes with attack, Hero plays hit
+    // 3. Hero wrong answer (hero hit, strike phase @ +500ms) -> Boss strikes with attack, Hero plays hit
     drawnImages.length = 0;
-    fresh.renderer.draw(canvas, { scene: 'arena', world: 'emberfoundry', boss: 'ironmonger', level: 10, stage: 2, action: { side: 'hero', kind: 'hit', at: Date.now() }, animate: true }, 50);
+    fresh.renderer.draw(canvas, { scene: 'arena', world: 'emberfoundry', boss: 'ironmonger', level: 10, stage: 2, action: { side: 'hero', kind: 'hit', at: Date.now() - 500 }, animate: true }, 50);
     assert.equal(drawnImages.length, 2);
     assert.ok(drawnImages.some(s => s.includes('/lv10/hit.png')));
     assert.ok(drawnImages.some(s => s.includes('/ironmonger/attack.png')));

@@ -98,3 +98,73 @@ test('boss rounds keep full answer explanations and stop for deliberate review',
   assert.match(html, /case'battle-next':if\(state\.battle\?\.outcome\)/);
   assert.match(html, /function pauseBattle\(\)[^\n]*clearBattleTimers\(\);save\(\)/);
 });
+
+test('arena melee choreography runs approach, strike, retreat and settled phases cleanly and respects reduced motion', () => {
+  const context = {};
+  vm.createContext(context);
+  vm.runInContext(fs.readFileSync(path.join(root, 'game', 'pixel-assets.js'), 'utf8'), context);
+  vm.runInContext(fs.readFileSync(path.join(root, 'game', 'pixel-renderer.js'), 'utf8'), context);
+  const { resolveArenaChoreography, ARENA_TIMING } = context.AxiomPixelGame;
+
+  // 1. Hero attacks Boss: approach (walk) -> strike (attack + boss hit) -> retreat (walk back) -> settled (idle)
+  const heroAction = { side: 'hero', kind: 'attack', at: 1000 };
+  const hApproach = resolveArenaChoreography({ action: heroAction, elapsedMs: 190, animate: true, time: 190 });
+  assert.equal(hApproach.phase, 'approach');
+  assert.equal(hApproach.heroAnim, 'walk');
+  assert.equal(hApproach.heroFaceRight, true);
+  assert.ok(hApproach.heroX > ARENA_TIMING.heroHomeX && hApproach.heroX < ARENA_TIMING.heroStrikeX);
+  assert.equal(hApproach.bossAnim, 'idle');
+
+  const hStrike = resolveArenaChoreography({ action: heroAction, elapsedMs: 550, animate: true, time: 550 });
+  assert.equal(hStrike.phase, 'strike');
+  assert.equal(hStrike.heroX, ARENA_TIMING.heroStrikeX);
+  assert.equal(hStrike.heroAnim, 'attack');
+  assert.equal(hStrike.bossAnim, 'hit');
+  assert.ok(hStrike.impact && hStrike.impact.target === 'boss');
+
+  const hRetreat = resolveArenaChoreography({ action: heroAction, elapsedMs: 1110, animate: true, time: 1110 });
+  assert.equal(hRetreat.phase, 'retreat');
+  assert.equal(hRetreat.heroAnim, 'walk');
+  assert.equal(hRetreat.heroFaceRight, false);
+  assert.ok(hRetreat.heroX > ARENA_TIMING.heroHomeX && hRetreat.heroX < ARENA_TIMING.heroStrikeX);
+
+  const hSettled = resolveArenaChoreography({ action: heroAction, elapsedMs: 1400, animate: true, time: 1400 });
+  assert.equal(hSettled.phase, 'settled');
+  assert.equal(hSettled.heroX, ARENA_TIMING.heroHomeX);
+  assert.equal(hSettled.bossX, ARENA_TIMING.bossHomeX);
+  assert.equal(hSettled.heroAnim, 'idle');
+  assert.equal(hSettled.bossAnim, 'idle');
+
+  // 2. Finishing Hero special -> boss enters defeat at strike and hero celebrates in settled
+  const koStrike = resolveArenaChoreography({ action: { side: 'hero', kind: 'special', at: 1000 }, outcome: 'hero', elapsedMs: 550, animate: true, time: 550 });
+  assert.equal(koStrike.phase, 'strike');
+  assert.equal(koStrike.heroAnim, 'special');
+  assert.equal(koStrike.bossAnim, 'defeat');
+  const koSettled = resolveArenaChoreography({ action: { side: 'hero', kind: 'special', at: 1000 }, outcome: 'hero', elapsedMs: 1500, animate: true, time: 1500 });
+  assert.equal(koSettled.phase, 'settled');
+  assert.equal(koSettled.heroAnim, 'victory');
+  assert.equal(koSettled.bossAnim, 'defeat');
+
+  // 3. Boss special attacks Hero: approach -> strike (special + hero hit) -> retreat -> settled
+  const bossAction = { side: 'boss', kind: 'special', at: 2000 };
+  const bApproach = resolveArenaChoreography({ action: bossAction, elapsedMs: 190, animate: true, time: 190 });
+  assert.equal(bApproach.phase, 'approach');
+  assert.ok(bApproach.bossX < ARENA_TIMING.bossHomeX && bApproach.bossX > ARENA_TIMING.bossStrikeX);
+  const bStrike = resolveArenaChoreography({ action: bossAction, elapsedMs: 600, animate: true, time: 600 });
+  assert.equal(bStrike.phase, 'strike');
+  assert.equal(bStrike.bossX, ARENA_TIMING.bossStrikeX);
+  assert.equal(bStrike.bossAnim, 'special');
+  assert.equal(bStrike.heroAnim, 'hit');
+  assert.ok(bStrike.impact && bStrike.impact.target === 'hero');
+  const bRetreat = resolveArenaChoreography({ action: bossAction, elapsedMs: 1100, animate: true, time: 1100 });
+  assert.equal(bRetreat.phase, 'retreat');
+  assert.ok(bRetreat.bossX < ARENA_TIMING.bossHomeX && bRetreat.bossX > ARENA_TIMING.bossStrikeX);
+
+  // 4. Reduced motion -> immediate state transition at home positions without walking across arena
+  const reduced = resolveArenaChoreography({ action: heroAction, elapsedMs: 190, animate: false, time: 190 });
+  assert.equal(reduced.phase, 'reduced');
+  assert.equal(reduced.heroX, ARENA_TIMING.heroHomeX);
+  assert.equal(reduced.bossX, ARENA_TIMING.bossHomeX);
+  assert.equal(reduced.heroAnim, 'attack');
+  assert.equal(reduced.bossAnim, 'hit');
+});

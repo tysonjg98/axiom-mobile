@@ -2,6 +2,17 @@
 
 Wichtige Änderungen pro veröffentlichter Axiom-Version. Versionsnummern folgen `MAJOR.MINOR.PATCH`.
 
+## 2.15.1 — 18. Dezember 2026
+
+### Bosskampf: 3-Phasen-Angriffs-Choreografie
+
+- Ergänzt in `game/pixel-renderer.js` (`resolveArenaChoreography`) eine zeitbasierte 3-Phasen-Nahkampf-Choreografie (1,3 s Gesamtdauer über `action.at`):
+  1. **Annäherung (`approach`, 380 ms):** Der Angreifer bewegt sich flüssig bis direkt vor den Gegner (Hero nutzt `walk`, Boss gleitet/springt dynamisch auf den Hero zu).
+  2. **Direkter Schlag (`strike`, 540 ms):** Direkt am Gegner spielt der Angreifer `attack`/`special`, während der Verteidiger gleichzeitig `hit` (oder `defeat` bei K.o.) mit Treffer-Erschütterung und Partikeleffekt zeigt.
+  3. **Rückzug (`retreat`, 380 ms):** Der Angreifer kehrt flüssig auf seine Ausgangsposition zurück und beide gehen sauber in `idle` (bzw. `victory`/`defeat` am Kampfende) über.
+- Respektiert `prefers-reduced-motion` und reduzierte Animationen (sofortiger Zustandswechsel auf den Heimatpositionen ohne Laufbewegung), ohne Kampfregeln in `game/combat-rules.js` oder Dateien unter `assets/` zu verändern.
+- Ergänzt automatisierte Tests für alle Phasen, K.o.-Übergänge und reduzierte Bewegung in `tests/boss-combat.test.cjs`, hebt die Appversion auf `2.15.1`, den Service-Worker-Cache (`sw.js`) auf `axiom-mobile-2026-12-18-v34` und aktualisiert `README.md` sowie `PROJECT_STATUS.md`.
+
 ## 2.15.0 — 18. Dezember 2026
 
 ### Boss-Sprite-Assets & Kampfanimationen in der Arena
