@@ -2,6 +2,14 @@
 
 Wichtige Änderungen pro veröffentlichter Axiom-Version. Versionsnummern folgen `MAJOR.MINOR.PATCH`.
 
+## 2.21.0 — 18. Dezember 2026
+
+### Schlanker App-Header (Brand-Streifen) & Versionsanzeige in den Einstellungen
+
+- **Schlanker Brand-Header (`index.html`):** Reduziert das vertikale Header-Padding (`calc(8px + env(safe-area-inset-top))` mit Safe-Area-Unterstützung), verkleinert Logo & Titel kompakt auf `∴ Axiom` links und zeigt rechts ein dezentes Status-Badge mit aktuellem Helden-Level und `Lokal`/`Offline`-Status (`#header-status`). Zahnrad und Versionsnummer wurden aus dem Header entfernt.
+- **Versionsnummer & Release-Stand in den Einstellungen (`index.html`):** Zeigt `VERSION 2.21.0` und den Release-Stand (`18. Dez. 2026`) sauber in einer eigenen **Über Axiom**-Karte ganz unten in der Einstellungsübersicht an.
+- Aktualisiert Tests (`tests/navigation.test.cjs`, `tests/audio-manager.test.cjs`, `tests/hero-progression.test.cjs`, `tests/learning-packages.test.cjs` u. a.), Appversion (`2.21.0`), Service-Worker-Cache (`axiom-mobile-2026-12-18-v44`), `README.md` und `PROJECT_STATUS.md`.
+
 ## 2.20.0 — 18. Dezember 2026
 
 ### Navigation: Einstellungen in der unteren Leiste & Lexikon im Lernen-Tab
