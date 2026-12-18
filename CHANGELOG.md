@@ -2,6 +2,14 @@
 
 Wichtige Änderungen pro veröffentlichter Axiom-Version. Versionsnummern folgen `MAJOR.MINOR.PATCH`.
 
+## 2.12.3 — 18. Dezember 2026
+
+### Animierter Hero im Abenteuer-/Lernreiter
+
+- Zeigt den animierten Hero (`idle` inkl. Level-Stufen `lv1`–`lv10` und prozeduralem Fallback) nun direkt in der Dungeon-/Weltkarten-Szene (`scene: 'map'`) im Reiter „Lernen“ sowie auf der Weltkarte auf der jeweils aktiven Station, passend zur gewählten Umgebung/Region.
+- Respektiert `prefers-reduced-motion` und die App-Animationseinstellung und hält die Darstellung auf dem iPhone ohne zusätzliche Höhe kompakt.
+- Aktualisiert Tests (`tests/hero-sprites.test.cjs`), Appversion (`2.12.3`), Service-Worker-Cache (`axiom-mobile-2026-12-18-v28`) und `PROJECT_STATUS.md`.
+
 ## 2.12.2 — 18. Dezember 2026
 
 ### Quiz-Ergebnis-Animation 5× abspielen

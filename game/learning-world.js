@@ -368,7 +368,7 @@ globalThis.AxiomLearningWorld = (() => {
 
     return {
       html,
-      canvasOptions: { scene: 'map', world: dungeon.world, mapNodes, animate: app.animations }
+      canvasOptions: { scene: 'map', world: dungeon.world, mapNodes, level: app.level || 1, stage: app.stage || 0, animate: app.animations }
     };
   }
 

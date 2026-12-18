@@ -193,7 +193,8 @@ test('pixel renderer draws loaded hero sprites with pixel-sharp anchor flipping 
     for (const sceneOpts of [
       { scene: 'hero', world: 'ruins', level: 7, stage: 2, sceneEffect: 'idle', animate: true },
       { scene: 'quiz', world: 'frostpeak', level: 3, stage: 0, quizAnim: { id: 'correct-magic-cast', startedAt: Date.now() }, animate: true },
-      { scene: 'arena', world: 'moonarchive', boss: 'mothscribe', level: 10, stage: 2, action: { side: 'hero', kind: 'special', at: Date.now() }, animate: true }
+      { scene: 'arena', world: 'moonarchive', boss: 'mothscribe', level: 10, stage: 2, action: { side: 'hero', kind: 'special', at: Date.now() }, animate: true },
+      { scene: 'map', world: 'emberfoundry', level: 5, stage: 1, mapNodes: [{ progress: 0.5, complete: false, active: true }], animate: true }
     ]) {
       calls.length = 0;
       renderer.draw(canvas, sceneOpts, 100);

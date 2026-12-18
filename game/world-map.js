@@ -81,7 +81,7 @@ globalThis.AxiomWorldMap = (() => {
       let selected = courses.find(item => item.id === event.target.value);
       if (selected) app.select({ course: selected.id, region: selected.regions[0]?.id || '', location: '' });
     };
-    app.mount(app.$('#world-map-canvas'), { scene: 'map', world: region.world, mapNodes: nodes, animate: app.animations });
+    app.mount(app.$('#world-map-canvas'), { scene: 'map', world: region.world, mapNodes: nodes, level: app.level || 1, stage: app.stage || 0, animate: app.animations });
   }
   return { ALGEBRA, WORLDS, key, namesUnder, progressFor, build, renderPage };
 })();
