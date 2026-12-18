@@ -1,0 +1,184 @@
+{
+  "version": 1,
+  "iconSize": {
+    "width": 32,
+    "height": 32
+  },
+  "items": [
+    {
+      "id": "sword-wood",
+      "name": "Holzschwert",
+      "category": "weapons",
+      "slot": "weapon",
+      "file": "assets/items/weapons/sword-wood.png"
+    },
+    {
+      "id": "sword-crystal",
+      "name": "Kristallklinge",
+      "category": "weapons",
+      "slot": "weapon",
+      "file": "assets/items/weapons/sword-crystal.png"
+    },
+    {
+      "id": "sword-rune",
+      "name": "Runenschwert",
+      "category": "weapons",
+      "slot": "weapon",
+      "file": "assets/items/weapons/sword-rune.png"
+    },
+    {
+      "id": "sword-axiom",
+      "name": "Axiomschwert",
+      "category": "weapons",
+      "slot": "weapon",
+      "file": "assets/items/weapons/sword-axiom.png"
+    },
+    {
+      "id": "bow-hunter",
+      "name": "Jagdbogen",
+      "category": "weapons",
+      "slot": "weapon",
+      "file": "assets/items/weapons/bow-hunter.png"
+    },
+    {
+      "id": "bow-star",
+      "name": "Sternenbogen",
+      "category": "weapons",
+      "slot": "weapon",
+      "file": "assets/items/weapons/bow-star.png"
+    },
+    {
+      "id": "axe-hand",
+      "name": "Handaxt",
+      "category": "weapons",
+      "slot": "weapon",
+      "file": "assets/items/weapons/axe-hand.png"
+    },
+    {
+      "id": "axe-battle",
+      "name": "Streitaxt",
+      "category": "weapons",
+      "slot": "weapon",
+      "file": "assets/items/weapons/axe-battle.png"
+    },
+    {
+      "id": "boomerang-wood",
+      "name": "Holzbumerang",
+      "category": "weapons",
+      "slot": "weapon",
+      "file": "assets/items/weapons/boomerang-wood.png"
+    },
+    {
+      "id": "boomerang-silver",
+      "name": "Silberbumerang",
+      "category": "weapons",
+      "slot": "weapon",
+      "file": "assets/items/weapons/boomerang-silver.png"
+    },
+    {
+      "id": "shield-wood",
+      "name": "Holzschild",
+      "category": "weapons",
+      "slot": "offhand",
+      "file": "assets/items/weapons/shield-wood.png"
+    },
+    {
+      "id": "shield-iron",
+      "name": "Eisenschild",
+      "category": "weapons",
+      "slot": "offhand",
+      "file": "assets/items/weapons/shield-iron.png"
+    },
+    {
+      "id": "shield-crystal",
+      "name": "Kristallschild",
+      "category": "weapons",
+      "slot": "offhand",
+      "file": "assets/items/weapons/shield-crystal.png"
+    },
+    {
+      "id": "cloak-traveler",
+      "name": "Reisemantel",
+      "category": "armor",
+      "slot": "cloak",
+      "file": "assets/items/armor/cloak-traveler.png"
+    },
+    {
+      "id": "robe-scholar",
+      "name": "Gelehrtenrobe",
+      "category": "armor",
+      "slot": "body",
+      "file": "assets/items/armor/robe-scholar.png"
+    },
+    {
+      "id": "armor-leather",
+      "name": "Lederwams",
+      "category": "armor",
+      "slot": "body",
+      "file": "assets/items/armor/armor-leather.png"
+    },
+    {
+      "id": "armor-crystal",
+      "name": "Kristallplatte",
+      "category": "armor",
+      "slot": "body",
+      "file": "assets/items/armor/armor-crystal.png"
+    },
+    {
+      "id": "hat-wizard",
+      "name": "Zauberhut",
+      "category": "armor",
+      "slot": "head",
+      "file": "assets/items/armor/hat-wizard.png"
+    },
+    {
+      "id": "circlet-focus",
+      "name": "Stirnreif",
+      "category": "armor",
+      "slot": "head",
+      "file": "assets/items/armor/circlet-focus.png"
+    },
+    {
+      "id": "ring-copper",
+      "name": "Kupferring",
+      "category": "accessories",
+      "slot": "ring",
+      "file": "assets/items/accessories/ring-copper.png"
+    },
+    {
+      "id": "ring-arcane",
+      "name": "Arkanring",
+      "category": "accessories",
+      "slot": "ring",
+      "file": "assets/items/accessories/ring-arcane.png"
+    },
+    {
+      "id": "amulet-compass",
+      "name": "Kompass-Amulett",
+      "category": "accessories",
+      "slot": "amulet",
+      "file": "assets/items/accessories/amulet-compass.png"
+    },
+    {
+      "id": "amulet-knowledge",
+      "name": "Wissensmedaillon",
+      "category": "accessories",
+      "slot": "amulet",
+      "file": "assets/items/accessories/amulet-knowledge.png"
+    },
+    {
+      "id": "talisman-owl",
+      "name": "Eulen-Talisman",
+      "category": "accessories",
+      "slot": "talisman",
+      "file": "assets/items/accessories/talisman-owl.png"
+    },
+    {
+      "id": "talisman-time",
+      "name": "Zeitkristall",
+      "category": "accessories",
+      "slot": "talisman",
+      "file": "assets/items/accessories/talisman-time.png"
+    }
+  ]
+}

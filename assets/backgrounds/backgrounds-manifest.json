@@ -1,0 +1,104 @@
+{
+  "version": 1,
+  "width": 320,
+  "height": 180,
+  "seamlessHorizontal": true,
+  "groundLineY": 142,
+  "parallaxSpeeds": {
+    "far": 0.18,
+    "mid": 0.48,
+    "ground": 1
+  },
+  "biomes": {
+    "frostpeak": {
+      "id": "frostpeak",
+      "name": "Frostpeak",
+      "subtitle": "Icy Peaks, Aurora Sky & Crisp Stone Path",
+      "groundLineY": 142,
+      "layers": {
+        "far": {
+          "file": "assets/backgrounds/frostpeak/far.png",
+          "width": 320,
+          "height": 180,
+          "opaque": true,
+          "speed": 0.18
+        },
+        "mid": {
+          "file": "assets/backgrounds/frostpeak/mid.png",
+          "width": 320,
+          "height": 180,
+          "opaque": false,
+          "speed": 0.48
+        },
+        "ground": {
+          "file": "assets/backgrounds/frostpeak/ground.png",
+          "width": 320,
+          "height": 180,
+          "opaque": false,
+          "speed": 1
+        }
+      },
+      "composite": "assets/backgrounds/frostpeak/composite.png"
+    },
+    "verdant-vale": {
+      "id": "verdant-vale",
+      "name": "Verdant Vale",
+      "subtitle": "Sunlit Canopy, Mossy Ruins & Cobble Path",
+      "groundLineY": 142,
+      "layers": {
+        "far": {
+          "file": "assets/backgrounds/verdant-vale/far.png",
+          "width": 320,
+          "height": 180,
+          "opaque": true,
+          "speed": 0.18
+        },
+        "mid": {
+          "file": "assets/backgrounds/verdant-vale/mid.png",
+          "width": 320,
+          "height": 180,
+          "opaque": false,
+          "speed": 0.48
+        },
+        "ground": {
+          "file": "assets/backgrounds/verdant-vale/ground.png",
+          "width": 320,
+          "height": 180,
+          "opaque": false,
+          "speed": 1
+        }
+      },
+      "composite": "assets/backgrounds/verdant-vale/composite.png"
+    },
+    "ember-spire": {
+      "id": "ember-spire",
+      "name": "Ember Spire",
+      "subtitle": "Volcanic Twilight, Obsidian Arches & Ash Path",
+      "groundLineY": 142,
+      "layers": {
+        "far": {
+          "file": "assets/backgrounds/ember-spire/far.png",
+          "width": 320,
+          "height": 180,
+          "opaque": true,
+          "speed": 0.18
+        },
+        "mid": {
+          "file": "assets/backgrounds/ember-spire/mid.png",
+          "width": 320,
+          "height": 180,
+          "opaque": false,
+          "speed": 0.48
+        },
+        "ground": {
+          "file": "assets/backgrounds/ember-spire/ground.png",
+          "width": 320,
+          "height": 180,
+          "opaque": false,
+          "speed": 1
+        }
+      },
+      "composite": "assets/backgrounds/ember-spire/composite.png"
+    }
+  }
+}
