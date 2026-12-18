@@ -696,7 +696,47 @@ test('Hero home-idle sprite sheets, randomized choreography, smooth return to ba
     }, 500);
     assert.equal(drawnImages.length, 1);
     assert.ok(drawnImages[0].endsWith('/lv1/idle.png'), 'bei animate:false bleibt Basis-Idle aktiv');
+
+    // Evolved tiers (e.g. Level 7) play real tier animations (walk, special, attack, victory) instead of freezing in idle
+    sprites.preloadForLevel(7);
+    for (const [behavior, elapsed, expectedFile] of [
+      ['walk-left', 400, '/lv7/walk.png'],
+      ['walk-right', 400, '/lv7/walk.png'],
+      ['sit-jump', 350, '/lv7/special.png'],
+      ['weapon-check', 350, '/lv7/attack.png'],
+      ['look-around', 200, '/lv7/walk.png'],
+      ['ready-pose', 350, '/lv7/victory.png']
+    ]) {
+      drawnImages.length = 0;
+      renderer.draw(canvas, {
+        scene: 'hero', world: 'frostpeak', level: 7, stage: 1, sceneEffect: 'idle',
+        animate: true, now: 100 + elapsed, homeBehavior: { kind: behavior, startedAt: 100 }
+      }, 100 + elapsed);
+      assert.equal(drawnImages.length, 1);
+      assert.ok(drawnImages[0].endsWith(expectedFile), `Level-7 Home-Idle ${behavior} zeichnet ${expectedFile}, nicht ${drawnImages[0]}`);
+    }
+
+    // Mounted Hero scene recovers from a tap/transition sceneEffect back to idle and triggers home-idle behaviors
+    const rafQueue = [];
+    let rafId = 1;
+    context.requestAnimationFrame = fn => { rafQueue.push(fn); return rafId++; };
+    context.cancelAnimationFrame = () => {};
+    const stepRaf = ts => { const fn = rafQueue.shift(); if (fn) fn(ts); };
+    const handle = renderer.mount(canvas, { scene: 'hero', world: 'frostpeak', level: 7, stage: 1, sceneEffect: 'combo', animate: true });
+    drawnImages.length = 0;
+    stepRaf(100); // starts combo effect at effectElapsed = 0 -> attack
+    assert.ok(drawnImages[drawnImages.length - 1].endsWith('/lv7/attack.png'), 'Tap-Pose spielt ab Frame 0');
+    stepRaf(1600); // >= effectDurationMs (1400ms) -> resets sceneEffect to idle and schedules next pause
+    drawnImages.length = 0;
+    stepRaf(6000); // well past maxPauseMs -> starts a randomized home-idle behavior on Level 7
+    assert.ok(
+      ['/lv7/walk.png', '/lv7/special.png', '/lv7/attack.png', '/lv7/victory.png'].some(suffix => drawnImages[drawnImages.length - 1].endsWith(suffix)),
+      `nach Tap-Pose läuft Level-7 Home-Idle automatisch an (gezeichnet: ${drawnImages[drawnImages.length - 1]})`
+    );
+    handle.destroy();
   } finally {
     delete context.Image;
+    delete context.requestAnimationFrame;
+    delete context.cancelAnimationFrame;
   }
 });

@@ -1,9 +1,9 @@
 # Axiom Mobile – Projektstatus & Technische Bestandsaufnahme
 
 **Stand:** 19. Dezember 2026  
-**Aktuelle App-Version:** `2.28.0`  
-**Service-Worker-Cache:** `axiom-mobile-2026-12-19-v51` (`sw.js`)  
-**Geprüfter Git-Stand:** `main` (Magische Fantasy-Überarbeitung Algebra Kapitel 1 auf `feat/magical-chapter1-stories` → `main`)  
+**Aktuelle App-Version:** `2.28.1`  
+**Service-Worker-Cache:** `axiom-mobile-2026-12-19-v52` (`sw.js`)  
+**Geprüfter Git-Stand:** `main` (Hero-Home-Idle-Fix für alle Level-Stufen `lv1`–`lv10` & Tap-Übergang auf `fix/hero-home-idle-all-tiers` → `main`)  
 **Zweck dieser Datei:** Lebende technische Referenz für die nahtlose Zusammenarbeit zwischen OpenAI Codex, Antigravity und manueller Entwicklung. Diese Datei soll nach jeder größeren Änderung bzw. jedem Release aktualisiert werden.
 
 ---
@@ -24,7 +24,7 @@ Axiom Mobile ist eine offlinefähige, mobile-first Progressive Web App (PWA) fü
 | Bereich | Dateien | Aufgabe |
 | --- | --- | --- |
 | **App-Kern & UI** | `index.html` (~152 KB) | Gesamte UI (3 Hauptreiter unten: Mein Hero als Fantasy-RPG-Startseite, Lernen inkl. Lexikon-Schnellzugriff, Einstellungen mit Charakter, Audio, Lernen, Datenverwaltung-Untermenüs), Styles, eingebettetes Startpaket, Quiz-, Spaced-Repetition-, Lexikon-, Import-/Backup- und Bosskampf-Steuerung |
-| **PWA & Assets** | `sw.js`, `manifest.webmanifest`, `icon-192.png`, `icon-512.png`, `starter.json`, `assets/hero/**`, `assets/sprites/hero/**`, `assets/bosses/**`, `assets/effects/weapons/**`, `assets/trophies/**` | Offline-Caching (`v51` inkl. Audio-MP3s, aller 52 Hero-Sprite-PNGs für `lv1`–`lv10` inkl. Walk, Quiz- & Home-Idle-Animationen, aller 18 Boss-Sprite-PNGs für 3 Bosse, aller 5 Waffen-Spezialangriff-VFX-PNGs, aller 12 Trophäen-/Münz-Icons, aller 6 Manifeste, `hero-sprites.js`, `boss-ui.js`, `hero-rpg.js` und `cloud-sync.js`), Web-App-Manifest, App-Icons und externes Startpaket-JSON |
+| **PWA & Assets** | `sw.js`, `manifest.webmanifest`, `icon-192.png`, `icon-512.png`, `starter.json`, `assets/hero/**`, `assets/sprites/hero/**`, `assets/bosses/**`, `assets/effects/weapons/**`, `assets/trophies/**` | Offline-Caching (`v52` inkl. Audio-MP3s, aller 52 Hero-Sprite-PNGs für `lv1`–`lv10` inkl. Walk, Quiz- & Home-Idle-Animationen, aller 18 Boss-Sprite-PNGs für 3 Bosse, aller 5 Waffen-Spezialangriff-VFX-PNGs, aller 12 Trophäen-/Münz-Icons, aller 6 Manifeste, `hero-sprites.js`, `boss-ui.js`, `hero-rpg.js` und `cloud-sync.js`), Web-App-Manifest, App-Icons und externes Startpaket-JSON |
 | **RPG- & Spielmodule** | `game/rpg-state.js` | Versioniertes RPG-Datenmodell (`version: 1`), Antwortverlauf (max. 500 Einträge), Begriffs-/Kapitelfortschritt, 6 Errungenschaften, Migration älterer Spielstände |
 | | `game/world-map.js` | Datengetriebene Weltkarte (Vorlesung → Hauptkapitel → ein-/ausklappbare Kapitel-Accordions) inkl. Direktstart-Kapitelquiz, Story-Zugang, Erklärungen, Trainingsmodi und eingebetteter Bossarena |
 | | `game/pixel-assets.js` | Eigenständige Pixel-Art-Sprites (Hero-Fallback, 4 Story-Figuren, 3 Bosse), 4 Biomes, 24 Story-Schauplätze |
