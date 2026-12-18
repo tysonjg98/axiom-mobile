@@ -2,6 +2,18 @@
 
 Wichtige Änderungen pro veröffentlichter Axiom-Version. Versionsnummern folgen `MAJOR.MINOR.PATCH`.
 
+## 2.9.0 — 18. Dezember 2026
+
+### Navigation und Einstellungen (Phase 1)
+
+- Reduziert die untere Navigationsleiste auf die drei Hauptreiter **Mein Hero**, **Lernen** und **Lexikon**. Beim Öffnen startet die App nun auf **Mein Hero**; die bisherigen Übersichts-, Trainings- und Lernbereichsfunktionen des Heute-Reiters bleiben dort vollständig erhalten.
+- Bündelt im neuen Reiter **Lernen** den Zugang zu Quiz, Weltkarte, mathematischen Geschichten und Bosskampf. Laufende Quizze, Bosskämpfe und Geschichten bleiben beim Navigieren zwischen Reitern und Einstellungen erhalten (Bosskämpfe und Geschichten werden beim Verlassen pausiert).
+- Strukturiert den Einstellungsbereich (`⚙`, `game/navigation.js`) in die vier Kategorien **Charakter**, **Audio**, **Lernen** und **Datenverwaltung**. Die vollständigen 2.8.1-Audioeinstellungen (Hintergrundmusik, Modi, Track-Auswahl, Vorschau, Testton, Lautstärkeregler, Effekte und Dialogsounds) sind unter **Einstellungen → Audio** integriert.
+- Verschiebt alle bisherigen Import-, Lernpaket-, Story-Import-, Backup- und Exportfunktionen vollständig in **Einstellungen → Datenverwaltung** und entfernt den separaten Import-Reiter.
+- Ergänzt `env(safe-area-inset-*)`-Abstände für alle vier Bildschirmränder und `44×44`-px-Touch-Ziele im App-Kopf für iPhone und installierte PWAs.
+- Aktualisiert die sichtbare Appversion auf 2.9.0 und den Service-Worker-Cache auf `axiom-mobile-2026-12-18-v21` (inkl. `./game/navigation.js`).
+- Alle 97 automatisierten Tests in `tests/*.test.cjs` (inkl. 15 Audio-Tests und 15 Navigationstests) bestehen; echte iPhone-/Safari- und Offline-Tests stehen weiterhin auf einem Gerät aus.
+
 ## 2.8.1 — 17. Dezember 2026
 
 ### iPhone-Musikwiedergabe

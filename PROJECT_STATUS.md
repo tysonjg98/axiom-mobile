@@ -1,0 +1,160 @@
+# Axiom Mobile – Projektstatus & Technische Bestandsaufnahme
+
+**Stand:** 18. Dezember 2026  
+**Aktuelle App-Version:** `2.9.0`  
+**Service-Worker-Cache:** `axiom-mobile-2026-12-18-v21` (`sw.js`)  
+**Geprüfter Git-Stand:** `main` (auf Basis von `50a3341`, v2.8.1 + Phase 1 Navigation & Einstellungen)  
+**Zweck dieser Datei:** Lebende technische Referenz für die nahtlose Zusammenarbeit zwischen OpenAI Codex, Antigravity und manueller Entwicklung. Diese Datei soll nach jeder größeren Änderung bzw. jedem Release aktualisiert werden.
+
+---
+
+## 1. Projektüberblick & Architektur
+
+Axiom Mobile ist eine offlinefähige, mobile-first Progressive Web App (PWA) für das Mathematikstudium, bereitgestellt über GitHub Pages. Die langfristige Vision ist ein mathematisches Lern-RPG mit eigenständiger, von 16-Bit-Pixel-Art (u. a. Celeste-Atmosphäre) inspirierter Ästhetik – ohne fremde Spielgrafiken, ohne Build-Zwang, ohne externe Laufzeitabhängigkeiten und ohne kostenpflichtige KI-APIs.
+
+### Technische Eckdaten
+
+- **Laufzeitarchitektur:** Reine Browser-Anwendung (HTML, CSS, Vanilla JavaScript, HTML5 Canvas `320×180` mit `imageSmoothingEnabled = false` und `image-rendering: pixelated`). Keine Frameworks, keine Bundler, keine externen CDNs.
+- **Lerninhalte:** Extern erstellt (z. B. aus Vorlesungsskripten) und lokal als JSON (`axiom-pack-v1`, `axiom-story-v1`) importiert. Ein eingebettetes Startpaket (`algebra-2-4-v1`, 10 Begriffe, 16 Fragen) ist für den sofortigen Einstieg enthalten.
+- **Persistenz:** Ausschließlich lokal im Browser (`localStorage`) sowie manuell portabel über JSON-Backups (`axiom-backup-v1`). Keine Cloud-Synchronisierung, keine Nutzerkonten.
+- **Deployment:** Automatisierter GitHub-Actions-Workflow (`.github/workflows/publish-pages.yml`), der über `scripts/build_public_site.py` ausschließlich freigegebene App-Dateien, öffentliche Beispielpakete, das Story-Schema und gerenderte Projektdokumente unter `/project-context/` nach GitHub Pages veröffentlicht.
+
+### Dateistruktur (verifiziert am Quellcode)
+
+| Bereich | Dateien | Aufgabe |
+| --- | --- | --- |
+| **App-Kern & UI** | `index.html` (~142 KB) | Gesamte UI (3 Hauptreiter: Mein Hero, Lernen, Lexikon + eigenständige Einstellungen über ⚙ mit Charakter, Audio, Lernen, Datenverwaltung), Styles, eingebettetes Startpaket, Quiz-, Spaced-Repetition-, Lexikon-, Import-/Backup- und Bosskampf-Steuerung |
+| **PWA & Assets** | `sw.js`, `manifest.webmanifest`, `icon-192.png`, `icon-512.png`, `starter.json` | Offline-Caching (`v21` inkl. Audio-MP3s), Web-App-Manifest, App-Icons und externes Startpaket-JSON |
+| **RPG- & Spielmodule** | `game/rpg-state.js` | Versioniertes RPG-Datenmodell (`version: 1`), Antwortverlauf (max. 500 Einträge), Begriffs-/Kapitelfortschritt, 6 Errungenschaften, Migration älterer Spielstände |
+| | `game/world-map.js` | Datengetriebene Weltkarte (Vorlesung → Hauptkapitel → Orte) inkl. Story- und Fortschrittsprojektion |
+| | `game/pixel-assets.js` | Eigenständige Pixel-Art-Sprites (Hero, 4 Story-Figuren, 3 Bosse), 4 Biomes, 24 Story-Schauplätze |
+| | `game/pixel-renderer.js` | 320×180-Canvas-Renderer für Hero-Szene, Bossarena, Weltkarte und Story-Reader |
+| | `game/combat-rules.js` | Deterministische Bosskampfregeln (4 Stufen, Komplexitäts-/Denkzeitmodell, Schaden, Spezialangriff) |
+| | `game/story-system.js` | Validierung, Legacy-Normalisierung, SemVer-Import und Fortschrittslogik für `axiom-story-v1` |
+| | `game/story-ui.js` | Visual-Novel-Oberfläche inkl. Dialoge, Formeln, Referenzen, Verständnisfragen und Schreibmaschineneffekt |
+| | `game/story-controller.js` | Adapter zwischen Story-System, Weltkarten-Orten, RPG-Fortschritt und Hero-XP |
+| | `game/file-reader.js` | Robuster Dateileser mit `FileReader`-Fallback und iOS-/Dateien-App-Hinweis |
+| | `game/audio-manager.js`, `game/audio/*.mp3` | Offline-AudioManager (Hintergrundmusik, 3 Wiedergabemodi, iOS-Safari-Player, Effekte, Dialogsounds) |
+| | `game/navigation.js` | Reine Navigationsdaten und -helfer (3 Hauptreiter, Lernen-Ansichten, 4 Einstellungskategorien, Legacy-Aliase) |
+| **Beispiele & Schemas** | `examples/axiom-story-example.json`, `examples/algebra-kapitel-1-storypaket.json`, `schemas/axiom-story-v1.schema.json` | Formatbeispiel (1 Story), Kapitel-1-Storypaket (3 Stories, 24 Szenen, 11 Fragen) und JSON-Schema |
+| **Deployment & Doku** | `.github/workflows/publish-pages.yml`, `scripts/build_public_site.py`, `AGENTS.md`, `README.md`, `ROADMAP.md`, `RPG_ROADMAP.md`, `LEARNING_PACKAGE_SCHEMA.md`, `CHANGELOG.md`, `PROJECT_STATUS.md` | GitHub-Pages-Build inkl. statischer Doku-Generierung und Projektdokumentation |
+| **Tests** | `tests/*.test.cjs` (13 Dateien) | Abhängigkeitsfreie automatisierte Tests mit `node --test` |
+
+---
+
+## 2. Verifizierter Funktionsstand (Quellcode-Audit)
+
+Die folgende Übersicht trennt strikt zwischen tatsächlich im Quellcode vorhandenen Funktionen und noch offenen Roadmap-Phasen.
+
+### Zusammenfassung nach Funktionsbereich
+
+| Funktionsbereich | Status | Verifizierter Stand im Quellcode |
+| --- | --- | --- |
+| **Quizze & individuelle Antworterklärungen** | Implementiert | Single- und Multiple-Choice, zufällige Antwortreihenfolge, `option_notes` je Option + Gesamterklärung + Skriptquelle, dynamischer Kapitelbaum mit Checkbox-Hierarchie, Kategorie-/Poolfilter (`all`/`due`/`weak`), gleichmäßige Kapitelverteilung (`balancedQuizQuestions`), Pause/Fortsetzen/Beenden/Wiederholen, persistierte Fragen-Snapshots über Tabwechsel, Reloads und Backups (`index.html`) |
+| **Mathematisches Lexikon** | Implementiert | Hierarchische Gruppierung Vorlesung → Hauptkapitel → Unterkapitel → Begriffe mit persistiertem Aufklappzustand (`axiom.lexicon.open.v1`), globale rekursive Unicode-NFD-Volltextsuche (`findConcepts`) mit Kapitelpfad, Detailansicht mit Definition, Intuition, Beispiel, typischem Denkfehler, Quelle und klickbaren `related`-Begriffen. *Offen:* flaches Textmodell, keine typisierten Relationen, kein LaTeX/KaTeX |
+| **JSON-Lernpakete & Backups** | Implementiert | Import/Validierung von `axiom-pack-v1` (max. 20 MB, 2.000 Begriffe, 5.000 Fragen), SemVer-Regeln, Modi „Ergänzen“ und „Ersetzen“, Paketlöschung mit Bestätigung und Backup-Hinweis, Besitztracking (`packContents`), Altimport-Migration mit Schutz unzugeordneter Inhalte, Review-Erhalt bei stabilen IDs, vollständiger Backup-Export/-Restore (`axiom-backup-v1`), iOS-`FileReader`-Fallback (`game/file-reader.js`) |
+| **Spaced Repetition** | Basis implementiert | Streak-basierte Fälligkeitsleiter `[0, 1, 3, 7, 14, 30, 60]` Tage pro Frage (`index.html`, Zeilen 100 & 146). Falsche Antworten setzen den Streak auf `0` (sofort wieder fällig). Quizfilter für fällige (`due`) und schwache (`weak`) Fragen vorhanden. *Offen:* adaptiveres SRS-Verfahren (z. B. Ease-Faktor) und begriffsorientierte Steuerung |
+| **Hero-Entwicklung & XP** | Implementiert (Grundstufe) | XP-Regeln: `+10` (neu), `+15` (fällige Wiederholung), `+25` (Comeback nach Fehler), `0` (nicht fällige Sofortwiederholung), kein XP-Abzug bei Fehlern. 6 Fähigkeiten (`strength`, `intelligence`, `defense`, `dexterity`, `magic`, `endurance`), Combos, 4 Entwicklungsstufen (Level 1, 5, 10, 20) im 320×180-Pixel-Canvas, 6 Errungenschaften (`AxiomRpgState.achievements`), abschaltbare Animationen und Web-Audio-Töne (Ton standardmäßig aus). *Offen:* langfristige Charakterevolution (Phase 7) |
+| **Bosskämpfe** | Implementiert | 3 eigenständige Pixel-Art-Bosse (Frostwächter, Mottenarchivarin, Kupferkoloss), 4 Schwierigkeitsstufen (Anfänger 40 % / 100 LP, Normal 60 % / 150 LP, Schwer 80 % / 200 LP, Legendär 95 % / 300 LP), komplexitätsabhängige Boss-Denkzeit (`AxiomCombat`), Combo- und Skill-Skalierung, Spezialangriff bei 100 %, Multiple-Choice-Support, automatische Pause bei Tab-/Sichtbarkeitswechsel (`visibilitychange`, `pagehide`), verpflichtender Review-Stopp mit vollständigen `option_notes` nach jeder Runde, Backup-Persistenz |
+| **Interaktive Weltkarte** | Implementiert | Ableitung von Vorlesungen, Hauptkapiteln und Unterkapiteln aus importierten Paketen (`game/world-map.js`). Algebra-Kapitel 1–4 erhalten die Biomes Vergessene Ruinen, Kristallgebirge, Unterirdische Schmiede und Astrale Inseln; andere Vorlesungen nutzen ihre importierten Namen. 320×180-Canvas mit Parallax, Wegpunkten, Partikeln und Fortschrittsstatus. Ortsdetail zeigt Fragen, fällige Wiederholungen, Trefferquote sowie Storyfortschritt und startet direkt Geschichte, Lexikon, Quiz oder Bosskampf. Keine Inhaltssperren |
+| **Mathematische Fantasy-Geschichten** | Implementiert | Import einzelner `axiom-story-v1`-Dateien, eingebetteter `stories` in Lernpaketen und Story-only-Paketen inkl. Legacy-Feldnormalisierung (`game/story-system.js`). Visual-Novel-Reader (`game/story-ui.js`) mit 24 lokalen Hintergrund-Landmarks, 5 Figuren-Sprites, Erzählertexten, Dialogen, mathematischen Erkenntnissen, Unicode-Formeln, Anwendungshinweisen, Quellen, Lexikon-/Quizverweisen, interaktiven Verständnisfragen mit `optionNotes` und Retry, Szenen-Navigation, optionalem Schreibmaschineneffekt, Pause/Fortsetzen, einmaliger XP-Belohnung pro Story-ID sowie direktem Offline-Import des Kapitel-1-Storypakets (3 Stories, 24 Szenen, 11 Fragen) |
+| **Quest-System** *(RPG Phase 2)* | Nicht implementiert | Laut [RPG_ROADMAP.md](RPG_ROADMAP.md) als nächste Ausbaustufe geplant; aktuell keine Quest-Datenstruktur und keine UI vorhanden |
+| **Skill Tree** *(RPG Phase 3)* | Nicht implementiert | Derzeit nur flache XP-Fortschrittsbalken für die 6 Fähigkeiten unter „Mein Hero“; kein Skill-Baum und keine Freischaltregeln |
+| **Nemesis-System** *(RPG Phase 4)* | Nicht implementiert | Datengrundlage ist über `rpg.answerHistory` (bis zu 500 Antworten inkl. falscher Auswahlen) sowie `rpg.learning` vorbereitet; Analyse-, Zuordnungslogik und UI fehlen noch |
+| **Inventar & Ausrüstung** *(RPG Phase 5)* | Nicht implementiert | Auf der Hero-Seite existiert nur ein Platzhalterhinweis („Spätere Erweiterungen: Ausrüstung und weitere Arenen“). Visuelle Hero-Ausrüstung im Canvas ist derzeit fest an die 4 Level-Stufen gekoppelt |
+| **Dungeons** *(RPG Phase 6)* | Nicht implementiert | Noch keine mehrstufigen Lernstrecken/Räume implementiert |
+
+---
+
+## 3. Datenmodell, Speicherstände & Kompatibilität
+
+### Lokaler Browser-Speicher
+
+- `axiom-mobile-v1`: Vollständiger Anwendungszustand im JSON-Format `axiom-backup-v1`.
+- `axiom.lexicon.open.v1`: Liste der aktuell aufgeklappten Vorlesungen und Kapitel im Lexikon.
+
+### Struktur des Hauptzustands (`axiom-backup-v1`)
+
+- **Lerninhalte & Pakete:** `packs`, `packContents`, `suppressedStarter`, `concepts`, `questions`, `stories`.
+- **Lernfortschritt:** `reviews` (Map `questionId -> { tries, correct, streak, due }`) bleibt die maßgebliche Quelle für Spaced Repetition und Fortschrittsberechnungen.
+- **Laufende Sitzungen:** `activeQuiz` (inkl. Fragen-/Begriffs-/Review-Snapshots), `lastQuizSelection`, `battle` (inkl. Fragen-/Review-Snapshots und pausierter Boss-Denkzeit).
+- **Hero & RPG:** `hero` (`xp`, `skills`, `totalCorrect`, `combo`, `bestCombo`, `settings`) sowie `rpg` (`version: 1`, `map`, `learning`, `answerHistory` [max. 500], `historySequence`, `storyProgress`, `storySettings`, `unlocks`, `achievements`, `saves`, `assets`, `character`).
+
+### Kompatibilitätsregeln
+
+- Bestehende `axiom-pack-v1`-Pakete (auch ohne `version`- oder `stories`-Feld) bleiben importierbar.
+- Bestehende `axiom-backup-v1`-Dateien aus älteren App-Versionen (ohne `packContents`, `hero`, `rpg`, `stories`, `activeQuiz` oder `battle`) werden beim Laden automatisch migriert, ohne bestehende Reviews zu verlieren.
+- Das Story-Format akzeptiert sowohl das kanonische `axiom-story-v1`-Format als auch das dokumentierte Legacy-Erstellungsformat (`subject`, `background_id`, `narration`, `challenge` usw.).
+
+---
+
+## 4. Test-, Build- und Qualitätsstatus
+
+### Automatisierte Tests (Stand 18. Dezember 2026)
+
+Ausführung: `node --test tests/*.test.cjs` — **97 von 97 Tests bestanden** (13 Testdateien, keine externen Abhängigkeiten).
+
+| Testdatei | Prüfschwerpunkt |
+| --- | --- |
+| `tests/learning-packages.test.cjs` | Paket-Import, Ergänzen/Ersetzen/Löschen, SemVer, Altimport-Migration, Backup-Rundlauf, Sync zwischen `starter.json` und eingebetteten Startdaten |
+| `tests/chapter-selection.test.cjs` | Kapitelhierarchie, Filterzählung, ausgewogene kapitelübergreifende Fragenauswahl, SW-Cache |
+| `tests/lexicon-hierarchy.test.cjs` | Vorlesungsgruppierung, Altbegriffe, globale Suche, persistierter Aufklappzustand |
+| `tests/quiz-persistence.test.cjs` | Tabwechsel, Reload-Persistenz, Pause/Fortsetzen, Beenden, Wiederholen, Backup |
+| `tests/hero-progression.test.cjs` | XP-Regeln, Skill-Mapping, Stufenaufstieg, idempotente Wertung, Opt-out-Einstellungen |
+| `tests/boss-combat.test.cjs` | Boss-Stufen, Schadens-/Trefferregeln, Multiple-Choice, Pixel-Renderer, Review-Stopp |
+| `tests/rpg-state.test.cjs` | RPG-Migration, Begriffs-/Kapitelprojektion, begrenzte Antworthistorie, Errungenschaften |
+| `tests/world-map.test.cjs` | Dynamische Regionen/Orte, Biomes, Fortschrittsanzeige, Story-Anbindung |
+| `tests/story-system.test.cjs` | Story-Validierung, idempotenter Import, Versionierung, Szenenfortschritt, einmalige XP |
+| `tests/chapter1-story-package.test.cjs` | Kapitel-1-Storypaket (24 Szenen, 11 Fragen), Legacy-Normalisierung, Pixel-Hintergründe |
+| `tests/file-reader.test.cjs` | `Blob.text`, `FileReader`-Fallback und iOS-Dateien-App-Fehlermeldung |
+| `tests/audio-manager.test.cjs` | AudioManager, Musikbibliothek, iOS-Freigabe & -Vorschau, SW-Audio-Caching |
+| `tests/navigation.test.cjs` | 3-Tab-Navigation, Lern-Hub, 4 Einstellungskategorien, Datenverwaltung, Zustandserhalt bei Quiz/Bosskampf/Story, Safe Areas |
+
+### Offene Tests, Risiken & technische Beobachtungen
+
+1. **Echte iPhone-/Safari- und Offline-Tests stehen noch aus:** Alle Versionen von `1.0.0` bis `2.6.1` wurden automatisiert in Node geprüft, aber noch nicht abschließend auf einem echten iPhone/iPad per HTTPS-Deployment (Home-Screen-Installation, Flugmodus, SW-Update auf `v14`, lokaler JSON-Import über „Dateien“).
+2. **Keine Testausführung in GitHub Actions:** `.github/workflows/publish-pages.yml` baut und deployt aktuell nur die statische Site (`scripts/build_public_site.py`), führt aber weder `node --test tests/*.test.cjs` noch PR-Validierungen aus.
+3. **Wartbarkeit von `index.html`:** Die Hauptdatei ist ~136 KB groß und enthält stark verdichtete Einzeiler-Funktionen. Künftige RPG-Phasen sollten weiterhin konsequent als getrennte, testbare Module unter `game/` umgesetzt werden, um Diffs klein und regressionssicher zu halten.
+4. **Dokumentations-Drift:**
+   - [ROADMAP.md](ROADMAP.md) spiegelt noch den Stand `1.2.0` (16. Dezember 2026) wider und ist in Teilen durch die Releases `1.3.0`–`2.6.1` überholt (z. B. `game/`-Module, GitHub-Pages-Workflow, Hero, Bosskampf, Weltkarte, Stories).
+   - [AGENTS.md](AGENTS.md) verweist im Testabschnitt noch nur auf `tests/learning-packages.test.cjs` statt auf alle 11 Dateien (`tests/*.test.cjs`).
+   - Die Kurzübersicht am Ende von [RPG_ROADMAP.md](RPG_ROADMAP.md) nennt noch `2.4.0` als letzten Stand (vor den Story-Releases `2.5.0`–`2.6.1`).
+5. **Kleinere Code-Auffälligkeiten (unkritisch, bei passender Gelegenheit bereinigbar):**
+   - Doppelter `case 'home':` im Click-Handler von `index.html` (Zeile 164).
+   - Unbenutzter Zweig `if (k === 'infinite-hall')` in `game/pixel-renderer.js` (Zeile 26), da `storyBackgrounds['library-infinite-hall']` das Landmark `'hall'` nutzt.
+   - `rpg.saves.slots` in `game/rpg-state.js` unterstützt strukturell mehrere Spielstand-Slots, die UI nutzt derzeit aber fest nur `'local'`.
+   - Es existiert noch keine `.gitignore`-Datei im Repository; beim lokalen Bauen (z. B. `site/`) oder Exportieren persönlicher Backups besonders darauf achten, nichts Unbeabsichtigtes zu committen.
+
+---
+
+## 5. Verbindliche Entwicklungs- & Übergaberegeln (Codex ↔ Antigravity)
+
+Ergänzend zu [AGENTS.md](AGENTS.md) und [RPG_ROADMAP.md](RPG_ROADMAP.md) gelten für jede Weiterentwicklung folgende Leitplanken:
+
+- **Keine Neuimplementierung:** Das bestehende Repository ist die alleinige Grundlage; keine unnötigen Architekturwechsel oder externen Laufzeitabhängigkeiten.
+- **Daten- & Speicherstandschutz:** Bestehende `localStorage`-Daten, `reviews`, `axiom-pack-v1`-Pakete und `axiom-backup-v1`-Backups müssen kompatibel und migrierbar bleiben.
+- **Offline- & Mobile-First:** Keine kostenpflichtigen KI-APIs, kein Netzwerkzwang nach dem Erstladen; iPhone/Safari, Touch-Ziele, reduzierte Animationen und Barrierefreiheit stets mitdenken.
+- **Keine Lerninhalte sperren:** RPG-Mechaniken dürfen Quizfragen, Lexikon oder Erklärungen niemals hinter Levels, Quests, Ausrüstung oder Bossen sperren.
+- **Datenschutz im öffentlichen Repo:** Keine persönlichen Lernpakete, Skripte oder privaten Backups ins Repository aufnehmen.
+- **Branch- & Prüfdisziplin:** Änderungen stets in separaten Branches umsetzen, niemals ungeprüft direkt nach `main`. Vor einem Merge mindestens `node --test tests/*.test.cjs` sowie JS-Syntax- und JSON-Prüfungen ausführen.
+- **Release-Checkliste (bei App-Änderungen):** Sichtbare Versionsnummer in `index.html` und `README.md` aktualisieren, Service-Worker-Cacheversion in `sw.js` erhöhen, Eintrag in [CHANGELOG.md](CHANGELOG.md) ergänzen und diese `PROJECT_STATUS.md` aktualisieren.
+
+---
+
+## 6. Empfohlene nächste Schritte
+
+1. **Verifikation & Hygiene (klein, risikoarm):**
+   - Echten Geräte- und Offline-Test auf iPhone/Safari für v2.6.1 durchführen und Ergebnis hier dokumentieren.
+   - Optional: Automatisierten Node-Testlauf (`node --test tests/*.test.cjs`) in GitHub Actions (auch für Pull Requests) ergänzen und `.gitignore` anlegen.
+   - Optional: Veraltete Abschnitte in [ROADMAP.md](ROADMAP.md), [AGENTS.md](AGENTS.md) und der Abschlusstabelle in [RPG_ROADMAP.md](RPG_ROADMAP.md) angleichen.
+2. **Nächster geplanter Funktionsausbau (laut [RPG_ROADMAP.md](RPG_ROADMAP.md)):**
+   - **Phase 2 – Quest-System:** Optionale, offline-robuste Lernziele aus bestehenden Kapiteln/Fälligkeiten ableiten, idempotent in `state.rpg` (Schema-Erweiterung + Backup-Migration) speichern und als eigenes Modul unter `game/` testen.
+
+---
+
+## 7. Änderungsprotokoll dieser Statusdatei
+
+| Datum | Version | Bearbeitet mit | Zusammenfassung |
+| --- | --- | --- | --- |
+| 2026-12-17 | 2.6.1 | Antigravity | Initiale technische Bestandsaufnahme auf Basis von `main` (`0fff64a`), Quellcode-Audit aller Module und Verifikation aller 66 automatisierten Tests |
+| 2026-12-18 | 2.9.0 | Antigravity | Phase 1 Navigation & Einstellungen auf Basis von v2.8.1 (`50a3341`): 3 Hauptreiter, Lernen-Hub, eigenständige Einstellungen über ⚙ (Charakter, Audio inkl. 2.8.1-AudioManager, Lernen, Datenverwaltung), `game/navigation.js`, SW-Cache `v21`, 97/97 Tests |

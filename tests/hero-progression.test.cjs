@@ -73,7 +73,7 @@ test('answer handling still records the original review and awards XP exactly on
 });
 
 test('navigation, opt-out controls, offline visuals and backup integration are present', () => {
-  assert.match(html, /data-tab="hero"><span>✦<\/span>Mein Hero/);
+  assert.match(html, /data-tab="hero"><span aria-hidden="true">✦<\/span>Mein Hero/);
   assert.match(html, /data-hero-setting="animations"/);
   assert.match(html, /data-audio-setting="sounds"/);
   assert.match(html, /prefers-reduced-motion:reduce/);
@@ -82,20 +82,24 @@ test('navigation, opt-out controls, offline visuals and backup integration are p
   assert.match(html, /Bosskampf konfigurieren/);
   assert.match(html, /battle-arena-canvas/);
   assert.match(html, /clean\.hero=validHero\(b\.hero\)/);
-  assert.match(html, /VERSION 2\.8\.1/);
+  assert.match(html, /VERSION 2\.9\.0/);
   const sw = fs.readFileSync(path.join(__dirname, '..', 'sw.js'), 'utf8');
-  assert.match(sw, /axiom-mobile-2026-12-17-v20/);
+  assert.match(sw, /axiom-mobile-2026-12-18-v21/);
 });
 
-test('Hero page renders the pixel character, XP progress, skills and the boss arena entry', () => {
-  const context = { Math, Date, String, Number, AxiomPixelAssets: { bossesMeta: {} }, AxiomRpgState: { achievements: () => [] }, AxiomPixelGame: { mount() { return { destroy() {} }; } } };
-  vm.createContext(context);
-  vm.runInContext(`let heroTransition=null,heroView='home',tab='hero',notice='',state={hero:{xp:0,skills:{strength:0,intelligence:0,defense:0,dexterity:0,magic:0,endurance:0},totalCorrect:0,combo:0,bestCombo:0,settings:{animations:true,sounds:false}},battle:null},view={innerHTML:''},pixelSceneHandle=null;function title(label,headline,sub){return '<h1>'+headline+'</h1>'}function button(text,action){return '<button data-action="'+action+'">'+text+'</button>'}function alertHtml(){return ''}function $(selector){return {}}function mountPixelCanvas(){}${heroFunctions}${heroUiFunctions};heroPage();globalThis.markup=view.innerHTML;`, context);
-  assert.match(context.markup, /id="hero-pixel-canvas"/);
-  assert.match(context.markup, /role="progressbar"/);
-  assert.match(context.markup, /Fähigkeiten/);
-  assert.match(context.markup, /Bosskampf/);
-  assert.match(context.markup, /data-action="battle-setup"/);
-  assert.doesNotMatch(context.markup, /data-audio-setting=/, 'audio controls are centralized in Settings');
-  assert.doesNotMatch(context.markup, /audio-test/);
+test('Hero page renders the pixel character, XP progress, skills and the former Heute overview', () => {
+  const { createApp } = require('./support/app-harness.cjs');
+  const app = createApp();
+  const markup = app.markup();
+  assert.match(markup, /id="hero-pixel-canvas"/);
+  assert.match(markup, /role="progressbar"/);
+  assert.match(markup, /Fähigkeiten/);
+  assert.match(markup, /Dein Training/);
+  assert.match(markup, /data-action="newquiz"/);
+  assert.doesNotMatch(markup, /data-audio-setting=/, 'audio controls are centralized in Settings');
+  assert.doesNotMatch(markup, /audio-test/);
+  assert.doesNotMatch(markup, /data-hero-setting/, 'display controls are centralized in Settings');
+  app.click({ tab: 'learn' });
+  assert.match(app.markup(), /Bosskampf/);
+  assert.match(app.markup(), /data-action="battle-setup"/);
 });

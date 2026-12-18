@@ -42,7 +42,7 @@ test('app JavaScript, starter data and embedded starter stay in sync', () => {
   new vm.Script(appScript);
   const serviceWorker = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
   new vm.Script(serviceWorker);
-  assert.match(serviceWorker, /axiom-mobile-2026-12-17-v20/);
+  assert.match(serviceWorker, /axiom-mobile-2026-12-18-v21/);
   const embedded = JSON.parse(html.match(/<script id="starter" type="application\/json">([\s\S]*?)<\/script>/)[1]);
   assert.equal(embedded.version, starter.version);
   assert.deepEqual(embedded.concepts.map(x => x.id), starter.concepts.map(x => x.id));
@@ -113,6 +113,7 @@ test('package library renders version, chapter, import date, question count and 
     },
     importMode: 'append',
     title: () => '',
+    settingsHeader: () => '',
     alertHtml: () => '',
     packageContents: id => context.state.packContents[id],
     packageChapters: id => ['Kapitel 2.4'],
@@ -123,9 +124,9 @@ test('package library renders version, chapter, import date, question count and 
     $: () => ({ onchange: null })
   };
   vm.createContext(context);
-  const libraryFunction = appScript.slice(appScript.indexOf('function library()'), appScript.indexOf('function download('));
+  const libraryFunction = appScript.slice(appScript.indexOf('function settingsData()'), appScript.indexOf('function download('));
   vm.runInContext(libraryFunction, context);
-  vm.runInContext('library()', context);
+  vm.runInContext('settingsData()', context);
   assert.match(context.view.innerHTML, /Algebra A/);
   assert.match(context.view.innerHTML, /Kapitel 2\.4/);
   assert.match(context.view.innerHTML, /Importiert: 16\. Dez\. 2026/);

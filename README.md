@@ -1,4 +1,4 @@
-# Axiom Mobile 2.8.1
+# Axiom Mobile 2.9.0
 
 Eine eigenständige, mobil optimierte Progressive Web App (PWA) ohne API, Ollama, Python-Backend, Datenbankserver oder externe Bibliotheken. Das Startpaket enthält 16 Fragen und 10 Begriffe zu Abschnitt 2.4 des Algebra-Skripts von Christoph Schweigert (Stand 21.10.2026), gedruckte Seiten 35–37. Das Skript selbst ist nicht Bestandteil der App.
 
@@ -26,7 +26,7 @@ Die statischen HTML-Dokumente sind unter [tysonjg98.github.io/axiom-mobile/proje
 
 ChatGPT im Algebra-Projekt z. B. beauftragen: „Erstelle mir ein Axiom-Lernpaket im Format axiom-pack-v1 zu Kapitel 2.5 meines Skripts: 30 Fragen, Definitionen, Intuition, Beweisideen, Beispiele, typische Fehler und Verknüpfungen. Nutze das Skript und liefere eine JSON-Datei.“
 
-In der App auf Import → Importaktion wählen → JSON-Datei auswählen. „Ergänzen“ fügt Inhalte hinzu bzw. aktualisiert bekannte IDs; „Bestehendes Lernpaket ersetzen“ verlangt dieselbe Paket-ID und eine höhere SemVer-Version. Reviews gleicher Fragen-IDs bleiben erhalten. Nicht mehr genutzte Inhalte werden beim Ersetzen oder Löschen entfernt, gemeinsam genutzte Begriffe und Fragen bleiben bestehen. Vor dem Löschen steht ein Backup-Export zur Verfügung. Paket- und Fragen-IDs sollen stabil bleiben; neue Fragen erhalten neue IDs. Verwandte Begriffe dürfen aus dem neuen oder bereits importierten Paket stammen. Jeder Frage muss eine vorhandene Begriffs-ID zugeordnet sein.
+In der App auf Einstellungen (⚙) → Datenverwaltung → Importaktion wählen → JSON-Datei auswählen. „Ergänzen“ fügt Inhalte hinzu bzw. aktualisiert bekannte IDs; „Bestehendes Lernpaket ersetzen“ verlangt dieselbe Paket-ID und eine höhere SemVer-Version. Reviews gleicher Fragen-IDs bleiben erhalten. Nicht mehr genutzte Inhalte werden beim Ersetzen oder Löschen entfernt, gemeinsam genutzte Begriffe und Fragen bleiben bestehen. Vor dem Löschen steht ein Backup-Export zur Verfügung. Paket- und Fragen-IDs sollen stabil bleiben; neue Fragen erhalten neue IDs. Verwandte Begriffe dürfen aus dem neuen oder bereits importierten Paket stammen. Jeder Frage muss eine vorhandene Begriffs-ID zugeordnet sein.
 
 `starter.json` enthält ein vollständiges Beispiel. Format: Objekt mit `format: "axiom-pack-v1"`, stabiler Paket-`id`, `version` (SemVer, z. B. `1.2.0`), `title`, `source`, `concepts` und `questions`. Begriffe: `id`, `title`, `chapter`, `source`, `definition`, `intuition`, `example`, `pitfall`, `related` (Array von Begriffs-IDs). Fragen: `id`, `concept`, `chapter`, `category`, `source`, `question`, `options` (2–4 Texte), `correct` (nullbasierte richtige Indizes; mindestens eine, nicht alle Optionen), `option_notes` (eine Erklärung pro Option), `explanation`. Alle Textfelder sind Klartext, mathematische Zeichen in Unicode. Die App prüft Struktur und Zuordnung, nicht die fachliche Wahrheit.
 
@@ -48,7 +48,7 @@ Das Format ist in [LEARNING_PACKAGE_SCHEMA.md](LEARNING_PACKAGE_SCHEMA.md) dokum
 
 ## Lernfortschritt und Datenschutz
 
-Lernfortschritt, importierte Inhalte und Wiederholungsdaten werden im lokalen Browser-Speicher gespeichert. Die App hat keine KI-Verbindung, keine Cloud-Synchronisierung und keinen automatischen Zugriff auf ChatGPT. Ein Import ist notwendig. Backups unter Import → Backup exportieren sichern und auf anderen Geräten über Backup wiederherstellen einspielen (ersetzt den aktuellen Stand). Browserdaten können gelöscht werden; deshalb regelmäßig sichern. Die vorherige Axiom-2.0-SQLite-Datenbank wird nicht automatisch übernommen. Bestehende App und Datenordner bleiben unberührt.
+Lernfortschritt, importierte Inhalte und Wiederholungsdaten werden im lokalen Browser-Speicher gespeichert. Die App hat keine KI-Verbindung, keine Cloud-Synchronisierung und keinen automatischen Zugriff auf ChatGPT. Ein Import ist notwendig. Backups unter Einstellungen (⚙) → Datenverwaltung → Backup exportieren sichern und auf anderen Geräten über Backup wiederherstellen einspielen (ersetzt den aktuellen Stand). Browserdaten können gelöscht werden; deshalb regelmäßig sichern. Die vorherige Axiom-2.0-SQLite-Datenbank wird nicht automatisch übernommen. Bestehende App und Datenordner bleiben unberührt.
 
 ## Tests / Grenzen
 
