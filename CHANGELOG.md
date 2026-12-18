@@ -2,6 +2,15 @@
 
 Wichtige Änderungen pro veröffentlichter Axiom-Version. Versionsnummern folgen `MAJOR.MINOR.PATCH`.
 
+## 2.16.0 — 18. Dezember 2026
+
+### Vorkonfigurierter Standard-Cloud-Sync (Supabase)
+
+- Hinterlegt die öffentliche Standard-Supabase-Verbindung (`https://dlgamamdhpweomaopwhz.supabase.co` + öffentlicher `sb_publishable_`-Key, kein `service_role`-Key) direkt als `DEFAULT_CONFIG` in `game/cloud-sync.js`.
+- In **Einstellungen (⚙) → Datenverwaltung → Account & Cloud-Sync** stehen **E-Mail**, **Passwort**, **Anmelden**, **Registrieren** und **Magic-Link** nun sofort auf iPhone, iPad und PC bereit, ohne URL oder Key manuell eintippen zu müssen. Eine eigene Supabase-Verbindung bleibt optional unter „Erweitert: Eigene Supabase-Verbindung“ konfigurierbar.
+- Offline-First-Verhalten, lokale Spielstände und volle Nutzbarkeit ohne Account bleiben unverändert erhalten.
+- Aktualisiert Tests (`tests/cloud-sync.test.cjs`), Appversion (`2.16.0`), Service-Worker-Cache (`axiom-mobile-2026-12-18-v38`), `README.md` und `PROJECT_STATUS.md`.
+
 ## 2.15.4 — 18. Dezember 2026
 
 ### Bugfix: Korrektes Hero-Level-Tier im Quiz (lv3–lv10)

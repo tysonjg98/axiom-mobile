@@ -7,6 +7,10 @@ globalThis.AxiomCloudSync = (() => {
   const TABLE_NAME = 'axiom_saves';
   const QUEUE_LIMIT = 50;
   const TOKEN_REFRESH_MARGIN_MS = 60 * 1000;
+  const DEFAULT_CONFIG = Object.freeze({
+    url: 'https://dlgamamdhpweomaopwhz.supabase.co',
+    anonKey: 'sb_publishable_GABEcUbTh_MmfWSYHW4CcQ__8xPPyL0'
+  });
 
   const isObj = x => x !== null && typeof x === 'object' && !Array.isArray(x);
   const own = (o, k) => Object.prototype.hasOwnProperty.call(o || {}, k);
@@ -431,11 +435,15 @@ globalThis.AxiomCloudSync = (() => {
     };
   }
 
-  function emptyStore() {
+  function emptyStore(defaultCfg = DEFAULT_CONFIG) {
+    const cfg = defaultCfg && defaultCfg.url && defaultCfg.anonKey
+      ? { url: defaultCfg.url, anonKey: defaultCfg.anonKey }
+      : { url: '', anonKey: '' };
     return {
       version: 1,
       deviceId: `dev-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
-      config: { url: '', anonKey: '' },
+      config: cfg,
+      configDisconnected: false,
       session: null,
       meta: {
         lastSyncedAt: 0,
@@ -444,7 +452,7 @@ globalThis.AxiomCloudSync = (() => {
         localUpdatedAt: 0,
         localDirty: false,
         pendingQueue: [],
-        status: 'local-only',
+        status: cfg.url && cfg.anonKey ? 'signed-out' : 'local-only',
         lastError: ''
       }
     };
@@ -452,6 +460,7 @@ globalThis.AxiomCloudSync = (() => {
 
   function create(options = {}) {
     const storage = options.storage || globalThis.localStorage;
+    const defaultCfg = options.defaultConfig === null ? null : (isObj(options.defaultConfig) ? options.defaultConfig : DEFAULT_CONFIG);
     const fetchImpl = (...args) => {
       const fn = options.fetch || globalThis.fetch;
       if (typeof fn !== 'function') return Promise.reject(new Error('Netzwerkzugriff ist in dieser Umgebung nicht verfügbar.'));
@@ -473,14 +482,19 @@ globalThis.AxiomCloudSync = (() => {
     let inFlightSync = null;
 
     function loadStore() {
-      const base = emptyStore();
+      const base = emptyStore(defaultCfg);
       if (!storage || typeof storage.getItem !== 'function') return base;
       try {
         const raw = storage.getItem(STORAGE_KEY);
         if (!raw) return base;
         const parsed = JSON.parse(raw);
         if (!isObj(parsed)) return base;
-        const cfg = isObj(parsed.config) ? { url: text(parsed.config.url).trim(), anonKey: text(parsed.config.anonKey).trim() } : base.config;
+        const disconnected = parsed.configDisconnected === true;
+        const savedUrl = isObj(parsed.config) ? text(parsed.config.url).trim() : '';
+        const savedKey = isObj(parsed.config) ? text(parsed.config.anonKey).trim() : '';
+        const cfg = (savedUrl && savedKey)
+          ? { url: savedUrl, anonKey: savedKey }
+          : (disconnected ? { url: '', anonKey: '' } : base.config);
         const sess = isObj(parsed.session) && text(parsed.session.accessToken) && text(parsed.session.user?.id)
           ? {
             accessToken: text(parsed.session.accessToken),
@@ -494,6 +508,7 @@ globalThis.AxiomCloudSync = (() => {
           version: 1,
           deviceId: text(parsed.deviceId) || base.deviceId,
           config: cfg,
+          configDisconnected: disconnected,
           session: sess,
           meta: {
             lastSyncedAt: Number.isFinite(m.lastSyncedAt) ? m.lastSyncedAt : 0,
@@ -580,6 +595,7 @@ globalThis.AxiomCloudSync = (() => {
       if (!result.ok) return result;
       const changedUrl = store.config.url && store.config.url !== result.config.url;
       store.config = result.config;
+      store.configDisconnected = false;
       if (changedUrl) {
         store.session = null;
         store.meta.lastSyncedRevision = 0;
@@ -595,6 +611,7 @@ globalThis.AxiomCloudSync = (() => {
 
     function clearConfig() {
       store.config = { url: '', anonKey: '' };
+      store.configDisconnected = true;
       store.session = null;
       store.meta.lastSyncedRevision = 0;
       store.meta.lastSyncedAt = 0;
@@ -1140,7 +1157,7 @@ globalThis.AxiomCloudSync = (() => {
     } else if (!s.signedIn) {
       const host = text(s.url).replace(/^https?:\/\//, '');
       body =
-        `<p class="muted">Verbunden mit <b>${e(host)}</b>. Dein lokaler Spielstand bleibt beim Anmelden erhalten und wird bei Bedarf sicher zusammengeführt.</p>` +
+        `<p class="muted">Synchronisiere deinen Lernstand optional zwischen iPhone, iPad und PC. Ohne Anmeldung bleibt alles 100 % lokal und offline nutzbar.</p>` +
         `<form class="cloud-form" data-cloud-auth-form>` +
           `<label for="cloud-email">E-Mail-Adresse</label>` +
           `<input id="cloud-email" name="email" type="email" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="name@beispiel.de">` +
@@ -1152,7 +1169,7 @@ globalThis.AxiomCloudSync = (() => {
           `</div>` +
           `<button type="button" class="btn secondary" data-action="cloud-magic">Magic-Link per E-Mail senden</button>` +
         `</form>` +
-        `<details class="cloud-details"><summary>Supabase-Verbindung ändern</summary><div class="cloud-details-body">${configFields}</div></details>`;
+        `<details class="cloud-details"><summary>Erweitert: Eigene Supabase-Verbindung (${e(host)})</summary><div class="cloud-details-body">${configFields}</div></details>`;
     } else {
       const syncLine = `Zuletzt synchronisiert: ${e(formatSyncTime(s.lastSyncedAt))}` + (s.lastSyncedRevision ? ` · Rev. ${s.lastSyncedRevision}` : '');
       const pendingLine = s.localDirty || s.pendingCount
@@ -1201,6 +1218,7 @@ globalThis.AxiomCloudSync = (() => {
     STORAGE_KEY,
     TABLE_NAME,
     QUEUE_LIMIT,
+    DEFAULT_CONFIG,
     validateConfig,
     isStarterOnlyState,
     summarizeState,

@@ -178,7 +178,7 @@ test('offline queue, initial sync, conflict detection/resolution, magic-link has
     return jsonRes(404, { message: 'not found' });
   };
 
-  const client = sync.create({ storage, fetch: mockFetch, isOnline: () => online, now: () => clock });
+  const client = sync.create({ storage, fetch: mockFetch, isOnline: () => online, now: () => clock, defaultConfig: null });
   assert.equal(client.getStatus().status, 'local-only');
 
   // Configure & sign in
@@ -259,7 +259,9 @@ test('offline queue, initial sync, conflict detection/resolution, magic-link has
 });
 
 test('existing legacy backups normalize cleanly with economy/inventory and Settings › Datenverwaltung renders Account & Cloud-Sync', () => {
-  const { rpg } = loadSyncModule();
+  const { sync, rpg } = loadSyncModule();
+  assert.equal(sync.DEFAULT_CONFIG.url, 'https://dlgamamdhpweomaopwhz.supabase.co');
+  assert.equal(sync.validateConfig(sync.DEFAULT_CONFIG).ok, true, 'Standard-Konfiguration nutzt gültige HTTPS-URL und öffentlichen Key');
   const migrated = rpg.normalize({ version: 1, map: { course: 'c1' } }, 1000);
   assert.equal(migrated.economy.gold, 0);
   assert.deepEqual(Array.from(migrated.inventory), []);
@@ -269,13 +271,17 @@ test('existing legacy backups normalize cleanly with economy/inventory and Setti
   app.click({ settings: 'data' });
   const markup = app.markup();
   assert.match(markup, /Account &amp; Cloud-Sync/);
-  assert.match(markup, /Nur lokal/);
-  assert.match(markup, /Supabase-Cloud einrichten/);
+  assert.match(markup, /Abgemeldet/);
+  assert.match(markup, /id="cloud-email"/);
+  assert.match(markup, /id="cloud-password"/);
+  assert.match(markup, /data-action="cloud-signin"/);
+  assert.match(markup, /data-action="cloud-signup"/);
+  assert.match(markup, /Erweitert: Eigene Supabase-Verbindung/);
   assert.match(markup, /Lernpaket importieren/);
   assert.match(markup, /Backup exportieren/);
 
   const swText = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
-  assert.match(swText, /axiom-mobile-2026-12-18-v37/);
+  assert.match(swText, /axiom-mobile-2026-12-18-v38/);
   assert.match(swText, /\.\/game\/cloud-sync\.js/);
   assert.match(html, /<script src="game\/cloud-sync\.js"><\/script>/);
   assert.ok(fs.existsSync(path.join(root, 'CLOUD_SYNC_SETUP.md')));
