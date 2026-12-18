@@ -98,7 +98,8 @@ test('map view renders chapter routes and selected place actions from the genera
 });
 
 test('map view exposes actions for the existing learning systems and local assets', () => {
-  assert.match(html, /Weltkarte öffnen/);
+  const learningWorld = fs.readFileSync(path.join(root, 'game', 'learning-world.js'), 'utf8');
+  assert.match(learningWorld, /Weltkarte öffnen/);
   assert.match(html, /AxiomWorldMap\.renderPage/);
   assert.match(html, /openMapLocation\('quiz'\)/);
   assert.match(html, /openMapLocation\('lexicon'\)/);

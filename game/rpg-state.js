@@ -1,6 +1,6 @@
 /* Versioned RPG model and adapters over Axiom's established local learning state. */
 globalThis.AxiomRpgState = (() => {
-  const VERSION = 1, HISTORY_LIMIT = 500;
+  const VERSION = 1, HISTORY_LIMIT = 500, BATTLE_HISTORY_LIMIT = 50;
   const isObject = value => value !== null && typeof value === 'object' && !Array.isArray(value);
   const text = value => typeof value === 'string' ? value : '';
   const cleanId = value => typeof value === 'string' && /^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,120}$/.test(value) && !['__proto__', 'constructor', 'prototype'].includes(value) ? value : '';
@@ -14,6 +14,7 @@ globalThis.AxiomRpgState = (() => {
       learning: { termProgress: {}, chapterProgress: {} },
       answerHistory: [],
       historySequence: 0,
+      battleHistory: [],
       storyProgress: {},
       storySettings: { typewriter: false },
       unlocks: { courses: [], regions: [], locations: [] },
@@ -65,6 +66,19 @@ globalThis.AxiomRpgState = (() => {
       };
     }
     let storySettings = isObject(raw.storySettings) ? raw.storySettings : {};
+    let battleHistory = Array.isArray(raw.battleHistory) ? raw.battleHistory.filter(isObject).slice(-BATTLE_HISTORY_LIMIT).map((entry, index) => ({
+      id: cleanId(entry.id) || `battle-${index}`,
+      boss: cleanId(entry.boss) || 'frostwarden',
+      difficulty: cleanId(entry.difficulty) || 'normal',
+      course: text(entry.course),
+      chapters: Array.isArray(entry.chapters) ? entry.chapters.filter(item => typeof item === 'string').slice(0, 50) : null,
+      outcome: ['hero', 'boss', 'draw', 'retreat'].includes(entry.outcome) ? entry.outcome : 'retreat',
+      heroHp: count(entry.heroHp),
+      heroMaxHp: Math.max(1, count(entry.heroMaxHp) || 100),
+      bossHp: count(entry.bossHp),
+      bossMaxHp: Math.max(1, count(entry.bossMaxHp) || 150),
+      at: Number.isFinite(entry.at) ? entry.at : now
+    })) : [];
     return {
       ...base, version: VERSION,
       map: { course: text(raw.map?.course), region: text(raw.map?.region), location: text(raw.map?.location) },
@@ -74,6 +88,7 @@ globalThis.AxiomRpgState = (() => {
       },
       answerHistory: history,
       historySequence: Math.max(count(raw.historySequence), history.length),
+      battleHistory,
       storyProgress,
       storySettings: { typewriter: storySettings.typewriter === true },
       unlocks: Object.fromEntries(['courses', 'regions', 'locations'].map(key => [key, Array.isArray(lists[key]) ? [...new Set(lists[key].map(cleanId).filter(Boolean))] : []])),
@@ -98,6 +113,28 @@ globalThis.AxiomRpgState = (() => {
     };
     model.answerHistory = [...history, event].slice(-HISTORY_LIMIT);
     model.historySequence = sequence;
+    return model;
+  }
+
+  function recordBattleOutcome(rpg, battle, now = Date.now()) {
+    let model = normalize(rpg, now);
+    if (!isObject(battle) || !['hero', 'boss', 'draw', 'retreat'].includes(battle.outcome)) return model;
+    let id = cleanId(battle.id) || `battle-${now}-${model.battleHistory.length + 1}`;
+    if (model.battleHistory.some(item => item.id === id)) return model;
+    let entry = {
+      id,
+      boss: cleanId(battle.config?.boss) || 'frostwarden',
+      difficulty: cleanId(battle.config?.difficulty) || 'normal',
+      course: text(battle.config?.course),
+      chapters: Array.isArray(battle.config?.chapters) ? battle.config.chapters.filter(item => typeof item === 'string').slice(0, 50) : null,
+      outcome: battle.outcome,
+      heroHp: Math.max(0, Math.round(Number(battle.heroHp) || 0)),
+      heroMaxHp: Math.max(1, Math.round(Number(battle.heroMaxHp) || 100)),
+      bossHp: Math.max(0, Math.round(Number(battle.bossHp) || 0)),
+      bossMaxHp: Math.max(1, Math.round(Number(battle.bossMaxHp) || 150)),
+      at: now
+    };
+    model.battleHistory = [...model.battleHistory, entry].slice(-BATTLE_HISTORY_LIMIT);
     return model;
   }
 
@@ -163,5 +200,5 @@ globalThis.AxiomRpgState = (() => {
     ].map(([id, title, goal]) => ({ id, title, goal, unlocked: !!unlocked[id], unlockedAt: unlocked[id]?.unlockedAt || null }));
   }
 
-  return { VERSION, HISTORY_LIMIT, empty, normalize, recordAnswer, learningProgress, synchronize, achievements };
+  return { VERSION, HISTORY_LIMIT, BATTLE_HISTORY_LIMIT, empty, normalize, recordAnswer, recordBattleOutcome, learningProgress, synchronize, achievements };
 })();

@@ -36,7 +36,8 @@ test('starting another quiz asks before discarding the saved session', () => {
 });
 
 test('dashboard offers resume and the service worker cache is versioned', () => {
-  assert.match(script, /state\.activeQuiz\?button\('Quiz fortsetzen','resume'/);
+  const learningWorld = fs.readFileSync(path.join(__dirname, '..', 'game', 'learning-world.js'), 'utf8');
+  assert.match(learningWorld, /activeQuiz \?[\s\S]*?Quiz fortsetzen','resume'|Quiz fortsetzen', 'resume'/);
   assert.match(script, /case'resume':resumeQuiz\(\);break/);
   assert.match(script, /state\.activeQuiz=clone\(session\);save\(\)/);
   assert.match(script, /button\('Neues Quiz','newquiz'/);
@@ -49,7 +50,7 @@ test('dashboard offers resume and the service worker cache is versioned', () => 
   assert.match(heroHome, /data-action="resume"/);
   assert.match(heroHome, /activeQuiz\s*\?\s*`<div class="hero-terminate-inline"><button class="quiz-end-button" data-action="terminate">/);
   const sw = fs.readFileSync(path.join(__dirname, '..', 'sw.js'), 'utf8');
-  assert.match(sw, /axiom-mobile-2026-12-18-v22/);
+  assert.match(sw, /axiom-mobile-2026-12-18-v23/);
 });
 
 test('pause saves the round and keeps reviews and Hero XP intact', () => {

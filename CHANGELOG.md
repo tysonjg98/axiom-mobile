@@ -2,6 +2,18 @@
 
 Wichtige Änderungen pro veröffentlichter Axiom-Version. Versionsnummern folgen `MAJOR.MINOR.PATCH`.
 
+## 2.11.0 — 18. Dezember 2026
+
+### Zentrale Lernwelt (Phase 3)
+
+- Gestaltet den Reiter **Lernen** über das neue Modul `game/learning-world.js` als zentrale Lernwelt mit drei klar geordneten Bereichen:
+  1. **Dungeon – Kapitel lernen** (ganz oben, prominent mit `320×180`-Pixel-Art-Bühne): leitet dynamisch aus importierten Paketen die Struktur *Vorlesung → Hauptkapitel (Dungeon) → Unterkapitel (Station)* ab, ohne fest codierte Algebra-Voraussetzungen und ohne Inhaltssperren. Jeder Dungeon besitzt einen eigenen Namen, eine passende Umgebung und direkten Zugang zum Kapitelboss; jede Station bietet Fantasy-Geschichte, mathematische Erklärungen (`data-concept`), Lexikon, Kapitelquiz, fällige Wiederholungen sowie getrennt ausgewiesenen Quiz- und Story-Fortschritt (gelesene Geschichten erzeugen keine unbelegte mathematische Beherrschung).
+  2. **Bossarena**: integriert Vorlesungs-, Kapitel-, Boss- und Schwierigkeitsauswahl, direkten Kampfstart, die vollständige Bosskampf-Konfiguration sowie bisherige abgeschlossene Kampfergebnisse (`rpg.battleHistory`, idempotent und abwärtskompatibel zu älteren Backups). Die Kampfmechanik bleibt unverändert.
+  3. **Freies Training**: erhält sämtliche Optionen des Quiz-Konfigurators, ergänzt Schnellzugänge zu fälligen Wiederholungen und zuletzt falsch beantworteten Fragen und bereitet einen optionalen Slot für den zukünftigen *Adventure Mode* (ohne Animationen) vor. Klassische Quizze bleiben jederzeit ohne Bosskampf oder Geschichte nutzbar.
+- Korrigiert zusätzlich in `game/world-map.js` die getrennte Darstellung von Quiz- und Story-Fortschritt, sodass Story-Abschlüsse keine mathematische Kapitelfestigung vorspiegeln.
+- Aktualisiert die sichtbare Appversion auf 2.11.0 und den Service-Worker-Cache auf `axiom-mobile-2026-12-18-v23` (inkl. `./game/learning-world.js`).
+- Alle 111 automatisierten Tests in `tests/*.test.cjs` (inkl. 6 neuer Tests in `tests/learning-world.test.cjs`) bestehen; echte iPhone-/Safari- und Offline-Tests stehen weiterhin auf einem Gerät aus.
+
 ## 2.10.0 — 18. Dezember 2026
 
 ### Hero-Startseite (Phase 2)
