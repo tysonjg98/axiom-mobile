@@ -329,6 +329,27 @@ globalThis.AxiomCloudSync = (() => {
       battleHistory,
       storyProgress,
       storySettings: clone(preferLocal ? (lr.storySettings || rr.storySettings || { typewriter: false }) : (rr.storySettings || lr.storySettings || { typewriter: false })),
+      grimoire: (() => {
+        const merged = {};
+        const le = lr.grimoire?.entries || {}, re = rr.grimoire?.entries || {};
+        for (const gid of new Set([...Object.keys(re), ...Object.keys(le)])) {
+          const a = le[gid], b = re[gid];
+          if (a && !b) merged[gid] = clone(a);
+          else if (b && !a) merged[gid] = clone(b);
+          else if (a && b) {
+            const base = clone(preferLocal ? a : b);
+            const other = preferLocal ? b : a;
+            for (const f of ['title', 'conceptId', 'storyId', 'storyTitle', 'sceneId', 'lecture', 'chapter', 'formula', 'statement', 'proofIdea', 'example', 'pitfall', 'source']) {
+              if (!base[f] && other[f]) base[f] = other[f];
+            }
+            const t1 = Number.isFinite(a.discoveredAt) ? a.discoveredAt : 0;
+            const t2 = Number.isFinite(b.discoveredAt) ? b.discoveredAt : 0;
+            base.discoveredAt = t1 && t2 ? Math.min(t1, t2) : (t1 || t2 || now);
+            merged[gid] = base;
+          }
+        }
+        return { entries: merged };
+      })(),
       economy: {
         gold: Math.max(cleanCount(lr.economy?.gold), cleanCount(rr.economy?.gold), cleanCount(lr.economy?.coins), cleanCount(rr.economy?.coins)),
         coins: Math.max(cleanCount(lr.economy?.gold), cleanCount(rr.economy?.gold), cleanCount(lr.economy?.coins), cleanCount(rr.economy?.coins))

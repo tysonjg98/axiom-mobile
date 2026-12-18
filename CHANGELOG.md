@@ -2,6 +2,15 @@
 
 Wichtige Änderungen pro veröffentlichter Axiom-Version. Versionsnummern folgen `MAJOR.MINOR.PATCH`.
 
+## 2.24.0 — 19. Dezember 2026
+
+### Grimoire (Buch der mathematischen Magie) & Story-Verknüpfung
+
+- **Grimoire-Datenmodell & Kompatibilität (`game/story-system.js`, `game/rpg-state.js`, `game/story-controller.js`, `game/cloud-sync.js`):** Erweitert Story-Szenen optional um `grimoireEntries` (Titel, Formel, Satz/Aussage, Beweisidee, Beispiel, typischer Denkfehler, Quelle, `conceptId`) und extrahiert zusätzlich automatisch Grimoire-Einträge aus bestehenden `lexiconRefs`, `mathematicalExplanation` und `formulas`. Bestehende `axiom-story-v1`-Dateien bleiben ohne Änderung 100 % importierbar. Entdeckte Einträge werden idempotent in `state.rpg.grimoire.entries` gespeichert und bei Backup/Restore sowie Cloud-Sync-Merge erhalten.
+- **Story-Reader-Integration (`game/story-ui.js`, `index.html`):** Zeigt in Szenen mit mathematischen Erkenntnissen eine kompakte Grimoire-Leiste (**„Ins Grimoire eintragen“ / „Im Grimoire öffnen“**), die auf Tipp sauber auf dem iPhone Definition/Satz, Formel, Beweisidee, Beispiel und typischen Denkfehler aufklappt – ohne den Story-Lesefluss zu überladen.
+- **Grimoire-Ansicht im Lexikon & Schnellzugang auf Mein Hero (`index.html`, `game/hero-home.js`):** Ergänzt im **Lexikon** die Ansicht **✦ Grimoire** (durchsuchbare Sammlung aller im Abenteuer entdeckten Sätze, Runen/Begriffe und Formeln mit Direktlinks zu Lexikon und Geschichte) sowie einen `✦ Grimoire`-Schnellzugriff auf `Mein Hero`. **Alle Lexikon-Begriffe bleiben unter „Alle Begriffe“ jederzeit frei zugänglich.**
+- Aktualisiert Tests (`tests/story-system.test.cjs`, `tests/learning-packages.test.cjs` u. a.), Appversion (`2.24.0`), Service-Worker-Cache (`axiom-mobile-2026-12-18-v47`), `README.md` und `PROJECT_STATUS.md`.
+
 ## 2.23.0 — 18. Dezember 2026
 
 ### Münz-Währung (`coins`), automatische Münz-Belohnungen, Bosskampf-Tränke & erweiterte Trophäen-Logik

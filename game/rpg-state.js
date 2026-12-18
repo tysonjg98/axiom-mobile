@@ -17,6 +17,7 @@ globalThis.AxiomRpgState = (() => {
       battleHistory: [],
       storyProgress: {},
       storySettings: { typewriter: false },
+      grimoire: { entries: {} },
       economy: { gold: 0, coins: 0 },
       inventory: [],
       loadout: { weapon: 'blade-standard', title: '' },
@@ -70,6 +71,31 @@ globalThis.AxiomRpgState = (() => {
       };
     }
     let storySettings = isObject(raw.storySettings) ? raw.storySettings : {};
+    let grimoireEntries = {};
+    if (isObject(raw.grimoire?.entries)) {
+      for (const [key, entry] of Object.entries(raw.grimoire.entries)) {
+        let id = cleanId(key);
+        if (!id || !isObject(entry)) continue;
+        grimoireEntries[id] = {
+          id,
+          kind: ['grimoire', 'concept', 'scene'].includes(entry.kind) ? entry.kind : 'concept',
+          title: text(entry.title).slice(0, 140) || id,
+          conceptId: cleanId(entry.conceptId),
+          storyId: cleanId(entry.storyId),
+          storyTitle: text(entry.storyTitle).slice(0, 140),
+          sceneId: cleanId(entry.sceneId),
+          lecture: text(entry.lecture).slice(0, 120),
+          chapter: text(entry.chapter).slice(0, 140),
+          formula: text(entry.formula).slice(0, 500),
+          statement: text(entry.statement).slice(0, 1000),
+          proofIdea: text(entry.proofIdea).slice(0, 1000),
+          example: text(entry.example).slice(0, 1000),
+          pitfall: text(entry.pitfall).slice(0, 1000),
+          source: text(entry.source).slice(0, 240),
+          discoveredAt: Number.isFinite(entry.discoveredAt) ? entry.discoveredAt : now
+        };
+      }
+    }
     let rawCoins = isObject(raw.economy) ? Math.max(count(raw.economy.coins), count(raw.economy.gold)) : 0;
     let economy = { gold: rawCoins, coins: rawCoins };
     let inventory = Array.isArray(raw.inventory) ? raw.inventory.filter(isObject).slice(0, 200).map(item => {
@@ -107,6 +133,7 @@ globalThis.AxiomRpgState = (() => {
       battleHistory,
       storyProgress,
       storySettings: { typewriter: storySettings.typewriter === true },
+      grimoire: { entries: grimoireEntries },
       economy,
       inventory,
       loadout,
@@ -237,5 +264,42 @@ globalThis.AxiomRpgState = (() => {
     ].map(([id, title, goal]) => ({ id, title, goal, unlocked: !!unlocked[id], unlockedAt: unlocked[id]?.unlockedAt || null }));
   }
 
-  return { VERSION, HISTORY_LIMIT, BATTLE_HISTORY_LIMIT, empty, normalize, recordAnswer, recordBattleOutcome, learningProgress, synchronize, achievements };
+  function recordGrimoireEntries(rpg, incoming = [], now = Date.now()) {
+    let model = normalize(rpg, now);
+    let added = 0;
+    for (const raw of Array.isArray(incoming) ? incoming : []) {
+      if (!isObject(raw)) continue;
+      let id = cleanId(raw.id);
+      if (!id) continue;
+      let existing = model.grimoire.entries[id];
+      if (!existing) {
+        added++;
+        model.grimoire.entries[id] = {
+          id,
+          kind: ['grimoire', 'concept', 'scene'].includes(raw.kind) ? raw.kind : 'concept',
+          title: text(raw.title).slice(0, 140) || id,
+          conceptId: cleanId(raw.conceptId),
+          storyId: cleanId(raw.storyId),
+          storyTitle: text(raw.storyTitle).slice(0, 140),
+          sceneId: cleanId(raw.sceneId),
+          lecture: text(raw.lecture).slice(0, 120),
+          chapter: text(raw.chapter).slice(0, 140),
+          formula: text(raw.formula).slice(0, 500),
+          statement: text(raw.statement).slice(0, 1000),
+          proofIdea: text(raw.proofIdea).slice(0, 1000),
+          example: text(raw.example).slice(0, 1000),
+          pitfall: text(raw.pitfall).slice(0, 1000),
+          source: text(raw.source).slice(0, 240),
+          discoveredAt: Number.isFinite(raw.discoveredAt) ? raw.discoveredAt : now
+        };
+      } else {
+        for (const field of ['title', 'conceptId', 'storyId', 'storyTitle', 'sceneId', 'lecture', 'chapter', 'formula', 'statement', 'proofIdea', 'example', 'pitfall', 'source']) {
+          if (!existing[field] && text(raw[field])) existing[field] = text(raw[field]);
+        }
+      }
+    }
+    return { rpg: model, added };
+  }
+
+  return { VERSION, HISTORY_LIMIT, BATTLE_HISTORY_LIMIT, empty, normalize, recordAnswer, recordBattleOutcome, recordGrimoireEntries, learningProgress, synchronize, achievements };
 })();

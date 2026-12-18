@@ -59,6 +59,7 @@ globalThis.AxiomStorySystem = (() => {
           ...(scene.source !== undefined ? { source: scene.source } : {}),
           ...(scene.lexiconRefs || scene.lexicon_refs ? { lexiconRefs: scene.lexiconRefs || scene.lexicon_refs } : {}),
           ...(scene.quizRefs || scene.quiz_refs ? { quizRefs: scene.quizRefs || scene.quiz_refs } : {}),
+          ...(scene.grimoireEntries || scene.grimoire_entries ? { grimoireEntries: scene.grimoireEntries || scene.grimoire_entries } : {}),
           ...(questions.length ? { questions } : {})
         };
       }),
@@ -118,6 +119,18 @@ globalThis.AxiomStorySystem = (() => {
         assert(Array.isArray(scene[field]), `Feld ${field} muss eine Liste sein.`);
         if (field === 'formulas') assert(scene[field].every(text), `Formeln in Szene ${scene.id} müssen Text enthalten.`);
         else assert(scene[field].every(id => ID.test(id || '')), `Ungültiger Verweis in ${field} der Szene ${scene.id}.`);
+      }
+      if (scene.grimoireEntries !== undefined) {
+        assert(Array.isArray(scene.grimoireEntries) && scene.grimoireEntries.length <= 10, `Ungültige Grimoire-Einträge in Szene ${scene.id}.`);
+        const entryIds = new Set();
+        for (const entry of scene.grimoireEntries) {
+          assert(isObject(entry) && ID.test(entry.id || '') && !entryIds.has(entry.id) && text(entry.title), `Ungültiger Grimoire-Eintrag in Szene ${scene.id}.`);
+          entryIds.add(entry.id);
+          if (entry.conceptId !== undefined) assert(ID.test(entry.conceptId), `Ungültiger Begriffsverweis in Grimoire-Eintrag ${entry.id}.`);
+          for (const field of ['formula', 'statement', 'proofIdea', 'example', 'pitfall', 'source']) {
+            if (entry[field] !== undefined) assert(text(entry[field]), `Feld ${field} in Grimoire-Eintrag ${entry.id} muss Text enthalten.`);
+          }
+        }
       }
       if (scene.questions !== undefined) {
         assert(Array.isArray(scene.questions) && scene.questions.length <= 20, `Ungültige Verständnisfragen in Szene ${scene.id}.`);
@@ -263,5 +276,70 @@ globalThis.AxiomStorySystem = (() => {
     return Object.values(stories || {}).filter(story => story.lecture === lecture && names.has(story.chapter)).sort((a, b) => a.title.localeCompare(b.title, 'de'));
   }
 
-  return { STORY_FORMAT, validateStory, normalizeStory, normalizeStories, importStories, importDocument, isStoryDocument, emptyProgress, normalizeProgress, visit, pause, answer, complete, storiesForLocation };
+  function extractSceneGrimoireEntries(story, scene, concepts = {}) {
+    if (!isObject(story) || !isObject(scene)) return [];
+    const results = [];
+    const coveredConcepts = new Set();
+    const baseMeta = {
+      storyId: story.id || '',
+      storyTitle: story.title || '',
+      sceneId: scene.id || '',
+      lecture: story.lecture || '',
+      chapter: story.chapter || ''
+    };
+    for (const entry of Array.isArray(scene.grimoireEntries) ? scene.grimoireEntries : []) {
+      if (!isObject(entry) || !ID.test(entry.id || '') || !text(entry.title)) continue;
+      const conceptId = ID.test(entry.conceptId || '') ? entry.conceptId : '';
+      const linked = conceptId && isObject(concepts) ? concepts[conceptId] : null;
+      if (conceptId) coveredConcepts.add(conceptId);
+      results.push({
+        ...baseMeta,
+        id: entry.id,
+        kind: 'grimoire',
+        title: entry.title.trim(),
+        conceptId,
+        formula: text(entry.formula) ? entry.formula.trim() : ((scene.formulas || []).join('\n') || ''),
+        statement: text(entry.statement) ? entry.statement.trim() : (linked?.definition || (text(scene.mathematicalExplanation) ? scene.mathematicalExplanation.trim() : '')),
+        proofIdea: text(entry.proofIdea) ? entry.proofIdea.trim() : (linked?.intuition || ''),
+        example: text(entry.example) ? entry.example.trim() : (linked?.example || (text(scene.application) ? scene.application.trim() : '')),
+        pitfall: text(entry.pitfall) ? entry.pitfall.trim() : (linked?.pitfall || ''),
+        source: text(entry.source) ? entry.source.trim() : (linked?.source || (text(scene.source) ? scene.source.trim() : ''))
+      });
+    }
+    for (const refId of Array.isArray(scene.lexiconRefs) ? scene.lexiconRefs : []) {
+      if (!ID.test(refId || '') || coveredConcepts.has(refId)) continue;
+      const linked = isObject(concepts) ? concepts[refId] : null;
+      results.push({
+        ...baseMeta,
+        id: `concept:${refId}`,
+        kind: 'concept',
+        title: linked?.title || refId,
+        conceptId: refId,
+        formula: (scene.formulas || []).join('\n') || '',
+        statement: linked?.definition || (text(scene.mathematicalExplanation) ? scene.mathematicalExplanation.trim() : ''),
+        proofIdea: linked?.intuition || '',
+        example: linked?.example || (text(scene.application) ? scene.application.trim() : ''),
+        pitfall: linked?.pitfall || '',
+        source: linked?.source || (text(scene.source) ? scene.source.trim() : '')
+      });
+    }
+    if (!results.length && (text(scene.mathematicalExplanation) || (Array.isArray(scene.formulas) && scene.formulas.length))) {
+      results.push({
+        ...baseMeta,
+        id: `scene:${story.id}:${scene.id}`,
+        kind: 'scene',
+        title: text(scene.title) ? scene.title.trim() : (story.title || scene.id),
+        conceptId: '',
+        formula: (scene.formulas || []).join('\n') || '',
+        statement: text(scene.mathematicalExplanation) ? scene.mathematicalExplanation.trim() : '',
+        proofIdea: '',
+        example: text(scene.application) ? scene.application.trim() : '',
+        pitfall: '',
+        source: text(scene.source) ? scene.source.trim() : ''
+      });
+    }
+    return results;
+  }
+
+  return { STORY_FORMAT, validateStory, normalizeStory, normalizeStories, importStories, importDocument, isStoryDocument, emptyProgress, normalizeProgress, visit, pause, answer, complete, storiesForLocation, extractSceneGrimoireEntries };
 })();

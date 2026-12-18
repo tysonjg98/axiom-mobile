@@ -388,12 +388,12 @@ test('settings page is separate from Hero; all versioned tracks are cached for o
   const { manager } = audioApi();
   const serviceWorker = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
   const app = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-  assert.match(serviceWorker, /axiom-mobile-2026-12-18-v46/);
-  assert.match(app, /APP_VERSION='2\.23\.0'/);
+  assert.match(serviceWorker, /axiom-mobile-2026-12-18-v47/);
+  assert.match(app, /APP_VERSION='2\.24\.0'/);
   assert.match(app, /data-tab="settings"/);
   assert.match(app, /function settingsPage\(\)/);
   assert.match(app, /settingsReturnScroll=window.scrollY;settingsOpen=true/);
-  const openIndex = app.indexOf('function openSettingsTab()'), closeIndex = app.indexOf('function openLexicon()', openIndex);
+  const openIndex = app.indexOf('function openSettingsTab()'), closeIndex = app.indexOf('function openLexicon(', openIndex);
   const openHandler = app.slice(openIndex, closeIndex);
   assert.doesNotMatch(openHandler, /\b(?:tab|session|activeQuiz)\s*=/, 'opening settings does not pause or replace an active quiz');
   assert.ok(app.includes('settingsOpen=false;void audioManager.stopPreview();render();window.scrollTo(0,settingsReturnScroll)'));

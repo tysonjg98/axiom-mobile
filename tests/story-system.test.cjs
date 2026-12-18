@@ -163,3 +163,76 @@ function systemSafeStory(story) {
   const { system } = api();
   return system.validateStory(story) === story;
 }
+
+test('Grimoire discovers entries idempotently from lexiconRefs and optional grimoireEntries, renders formal drawer in reader and tab in Lexikon without locking content', () => {
+  const { createApp } = require('./support/app-harness.cjs');
+  const { system } = api();
+
+  // 1. Optional grimoireEntries validate cleanly while existing stories without them stay valid
+  assert.equal(systemSafeStory(sample), true, 'bestehende Story ohne grimoireEntries bleibt 100 % gültig');
+  const richStory = {
+    ...sample,
+    id: 'grimoire-rich-story',
+    scenes: [{
+      ...sample.scenes[0],
+      grimoireEntries: [{
+        id: 'rune-normalteiler',
+        title: 'Rune des Normalteilers',
+        conceptId: 'normal',
+        formula: 'gN = Ng ∀g ∈ G',
+        statement: 'Links- und Rechtsnebenklassen stimmen überein.',
+        proofIdea: 'Konjugation mit g und g⁻¹ liefert Gleichheit.',
+        example: 'Jede Untergruppe abelscher Gruppen ist normal.',
+        pitfall: 'Verlangt kein elementweises Kommutieren.',
+        source: 'Def. 2.4.1, S. 35'
+      }]
+    }]
+  };
+  assert.equal(system.validateStory(richStory), richStory);
+  assert.throws(() => system.validateStory({ ...richStory, scenes: [{ ...richStory.scenes[0], grimoireEntries: [{ id: 'bad id', title: 'X' }] }] }), /Grimoire-Eintrag/);
+
+  // 2. End-to-end Grimoire discovery in Story Reader + Lexikon Grimoire view + idempotency
+  const app = createApp();
+  app.context.__story = sample;
+  app.run('state.stories=AxiomStorySystem.importDocument(__story,state.stories).stories;save(state,true)');
+  app.run(`openStory(${JSON.stringify(sample.id)})`);
+
+  // Before toggling: atmospheric Grimoire bar invites entry, formal drawer closed
+  let markup = app.markup();
+  assert.match(markup, /story-grimoire-bar/);
+  assert.match(markup, /Ins Grimoire eintragen/);
+  assert.doesNotMatch(markup, /class="story-grimoire-panel"/);
+
+  // Clicking "Ins Grimoire eintragen" records entry and opens formal Definition/Satz/Beispiel/Denkfehler
+  app.click({ action: 'story-grimoire-toggle' });
+  markup = app.markup();
+  assert.match(markup, /class="story-grimoire-panel"/);
+  assert.match(markup, /Im Abenteuer entdeckt/);
+  assert.match(markup, /Definition \/ Satz/);
+  assert.match(markup, /Typischer Denkfehler/);
+  assert.match(markup, /Normalteiler/);
+  const discoveredBefore = app.get("state.rpg.grimoire.entries['concept:normal'].discoveredAt");
+  assert.ok(discoveredBefore > 0);
+
+  // Idempotency: re-discovering the same scene does not duplicate or overwrite discoveredAt
+  const secondResult = app.get(`AxiomStoryController.discoverGrimoire(state, ${JSON.stringify(sample.id)}, 'gate', ${discoveredBefore + 5000})`);
+  assert.equal(secondResult.added, 0, 'Grimoire-Entdeckung ist idempotent');
+  assert.equal(app.get("state.rpg.grimoire.entries['concept:normal'].discoveredAt"), discoveredBefore);
+
+  // Open full Grimoire tab inside Lexikon (all concepts remain freely accessible under "Alle Begriffe")
+  app.click({ action: 'grimoire-open' });
+  assert.equal(app.get('tab'), 'learn');
+  assert.equal(app.get('learnView'), 'lexicon');
+  assert.equal(app.get('lexiconMode'), 'grimoire');
+  markup = app.markup();
+  assert.match(markup, /Buch der mathematischen Magie/);
+  assert.match(markup, /data-grimoire-card="concept:normal"/);
+  assert.match(markup, /Im Lexikon öffnen/);
+  assert.match(markup, /Zur Geschichte/);
+
+  // Switching to "Alle Begriffe" shows all 10 concepts freely with Grimoire discovery badge
+  app.click({ lexiconMode: 'all' });
+  assert.equal(app.get('lexiconMode'), 'all');
+  assert.match(app.markup(), /Alle Begriffe \(10\)/, 'keine Inhaltssperren im Lexikon');
+  assert.match(app.markup(), /✦ Grimoire/);
+});

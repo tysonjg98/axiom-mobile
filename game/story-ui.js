@@ -36,6 +36,46 @@ globalThis.AxiomStoryUI = (() => {
       const concept = app.state.concepts[id];
       return concept ? `<button class="smallbtn" data-story-concept="${app.esc(id)}">Lexikon: ${app.esc(concept.title)}</button>` : `<span class="chip">Lexikonverweis folgt: ${app.esc(id)}</span>`;
     }).join('');
+    const grimoireEntries = globalThis.AxiomStorySystem?.extractSceneGrimoireEntries
+      ? AxiomStorySystem.extractSceneGrimoireEntries(story, scene, app.state.concepts || {})
+      : [];
+    const discoveredMap = app.state.rpg?.grimoire?.entries || {};
+    const allDiscovered = grimoireEntries.length > 0 && grimoireEntries.every(entry => !!discoveredMap[entry.id]);
+    const grimoireOpen = !!app.grimoireOpen;
+    const grimoirePanel = grimoireOpen && grimoireEntries.length
+      ? `<section class="story-grimoire-panel" aria-label="Grimoire-Einträge dieser Szene">` +
+          grimoireEntries.map(entry => {
+            const linked = entry.conceptId ? app.state.concepts?.[entry.conceptId] : null;
+            const statement = entry.statement || linked?.definition || '';
+            const proofIdea = entry.proofIdea || linked?.intuition || '';
+            const example = entry.example || linked?.example || '';
+            const pitfall = entry.pitfall || linked?.pitfall || '';
+            const sourceText = entry.source || linked?.source || '';
+            return `<article class="story-grimoire-entry" data-grimoire-entry="${app.esc(entry.id)}">` +
+              `<div class="row"><b>✦ ${app.esc(entry.title)}</b><span class="chip grimoire-discovered-chip">Im Abenteuer entdeckt</span></div>` +
+              (entry.formula ? `<pre class="story-formula"><code>${app.esc(entry.formula)}</code></pre>` : '') +
+              (statement ? `<div class="story-grimoire-block"><small>Definition / Satz</small><p>${app.esc(statement)}</p></div>` : '') +
+              (proofIdea ? `<div class="story-grimoire-block"><small>Beweisidee / Intuition</small><p>${app.esc(proofIdea)}</p></div>` : '') +
+              (example ? `<div class="story-grimoire-block"><small>Beispiel</small><p>${app.esc(example)}</p></div>` : '') +
+              (pitfall ? `<div class="story-grimoire-block is-pitfall"><small>Typischer Denkfehler</small><p>${app.esc(pitfall)}</p></div>` : '') +
+              (sourceText ? `<small class="story-source">Quelle: ${app.esc(sourceText)}</small>` : '') +
+              `<div class="story-grimoire-links">` +
+                (linked ? `<button class="smallbtn" data-story-concept="${app.esc(linked.id)}">Im Lexikon öffnen</button>` : '') +
+                `<button class="smallbtn" data-action="grimoire-open">Gesamtes Grimoire</button>` +
+              `</div>` +
+            `</article>`;
+          }).join('') +
+        `</section>`
+      : '';
+    const grimoireBar = grimoireEntries.length
+      ? `<div class="story-grimoire-bar ${allDiscovered ? 'is-discovered' : ''}">` +
+          `<div class="story-grimoire-bar-copy">` +
+            `<span class="eyebrow grimoire-eyebrow">Grimoire · Buch der mathematischen Magie</span>` +
+            `<b>${allDiscovered ? 'Im Grimoire verzeichnet' : `${grimoireEntries.length} ${grimoireEntries.length === 1 ? 'Erkenntnis' : 'Erkenntnisse'} bereit`}</b>` +
+          `</div>` +
+          `<button class="smallbtn grimoire-toggle-btn" data-action="story-grimoire-toggle" aria-expanded="${grimoireOpen}">${grimoireOpen ? 'Grimoire schließen' : (allDiscovered ? 'Im Grimoire öffnen' : 'Ins Grimoire eintragen')}</button>` +
+        `</div>${grimoirePanel}`
+      : '';
     const quizRefs = (scene.quizRefs || []).map(id => {
       const question = app.state.questions[id];
       return question ? `<article class="story-question-ref"><b>Weiterlernen</b><p>${app.esc(question.question)}</p><small>${app.esc(question.chapter)} · ${app.esc(question.category)}</small><button class="smallbtn" data-story-train="${app.esc(id)}">Im Quiz trainieren</button></article>` : `<span class="chip">Quizfrage folgt: ${app.esc(id)}</span>`;
@@ -52,7 +92,7 @@ globalThis.AxiomStoryUI = (() => {
     const rewards = completed && story.rewards?.length ? `<section class="story-reward"><b>Geschichte abgeschlossen</b>${story.rewards.map(reward => `<p>${app.esc(reward.label)}</p>`).join('')}</section>` : completed ? `<section class="story-reward"><b>Geschichte abgeschlossen</b></section>` : '';
     const next = index < story.scenes.length - 1 ? `<button class="btn" data-action="story-next">Nächste Szene</button>` : completed ? `<button class="btn" data-action="story-restart">Geschichte erneut lesen</button>` : `<button class="btn" data-action="story-complete">Geschichte abschließen</button>`;
     app.view.innerHTML = app.title('Die Chroniken der Algebra', story.title, `${story.lecture} · ${story.chapter} · Version ${story.version}`) +
-      `<section class="card story-reader"><p class="muted">${app.esc(story.description)}</p>${scene.title ? `<h2 class="story-scene-title">${app.esc(scene.title)}</h2>` : ''}<div class="story-canvas-frame" data-story-anim="${app.esc(storyAnim.id || 'idle')}"><canvas id="story-canvas" width="320" height="180" aria-label="Pixel-Art-Szene ${index + 1}: ${app.esc(scene.title || story.title)}"></canvas><span class="story-scene-label">Szene ${index + 1} / ${story.scenes.length}</span></div><div class="story-progress" role="progressbar" aria-label="Storyfortschritt" aria-valuemin="0" aria-valuemax="${story.scenes.length}" aria-valuenow="${progress.visitedSceneIds.length}"><span style="width:${Math.round(progress.visitedSceneIds.length / story.scenes.length * 100)}%"></span></div>${narration}${dialogue}${math}${formulas}${application}${source}${concepts ? `<div class="story-reference-list">${concepts}</div>` : ''}${quizRefs ? `<section class="story-quiz-refs"><h3>Fragen aus dem Lernpaket</h3>${quizRefs}</section>` : ''}${questions ? `<section class="story-checkpoints">${questions}</section>` : ''}${rewards}<div class="story-options"><label class="story-typewriter-toggle"><input type="checkbox" data-story-setting="typewriter" ${app.typewriter ? 'checked' : ''}><span>Schreibmaschineneffekt</span></label>${scenePicker}</div><div class="story-navigation">${index > 0 ? `<button class="btn secondary" data-action="story-prev">Vorherige Szene</button>` : '<span></span>'}${next}</div>${!completed ? app.button('Pausieren und zur Weltkarte', 'story-pause', 'smallbtn') : app.button('Zur Weltkarte', 'story-back', 'smallbtn')}</section>`;
+      `<section class="card story-reader"><p class="muted">${app.esc(story.description)}</p>${scene.title ? `<h2 class="story-scene-title">${app.esc(scene.title)}</h2>` : ''}<div class="story-canvas-frame" data-story-anim="${app.esc(storyAnim.id || 'idle')}"><canvas id="story-canvas" width="320" height="180" aria-label="Pixel-Art-Szene ${index + 1}: ${app.esc(scene.title || story.title)}"></canvas><span class="story-scene-label">Szene ${index + 1} / ${story.scenes.length}</span></div><div class="story-progress" role="progressbar" aria-label="Storyfortschritt" aria-valuemin="0" aria-valuemax="${story.scenes.length}" aria-valuenow="${progress.visitedSceneIds.length}"><span style="width:${Math.round(progress.visitedSceneIds.length / story.scenes.length * 100)}%"></span></div>${narration}${dialogue}${grimoireBar}${math}${formulas}${application}${source}${concepts ? `<div class="story-reference-list">${concepts}</div>` : ''}${quizRefs ? `<section class="story-quiz-refs"><h3>Fragen aus dem Lernpaket</h3>${quizRefs}</section>` : ''}${questions ? `<section class="story-checkpoints">${questions}</section>` : ''}${rewards}<div class="story-options"><label class="story-typewriter-toggle"><input type="checkbox" data-story-setting="typewriter" ${app.typewriter ? 'checked' : ''}><span>Schreibmaschineneffekt</span></label>${scenePicker}</div><div class="story-navigation">${index > 0 ? `<button class="btn secondary" data-action="story-prev">Vorherige Szene</button>` : '<span></span>'}${next}</div>${!completed ? app.button('Pausieren und zur Weltkarte', 'story-pause', 'smallbtn') : app.button('Zur Weltkarte', 'story-back', 'smallbtn')}</section>`;
     app.mount(app.$('#story-canvas'), { scene: 'story', world: app.world, backgroundId: scene.backgroundId, cast, level: app.level, stage: app.stage, storyAnim, animate: app.animations });
   }
 

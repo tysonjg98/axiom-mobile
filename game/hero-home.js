@@ -301,6 +301,7 @@ globalThis.AxiomHeroHome = (() => {
       ? `<button class="btn hero-adventure-cta" data-action="resume">${app.esc(adventure.ctaLabel)}</button>`
       : `<button class="btn hero-adventure-cta" data-action="${app.esc(adventure.action)}">${app.esc(adventure.ctaLabel)}</button>`;
 
+    const grimoireCount = Object.keys(rpg.grimoire?.entries || {}).length;
     const lookBarHtml = rpgApi
       ? `<div class="hero-look-bar" role="group" aria-label="Waffen- und Look-Schnellauswahl">` +
           weapons.map(item => {
@@ -312,6 +313,7 @@ globalThis.AxiomHeroHome = (() => {
             return `<button type="button" class="hero-look-pill is-title ${active ? 'is-active' : ''}" data-equip-title="${app.esc(item.id)}" aria-pressed="${active}"><span aria-hidden="true">${app.esc(item.icon)}</span>${app.esc(item.name)}</button>`;
           }).join('') +
           `<button type="button" class="hero-look-pill is-shop" data-action="hero-shop-open">+ Shop</button>` +
+          `<button type="button" class="hero-look-pill is-grimoire" data-action="grimoire-open">✦ Grimoire (${grimoireCount})</button>` +
         `</div>`
       : '';
 

@@ -43,7 +43,7 @@ test('app JavaScript, starter data and embedded starter stay in sync', () => {
   new vm.Script(appScript);
   const serviceWorker = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
   new vm.Script(serviceWorker);
-  assert.match(serviceWorker, /axiom-mobile-2026-12-18-v46/);
+  assert.match(serviceWorker, /axiom-mobile-2026-12-18-v47/);
   const embedded = JSON.parse(html.match(/<script id="starter" type="application\/json">([\s\S]*?)<\/script>/)[1]);
   assert.equal(embedded.version, starter.version);
   assert.deepEqual(embedded.concepts.map(x => x.id), starter.concepts.map(x => x.id));
@@ -379,8 +379,9 @@ test('coins, unlocked shop items, loadout, potions, daily quests and trophies ro
   assert.equal(legacy.rpg.loadout.weapon, 'blade-standard');
   assert.equal(legacy.rpg.loadout.title, '');
   assert.equal(legacy.rpg.dailyQuests.totalClaimed, 0);
+  assert.deepEqual(Object.keys(legacy.rpg.grimoire.entries), [], 'Alt-Backup ohne Grimoire erhält leeres Grimoire');
 
-  // Full RPG backup round-trip preserves coins, items, potions, loadout, dailyQuests and trophies
+  // Full RPG backup round-trip preserves coins, items, potions, loadout, dailyQuests, grimoire and trophies
   const enriched = JSON.parse(JSON.stringify(legacy));
   enriched.hero.coins = 145;
   enriched.rpg.economy = { gold: 145, coins: 145 };
@@ -391,6 +392,7 @@ test('coins, unlocked shop items, loadout, potions, daily quests and trophies ro
   ];
   enriched.rpg.loadout = { weapon: 'blade-crystal', title: 'title-pioneer' };
   enriched.rpg.dailyQuests = { date: '2026-12-18', claimed: ['daily-5-correct'], totalClaimed: 4 };
+  enriched.rpg.grimoire = { entries: { 'concept:normal': { id: 'concept:normal', kind: 'concept', title: 'Normalteiler', conceptId: 'normal', storyId: 's1', formula: 'gN = Ng', discoveredAt: 1500 } } };
   enriched.rpg.achievements = { 'combo-10': { unlockedAt: 2000 }, 'daily-quest-master': { unlockedAt: 2100 } };
 
   const restored = a.validBackup(enriched);
@@ -402,6 +404,8 @@ test('coins, unlocked shop items, loadout, potions, daily quests and trophies ro
   assert.equal(restored.rpg.loadout.weapon, 'blade-crystal');
   assert.equal(restored.rpg.loadout.title, 'title-pioneer');
   assert.equal(restored.rpg.dailyQuests.totalClaimed, 4);
+  assert.equal(restored.rpg.grimoire.entries['concept:normal'].title, 'Normalteiler');
+  assert.equal(restored.rpg.grimoire.entries['concept:normal'].discoveredAt, 1500);
   assert.equal(restored.rpg.achievements['combo-10'].unlockedAt, 2000);
   assert.equal(restored.rpg.achievements['daily-quest-master'].unlockedAt, 2100);
 });
