@@ -2,6 +2,13 @@
 
 Wichtige Änderungen pro veröffentlichter Axiom-Version. Versionsnummern folgen `MAJOR.MINOR.PATCH`.
 
+## 2.14.2 — 18. Dezember 2026
+
+### Story-Reader: Sticky-Szene beim Scrollen
+
+- Fixiert den Story-Canvas (`.story-canvas-frame`) oben im Story-Reader per `position: sticky` (mit `env(safe-area-inset-top)`, `z-index: 4`, kompakten mobilen Höhen bis `118px`, `object-position: center 75%` und dezentem Rahmen/Schatten), sodass der animierte Hero beim Runterscrollen zu Text und Verständnisfragen auf dem iPhone sichtbar bleibt.
+- Aktualisiert Tests (`tests/hero-sprites.test.cjs`), Appversion (`2.14.2`), Service-Worker-Cache (`axiom-mobile-2026-12-18-v32`) und `PROJECT_STATUS.md`.
+
 ## 2.14.1 — 18. Dezember 2026
 
 ### Story-Reader: Lebendige Hero-Animationen

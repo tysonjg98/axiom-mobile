@@ -275,6 +275,7 @@ test('story reader animates Hero on scene transitions (walk), comprehension answ
   app.run(`openStory(${JSON.stringify(storyId)})`);
   assert.equal(app.get('storyAnim.id'), 'walk', 'Szenenstart spielt kurzen Walk-In');
   assert.match(app.markup(), /data-story-anim="walk"/);
+  assert.match(html, /\.story-canvas-frame\{[^}]*position:sticky/, 'Story-Canvas ist beim Scrollen oben fixiert');
 
   // Move to a scene with a comprehension question
   const qSceneIdx = storyExample.scenes.findIndex(s => Array.isArray(s.questions) && s.questions.length > 0);
