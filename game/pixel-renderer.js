@@ -120,10 +120,18 @@ globalThis.AxiomPixelGame = (() => {
     }else if(quizScene){
       let p=A.worlds[world]||A.worlds.frostpeak,cx=148,foot=144,qa=options.quizAnim||{},animId=qa.id||'from-idle',elapsed=animate?(qa.startedAt?Math.max(0,Date.now()-qa.startedAt):t):0;
       let S=globalThis.AxiomHeroSprites,walking=animId==='walk'||animId==='from-idle'||animId==='fromIdle';
-      if(walking&&animate){let scroll=Math.floor(t*.045)%32;for(let x=-32;x<W+32;x+=32){rect(c,x-scroll,foot-2,14,2,p.light,.35);rect(c,x-scroll+16,foot+3,6,2,p.accent,.32)}}
-      rect(c,cx-24,foot-1,48,3,'#0c1421',.45);
+      if(walking&&animate){
+        let farScroll=Math.floor(t*.02)%64,nearScroll=Math.floor(t*.065)%32;
+        for(let x=-64;x<W+64;x+=64){rect(c,x-farScroll,126,6,14,p.far,.45);rect(c,x-farScroll+2,122,2,4,p.accent,.5)}
+        for(let x=-32;x<W+32;x+=32){rect(c,x-nearScroll,foot-2,16,2,p.light,.5);rect(c,x-nearScroll+18,foot+3,8,2,p.accent,.48);rect(c,x-nearScroll+6,foot+8,5,2,p.near,.55)}
+        for(let d=0;d<3;d++){let phase=(t*.012+d*.33)%1,dx=cx-16-Math.round(phase*26),dy=foot-2-Math.round(Math.sin(phase*Math.PI)*5);rect(c,dx,dy,3,2,p.light,.55*(1-phase))}
+      }
+      let resolvedSpec=S?.resolveAnimation?S.resolveAnimation(animId,{level,requireLoaded:false}):null;
+      let walkBounce=walking&&animate&&resolvedSpec&&resolvedSpec.id==='idle'?Math.round(Math.abs(Math.sin(t*.011))*-3.5):0;
+      let walkSway=walking&&animate&&resolvedSpec&&resolvedSpec.id==='idle'?Math.round(Math.sin(t*.0055)*2):0;
+      rect(c,cx-24+walkSway,foot-1,48,3,'#0c1421',.45);
       let heroSheet=resolveSpriteFrame('hero',animId,t,{stage,animate});
-      let drawn=heroSheet?drawSpriteSheet(c,heroSheet,cx,foot,false):drawHeroAsset(c,animId,elapsed,cx,foot,{level,animate,faceRight:true,repeatCount:qa.repeatCount});
+      let drawn=heroSheet?drawSpriteSheet(c,heroSheet,cx+walkSway,foot+walkBounce,false):drawHeroAsset(c,animId,elapsed,cx+walkSway,foot+walkBounce,{level,animate,faceRight:true,repeatCount:qa.repeatCount});
       if(!drawn){
         let palette={...A.palettes.hero};if(stage===1){palette.T='#238c83';palette.C='#8cebd1'}if(stage===2){palette.T='#5756a5';palette.C='#c1a8ff'}if(stage>=3){palette.T='#a85f42';palette.C='#ffd877';palette.Y='#fff0a3'}
         let bob=animate?(walking?Math.abs(Math.sin(t*.01))*-3:Math.sin(t*.0032)*2):0,heroScale=stage>=2?5:4;

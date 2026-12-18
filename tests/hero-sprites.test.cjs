@@ -293,10 +293,9 @@ test('running quiz displays Hero scene, reacts to right and wrong answers, and s
   app.run('selection.count=2;availability()');
   app.click({ action: 'start' });
   assert.match(app.markup(), /id="quiz-hero-canvas"/);
-  assert.match(app.markup(), /class="quiz-hero-stage"/);
-  assert.doesNotMatch(app.markup(), /quiz-hero-stage[^"]*is-sticky/, 'RPG-Fenster im Quiz scrollt normal mit und ist nicht sticky');
+  assert.match(app.markup(), /class="quiz-hero-stage is-sticky"/, 'RPG-Fenster im Quiz bleibt beim Runterscrollen oben sichtbar');
   assert.match(app.markup(), /data-quiz-anim="from-idle"/);
-  assert.doesNotMatch(html, /\.quiz-hero-stage\.is-sticky\{[^}]*position:sticky/);
+  assert.match(html, /\.quiz-hero-stage\.is-sticky\{[^}]*position:sticky/);
 
   // Answer question 1 correctly
   const q1 = app.get('quizQuestion(session.ids[0])');

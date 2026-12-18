@@ -2,6 +2,14 @@
 
 Wichtige Änderungen pro veröffentlichter Axiom-Version. Versionsnummern folgen `MAJOR.MINOR.PATCH`.
 
+## 2.18.1 — 18. Dezember 2026
+
+### Quiz-RPG-Fenster wieder sticky & sichtbare Vorwärtsbewegung beim Überlegen (alle Level-Stufen)
+
+- **Sticky Quiz-RPG-Fenster (`index.html`):** Fixiert `.quiz-hero-stage.is-sticky` im aktiven Quiz wieder mit `position: sticky` oben am Bildschirm, damit die Hero-Szene beim Runterscrollen zu langen Fragen und Antwortoptionen jederzeit sichtbar bleibt.
+- **Sichtbare Vorwärtsbewegung beim Überlegen (`game/pixel-renderer.js`):** Verstärkt den laufenden Parallax-/Bodenpfad inkl. Staubpartikeln während des Überlegens (`from-idle` / `walk`) und ergänzt für höhere Evolutionsstufen (`lv3`–`lv10`), die noch kein eigenes `walk.png` besitzen, eine dynamische Laufbewegung (Schritt-Bounce & leichtes Schwingen), sodass der Hero auf allen Leveln sichtbar vorwärts läuft.
+- Aktualisiert Tests (`tests/hero-sprites.test.cjs` u. a.), Appversion (`2.18.1`), Service-Worker-Cache (`axiom-mobile-2026-12-18-v41`), `README.md` und `PROJECT_STATUS.md`.
+
 ## 2.18.0 — 18. Dezember 2026
 
 ### Bosskampf-Überarbeitung: Sticky-Arena, lesbare Optionen, Sofort-Ablauf, Fancy-Effekte & gebündelte Auswertung
