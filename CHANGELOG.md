@@ -2,6 +2,15 @@
 
 Wichtige Änderungen pro veröffentlichter Axiom-Version. Versionsnummern folgen `MAJOR.MINOR.PATCH`.
 
+## 2.29.0 — 19. Dezember 2026
+
+### Shop-Erweiterung, Waffen-Animationen, Projektile & Quiz-Hindernisse
+
+- **Vollständiger Item-Shop & Inventar-Slots (`game/hero-rpg.js`, `game/rpg-state.js`, `game/hero-home.js`, `index.html`):** Integriert alle 25 Pixel-Art-Items aus [`items-manifest.json`](assets/items/items-manifest.json) (Schwerter, Äxte, Bögen, Bumerangs, Schilde, Mäntel, Roben/Rüstungen, Hüte/Stirnreife, Ringe, Amulette und Talismane) mit ausbalancierten Münzpreisen und echten `32×32`-Pixel-Art-Icons im Shop, im Inventar-Slot-Grid und in einer kompakten Ausrüstungsleiste direkt bei „Mein Hero“. Alle bisherigen Klingen-Skins (`blade-standard`–`blade-astral`), Käufe, Backups und Cloud-Sync-Spielstände bleiben 100 % kompatibel.
+- **Waffen-Animationen & Projektile im Quiz und Bosskampf (`game/hero-sprites.js`, `game/pixel-renderer.js`, `index.html`):** Bindet alle 5 Waffentyp-Animationen (`attack-sword-thrust`, `attack-axe-smash`, `attack-bow-shot`, `attack-boomerang-throw`, `action-shield-block`) sowie die beiden Projektile (`projectile-arrow`, `projectile-boomerang-spin`) ein – inkl. Fernkampf-Flugbahn (Pfeil geradeaus, Bumerang hin & zurück), visueller Schildparade bei ausgerüstetem Schild und sauberem Fallback auf die bisherigen Hero-Animationen.
+- **Quiz-Hindernisse im Adventure-Stil (`game/hero-sprites.js`, `game/pixel-renderer.js`, `index.html`):** Platziert passend zum Biome ein Hindernis aus [`obstacles-manifest.json`](assets/obstacles/obstacles-manifest.json) (`rune-stone`, `crystal-barrier`, `magma-totem`, `arcane-gate`) in der sticky Hero-Szene im Quiz. Richtige Antworten lassen den Hero mit seiner Waffe angreifen und das Hindernis über `smash` / `bomb` → `cleared` aus dem Weg räumen; falsche Antworten lassen das Hindernis `hit_hero` auslösen (mit Schildblock-Effekt bei ausgerüstetem Schild). `prefers-reduced-motion` und reduzierte Animationen werden vollständig respektiert.
+- **Offline-Cache, Pages-Build & Tests (`sw.js`, `scripts/build_public_site.py`, `tests/*.test.cjs`):** Cacht alle 54 neuen Item-, Waffen-, Projektil- und Hindernis-Dateien offline (`axiom-mobile-2026-12-19-v53`), ergänzt `items-manifest.json` und `obstacles-manifest.json` in der Pages-Whitelist und sichert Item-Katalog, Inventar-/Slot-Logik, Waffen-Fallback und Quiz-Hindernis-Choreografie automatisiert per Test ab.
+
 ## 2.28.1 — 19. Dezember 2026
 
 ### Fix: Hero-Home-Idle auf allen Level-Stufen (`lv3`–`lv10`) & nach Antippen

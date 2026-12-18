@@ -20,7 +20,7 @@ globalThis.AxiomRpgState = (() => {
       grimoire: { entries: {} },
       economy: { gold: 0, coins: 0 },
       inventory: [],
-      loadout: { weapon: 'blade-standard', title: '' },
+      loadout: { weapon: 'blade-standard', offhand: '', head: '', body: '', cloak: '', ring: '', amulet: '', talisman: '', title: '' },
       dailyQuests: { date: '', claimed: [], totalClaimed: 0 },
       unlocks: { courses: [], regions: [], locations: [] },
       achievements: {},
@@ -103,7 +103,17 @@ globalThis.AxiomRpgState = (() => {
       return id ? { id, qty: Math.max(1, count(item.qty) || 1), acquiredAt: Number.isFinite(item.acquiredAt) ? item.acquiredAt : now } : null;
     }).filter(Boolean) : [];
     let rawLoadout = isObject(raw.loadout) ? raw.loadout : {};
-    let loadout = { weapon: cleanId(rawLoadout.weapon) || 'blade-standard', title: cleanId(rawLoadout.title) || '' };
+    let loadout = {
+      weapon: cleanId(rawLoadout.weapon) || 'blade-standard',
+      offhand: cleanId(rawLoadout.offhand) || '',
+      head: cleanId(rawLoadout.head) || '',
+      body: cleanId(rawLoadout.body) || '',
+      cloak: cleanId(rawLoadout.cloak) || '',
+      ring: cleanId(rawLoadout.ring) || '',
+      amulet: cleanId(rawLoadout.amulet) || '',
+      talisman: cleanId(rawLoadout.talisman) || '',
+      title: cleanId(rawLoadout.title) || ''
+    };
     let rawDaily = isObject(raw.dailyQuests) ? raw.dailyQuests : {};
     let dailyDate = typeof rawDaily.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(rawDaily.date) ? rawDaily.date : '';
     let dailyClaimed = Array.isArray(rawDaily.claimed) ? [...new Set(rawDaily.claimed.map(cleanId).filter(Boolean))].slice(0, 20) : [];

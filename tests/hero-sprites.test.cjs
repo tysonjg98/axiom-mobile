@@ -11,6 +11,7 @@ const catalog = JSON.parse(fs.readFileSync(path.join(root, 'assets', 'hero', 'an
 const bossesManifest = JSON.parse(fs.readFileSync(path.join(root, 'assets', 'bosses', 'bosses-manifest.json'), 'utf8'));
 const weaponEffectsManifest = JSON.parse(fs.readFileSync(path.join(root, 'assets', 'effects', 'weapons', 'weapon-effects-manifest.json'), 'utf8'));
 const homeIdleManifest = JSON.parse(fs.readFileSync(path.join(root, 'assets', 'hero', 'home-idle', 'home-idle-manifest.json'), 'utf8'));
+const obstaclesManifest = JSON.parse(fs.readFileSync(path.join(root, 'assets', 'obstacles', 'obstacles-manifest.json'), 'utf8'));
 
 function spriteEnv() {
   const context = {};
@@ -498,17 +499,19 @@ test('weapon-specific special attack VFX resolve for every shop weapon, render i
   vm.createContext(rpgCtx);
   vm.runInContext(fs.readFileSync(path.join(root, 'game', 'hero-rpg.js'), 'utf8'), rpgCtx);
   const weapons = rpgCtx.AxiomHeroRpg.itemsByCategory('weapon');
-  assert.deepEqual(Array.from(weapons, w => w.id), ['blade-standard', 'blade-crystal', 'blade-ember', 'blade-astral']);
+  for (const legacyId of ['blade-standard', 'blade-crystal', 'blade-ember', 'blade-astral']) {
+    assert.ok(weapons.some(w => w.id === legacyId), `bestehende Klinge ${legacyId} bleibt im Katalog`);
+  }
 
   const { context, sprites, renderer } = spriteEnv();
   sprites.loadData(manifest, catalog, bossesManifest, weaponEffectsManifest);
   assert.equal(sprites.state().hasWeaponEffectsManifest, true);
 
-  for (const w of weapons) {
-    const spec = sprites.resolveWeaponEffect(w.id);
-    assert.ok(spec, `Effekt für ${w.id} auflösbar`);
-    assert.equal(spec.id, w.id);
-    assert.equal(spec.src, `./assets/effects/weapons/${w.id}.png`);
+  for (const id of ['blade-standard', 'blade-crystal', 'blade-ember', 'blade-astral']) {
+    const spec = sprites.resolveWeaponEffect(id);
+    assert.ok(spec, `Effekt für ${id} auflösbar`);
+    assert.equal(spec.id, id);
+    assert.equal(spec.src, `./assets/effects/weapons/${id}.png`);
     assert.equal(spec.frameWidth, 96);
     assert.equal(spec.frameHeight, 72);
     assert.equal(spec.frameCount, 6);
@@ -739,4 +742,165 @@ test('Hero home-idle sprite sheets, randomized choreography, smooth return to ba
     delete context.requestAnimationFrame;
     delete context.cancelAnimationFrame;
   }
+});
+
+test('weapon animations, projectiles, fallbacks and quiz obstacles integrate cleanly in Quiz and Boss Arena', () => {
+  const swText = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
+  const assetsList = JSON.parse(swText.match(/const ASSETS=(\[[\s\S]*?\]);/)[1]);
+  assert.ok(assetsList.includes('./assets/obstacles/obstacles-manifest.json'));
+
+  const { context, sprites, renderer } = spriteEnv();
+  sprites.loadData(manifest, catalog, bossesManifest, weaponEffectsManifest, homeIdleManifest, obstaclesManifest);
+  assert.equal(sprites.state().hasObstaclesManifest, true);
+
+  // 1. All 5 weapon animations + 2 projectiles resolve and are cached in sw.js
+  for (const [weaponType, expectedId] of [
+    ['sword', 'attack-sword-thrust'],
+    ['axe', 'attack-axe-smash'],
+    ['bow', 'attack-bow-shot'],
+    ['boomerang', 'attack-boomerang-throw'],
+    ['shield', 'action-shield-block']
+  ]) {
+    const spec = sprites.resolveWeaponAnimation(weaponType);
+    assert.ok(spec, `Waffen-Animation für ${weaponType} auflösbar`);
+    assert.equal(spec.id, expectedId);
+    assert.ok(assetsList.includes(spec.src), `Waffen-PNG in sw.js: ${spec.src}`);
+    assert.ok(fs.existsSync(path.join(root, spec.src.replace(/^\.\//, ''))), `Waffen-PNG existiert: ${spec.src}`);
+  }
+  for (const projId of ['projectile-arrow', 'projectile-boomerang-spin']) {
+    const pSpec = sprites.resolveProjectile(projId);
+    assert.ok(pSpec, `Projektil ${projId} auflösbar`);
+    assert.ok(assetsList.includes(pSpec.src), `Projektil-PNG in sw.js: ${pSpec.src}`);
+    assert.ok(fs.existsSync(path.join(root, pSpec.src.replace(/^\.\//, ''))), `Projektil-PNG existiert: ${pSpec.src}`);
+  }
+
+  // Weapon PNG failure falls back cleanly to existing Hero tier animation (attack / hit)
+  class FailingWeaponImage {
+    set src(value) {
+      this._src = value;
+      if (value.includes('/hero/weapons/')) {
+        this.complete = true; this.naturalWidth = 0; this.onerror?.();
+      } else {
+        this.complete = true; this.naturalWidth = 512; this.onload?.();
+      }
+    }
+    get src() { return this._src; }
+  }
+  const axeFallback = sprites.resolveWeaponAnimation('axe', { level: 7, requireLoaded: true, ImageCtor: FailingWeaponImage });
+  assert.equal(axeFallback.tier, 'lv7');
+  assert.equal(axeFallback.id, 'attack', 'defekte Waffen-Animation fällt sauber auf Hero-Attack zurück');
+  const shieldFallback = sprites.resolveWeaponAnimation('shield', { level: 7, requireLoaded: true, ImageCtor: FailingWeaponImage });
+  assert.equal(shieldFallback.tier, 'lv7');
+  assert.equal(shieldFallback.id, 'hit', 'defekte Schild-Animation fällt sauber auf Hero-Hit zurück');
+
+  // 2. All 4 obstacles x 5 states resolve, map to worlds and are cached in sw.js
+  assert.equal(sprites.obstacleForWorld('frostpeak'), 'rune-stone');
+  assert.equal(sprites.obstacleForWorld('ruins'), 'crystal-barrier');
+  assert.equal(sprites.obstacleForWorld('emberfoundry'), 'magma-totem');
+  assert.equal(sprites.obstacleForWorld('moonarchive'), 'arcane-gate');
+  for (const obsId of sprites.OBSTACLE_IDS) {
+    for (const animId of sprites.OBSTACLE_ANIMATIONS) {
+      const spec = sprites.resolveObstacleAnimation(obsId, animId);
+      assert.ok(spec, `Hindernis ${obsId}/${animId} auflösbar`);
+      assert.ok(assetsList.includes(spec.src), `Hindernis-PNG in sw.js: ${spec.src}`);
+      assert.ok(fs.existsSync(path.join(root, spec.src.replace(/^\.\//, ''))), `Hindernis-PNG existiert: ${spec.src}`);
+    }
+    assert.equal(sprites.resolveObstacleAnimation(obsId, 'smash').returnTo, 'cleared');
+    assert.equal(sprites.resolveObstacleAnimation(obsId, 'bomb').returnTo, 'cleared');
+    assert.equal(sprites.resolveObstacleAnimation(obsId, 'cleared').returnTo, null);
+  }
+
+  // 3. Quiz adventure choreography: open -> correct melee/ranged -> wrong with/without shield -> reduced motion
+  const openState = renderer.resolveQuizAdventureChoreography({ animId: 'from-idle', obstacleId: 'rune-stone', weaponType: 'axe', animate: true });
+  assert.equal(openState.obstacleVisible, true);
+  assert.equal(openState.obstacleAnim, 'idle');
+
+  const axeStrike = renderer.resolveQuizAdventureChoreography({ animId: 'correct-sword-slash', elapsedMs: 500, obstacleId: 'rune-stone', weaponType: 'axe', animate: true });
+  assert.equal(axeStrike.mode, 'strike');
+  assert.equal(axeStrike.useWeaponAnim, true);
+  assert.equal(axeStrike.weaponAnimType, 'axe');
+  assert.equal(axeStrike.obstacleAnim, 'smash');
+
+  const bowShot = renderer.resolveQuizAdventureChoreography({ animId: 'correct-sword-slash', elapsedMs: 420, obstacleId: 'crystal-barrier', weaponType: 'bow', animate: true });
+  assert.equal(bowShot.mode, 'ranged-attack');
+  assert.equal(bowShot.weaponAnimType, 'bow');
+  assert.equal(bowShot.projectile?.id, 'projectile-arrow');
+
+  const boomerangOut = renderer.resolveQuizAdventureChoreography({ animId: 'correct-sword-slash', elapsedMs: 400, obstacleId: 'magma-totem', weaponType: 'boomerang', animate: true });
+  assert.equal(boomerangOut.projectile?.id, 'projectile-boomerang-spin');
+  assert.equal(boomerangOut.projectile?.faceRight, true);
+  const boomerangBack = renderer.resolveQuizAdventureChoreography({ animId: 'correct-sword-slash', elapsedMs: 820, obstacleId: 'magma-totem', weaponType: 'boomerang', animate: true });
+  assert.equal(boomerangBack.projectile?.id, 'projectile-boomerang-spin');
+  assert.equal(boomerangBack.projectile?.faceRight, false, 'Bumerang fliegt sichtbar zurück');
+  assert.equal(boomerangBack.obstacleAnim, 'smash');
+
+  const wrongWithShield = renderer.resolveQuizAdventureChoreography({ animId: 'wrong-stumble', elapsedMs: 300, obstacleId: 'arcane-gate', hasShield: true, animate: true });
+  assert.equal(wrongWithShield.obstacleAnim, 'hit_hero');
+  assert.equal(wrongWithShield.useWeaponAnim, true);
+  assert.equal(wrongWithShield.weaponAnimType, 'shield');
+
+  const wrongNoShield = renderer.resolveQuizAdventureChoreography({ animId: 'wrong-stumble', elapsedMs: 300, obstacleId: 'arcane-gate', hasShield: false, animate: true });
+  assert.equal(wrongNoShield.obstacleAnim, 'hit_hero');
+  assert.equal(wrongNoShield.useWeaponAnim, false);
+  assert.equal(wrongNoShield.heroAnim, 'wrong-stumble');
+
+  const reducedCorrect = renderer.resolveQuizAdventureChoreography({ animId: 'correct-sword-slash', obstacleId: 'rune-stone', weaponType: 'bow', animate: false });
+  assert.equal(reducedCorrect.obstacleAnim, 'cleared');
+  assert.equal(reducedCorrect.projectile, null);
+
+  // 4. Boss Arena ranged bow attack & shield block choreography
+  const arenaBow = renderer.resolveArenaChoreography({ action: { side: 'hero', kind: 'attack', weaponType: 'bow', at: 1000 }, elapsedMs: 420, animate: true, time: 420 });
+  assert.equal(arenaBow.useWeaponAnim, true);
+  assert.equal(arenaBow.weaponAnimType, 'bow');
+  assert.equal(arenaBow.projectile?.id, 'projectile-arrow');
+
+  const arenaShield = renderer.resolveArenaChoreography({ action: { side: 'boss', kind: 'attack', at: 1000 }, hasShield: true, elapsedMs: 550, animate: true, time: 550 });
+  assert.equal(arenaShield.useWeaponAnim, true);
+  assert.equal(arenaShield.weaponAnimType, 'shield');
+
+  // 5. Canvas rendering draws obstacle + weapon + projectile PNGs on a fresh sprite env
+  const fresh = spriteEnv();
+  fresh.sprites.loadData(manifest, catalog, bossesManifest, weaponEffectsManifest, homeIdleManifest, obstaclesManifest);
+  const drawn = [];
+  const ctx = {
+    clearRect() {}, fillRect() {},
+    drawImage(img) { drawn.push(img.src); },
+    save() {}, restore() {}, translate() {}, scale() {},
+    globalAlpha: 1, fillStyle: '', imageSmoothingEnabled: true
+  };
+  const canvas = { width: 320, height: 180, style: {}, getContext: () => ctx, hasAttribute: () => true, setAttribute() {} };
+  class ReadyWeaponObstacleImage {
+    set src(value) { this._src = value; this.complete = true; this.naturalWidth = 512; this.onload?.(); }
+    get src() { return this._src; }
+  }
+  fresh.context.Image = ReadyWeaponObstacleImage;
+  try {
+    drawn.length = 0;
+    fresh.renderer.draw(canvas, {
+      scene: 'quiz', world: 'frostpeak', level: 5, stage: 1,
+      obstacleId: 'rune-stone', weaponType: 'bow', hasShield: false,
+      quizAnim: { id: 'correct-sword-slash', startedAt: 100 }, now: 520, animate: true
+    }, 520);
+    assert.ok(drawn.some(s => s.endsWith('/assets/obstacles/rune-stone/idle.png')), 'Hindernis wird im Quiz gerendert');
+    assert.ok(drawn.some(s => s.endsWith('/assets/hero/weapons/attack-bow-shot.png')), 'Bogen-Animation wird gerendert');
+    assert.ok(drawn.some(s => s.endsWith('/assets/hero/weapons/projectile-arrow.png')), 'Pfeil-Projektil wird gerendert');
+
+    drawn.length = 0;
+    fresh.renderer.draw(canvas, {
+      scene: 'quiz', world: 'moonarchive', level: 5, stage: 1,
+      obstacleId: 'arcane-gate', weaponType: 'sword', hasShield: true,
+      quizAnim: { id: 'wrong-confused', startedAt: 100 }, now: 400, animate: true
+    }, 400);
+    assert.ok(drawn.some(s => s.endsWith('/assets/obstacles/arcane-gate/hit_hero.png')), 'Hindernis spielt hit_hero bei Fehler');
+    assert.ok(drawn.some(s => s.endsWith('/assets/hero/weapons/action-shield-block.png')), 'Schildblock wird bei ausgerüstetem Schild gerendert');
+  } finally {
+    delete fresh.context.Image;
+  }
+
+  // 6. Live app quiz stage exposes active obstacle data attribute
+  const app = createApp();
+  app.click({ tab: 'learn' });
+  app.click({ action: 'newquiz' });
+  app.click({ action: 'start' });
+  assert.match(app.markup(), /data-quiz-obstacle="(rune-stone|crystal-barrier|magma-totem|arcane-gate)"/);
 });

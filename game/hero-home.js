@@ -206,12 +206,24 @@ globalThis.AxiomHeroHome = (() => {
     };
   }
 
+  const WEAPON_TYPE_LABELS = Object.freeze({ sword: 'Schwert', axe: 'Axt', bow: 'Bogen', boomerang: 'Bumerang', shield: 'Schild' });
+  const SLOT_LABELS = Object.freeze({ weapon: 'Waffe', offhand: 'Schild', head: 'Kopf', body: 'Rüstung', cloak: 'Mantel', ring: 'Ring', amulet: 'Amulett', talisman: 'Talisman' });
+
+  function itemVisualHtml(item, esc, size = 28) {
+    if (item?.asset) {
+      return `<img class="hero-item-img" src="${esc(item.asset)}" width="${size}" height="${size}" alt="" aria-hidden="true" decoding="async">`;
+    }
+    return esc(item?.icon || '✦');
+  }
+
   function renderShopPage(app) {
     const rpg = app.state.rpg || {};
     const api = globalThis.AxiomHeroRpg;
     const gold = api ? api.getCoins(app.state) : Math.max(0, Number(rpg.economy?.coins ?? rpg.economy?.gold) || 0);
     const activeWeapon = api ? api.equippedWeapon(rpg) : null;
     const activeTitle = api ? api.equippedTitle(rpg) : null;
+    const loadout = api && typeof api.equippedLoadout === 'function' ? api.equippedLoadout(rpg) : { weapon: activeWeapon };
+    const ownedGear = api && typeof api.ownedEquipment === 'function' ? api.ownedEquipment(rpg) : [];
 
     const renderGroup = (category, heading, sub) => {
       const items = api ? api.itemsByCategory(category) : [];
@@ -222,21 +234,34 @@ globalThis.AxiomHeroHome = (() => {
           const qty = api.inventoryQty(rpg, item.id);
           const owned = qty > 0;
           const canAfford = gold >= item.price;
+          const slotKey = item.slot || '';
+          const equippedItem = slotKey === 'title' ? activeTitle : (slotKey ? loadout[slotKey] : null);
+          const isEquipped = !!(equippedItem && equippedItem.id === item.id);
           let actionHtml = '';
           if (item.consumable) {
             actionHtml = `<button class="smallbtn hero-shop-buy" data-shop-buy="${app.esc(item.id)}" ${canAfford ? '' : 'disabled'}>Kaufen · ${item.price} 🪙</button>`;
           } else if (owned) {
-            const isEquipped = (item.category === 'weapon' && activeWeapon?.id === item.id) || (item.category === 'title' && activeTitle?.id === item.id);
-            const attr = item.category === 'weapon' ? `data-equip-weapon="${app.esc(item.id)}"` : `data-equip-title="${app.esc(item.id)}"`;
-            actionHtml = isEquipped
-              ? `<span class="chip hero-equipped-chip">Aktiv</span>`
-              : `<button class="smallbtn" ${attr}>Auswählen</button>`;
+            const attr = item.category === 'weapon'
+              ? `data-equip-weapon="${app.esc(item.id)}"`
+              : item.category === 'title'
+                ? `data-equip-title="${app.esc(item.id)}"`
+                : `data-equip-slot="${app.esc(slotKey)}" data-equip-item="${app.esc(item.id)}"`;
+            if (isEquipped) {
+              actionHtml = item.category === 'weapon'
+                ? `<span class="chip hero-equipped-chip">Aktiv</span>`
+                : `<button class="smallbtn hero-unequip-btn" ${attr} aria-label="${app.esc(item.name)} ablegen">Aktiv ×</button>`;
+            } else {
+              actionHtml = `<button class="smallbtn" ${attr}>Ausrüsten</button>`;
+            }
           } else {
             actionHtml = `<button class="smallbtn hero-shop-buy" data-shop-buy="${app.esc(item.id)}" ${canAfford ? '' : 'disabled'}>${item.price} 🪙</button>`;
           }
-          const badge = item.consumable && qty > 0 ? ` · Bestand ×${qty}` : '';
-          return `<div class="hero-shop-item ${owned && !item.consumable ? 'is-owned' : ''}" data-shop-item="${app.esc(item.id)}">` +
-            `<span class="hero-shop-icon" style="${item.accent ? `border-color:${item.accent};color:${item.accent}` : ''}" aria-hidden="true">${app.esc(item.icon)}</span>` +
+          const metaTag = item.weaponType && WEAPON_TYPE_LABELS[item.weaponType]
+            ? ` · ${WEAPON_TYPE_LABELS[item.weaponType]}`
+            : (slotKey && SLOT_LABELS[slotKey] && item.category !== 'weapon' && item.category !== 'offhand' ? ` · ${SLOT_LABELS[slotKey]}` : '');
+          const badge = item.consumable && qty > 0 ? ` · Bestand ×${qty}` : metaTag;
+          return `<div class="hero-shop-item ${owned && !item.consumable ? 'is-owned' : ''} ${isEquipped ? 'is-equipped' : ''}" data-shop-item="${app.esc(item.id)}">` +
+            `<span class="hero-shop-icon ${item.asset ? 'has-asset' : ''}" style="${item.accent ? `border-color:${item.accent};color:${item.accent}` : ''}" aria-hidden="true">${itemVisualHtml(item, app.esc, 32)}</span>` +
             `<div class="hero-shop-copy"><b>${app.esc(item.name)}${badge}</b><small>${app.esc(item.description)}</small></div>` +
             `<div class="hero-shop-cta">${actionHtml}</div>` +
           `</div>`;
@@ -244,15 +269,35 @@ globalThis.AxiomHeroHome = (() => {
       `</section>`;
     };
 
+    const slotsHtml = (api?.EQUIPMENT_SLOTS || []).map(slot => {
+      const equipped = loadout[slot.id] || null;
+      return `<div class="hero-gear-slot ${equipped ? 'is-filled' : ''}" data-gear-slot="${app.esc(slot.id)}">` +
+        `<span class="hero-gear-slot-icon" aria-hidden="true">${equipped ? itemVisualHtml(equipped, app.esc, 28) : app.esc(slot.icon)}</span>` +
+        `<span class="hero-gear-slot-label">${app.esc(slot.label)}</span>` +
+        `<small>${equipped ? app.esc(equipped.name) : 'Leer'}</small>` +
+      `</div>`;
+    }).join('');
+
+    const inventorySectionHtml =
+      `<section class="card hero-compact-card hero-inventory-card" aria-labelledby="hero-inventory-heading">` +
+        `<div class="row"><h2 id="hero-inventory-heading">Ausrüstung &amp; Inventar</h2><span class="chip">${ownedGear.length} im Besitz</span></div>` +
+        `<p class="muted hero-section-sub">Alle ausgerüsteten Gegenstände erscheinen direkt bei deinem Hero. Waffen &amp; Schilde schalten eigene Animationen im Quiz und Bosskampf frei.</p>` +
+        `<div class="hero-gear-grid">${slotsHtml}</div>` +
+      `</section>`;
+
     const coinBadgeHtml = api?.COIN_ASSET
       ? `<img class="hero-coin-img" src="${app.esc(api.COIN_ASSET)}" width="16" height="16" alt="" aria-hidden="true" decoding="async">`
       : '🪙 ';
     app.view.innerHTML =
       app.button('← Zurück zu Mein Hero', 'hero-shop-close', 'smallbtn') +
       `<div style="margin-top:20px" class="row"><div><div class="eyebrow">Mein Hero</div><h1>Abenteurer-Shop</h1></div><span class="chip hero-gold-chip" data-gold="${gold}">${coinBadgeHtml}${gold} Münzen</span></div>` +
-      `<p class="muted">Verdiene Münzen über Tages-Quests und schalte Waffen-Skins, Titel oder Bosskampf-Tränke frei. Lerninhalte bleiben immer frei zugänglich.</p>` +
+      `<p class="muted">Verdiene Münzen durch Lernen, Combos, Tages-Quests und Bosskämpfe. Schalte Waffen, Schilde, Rüstung, Accessoires, Titel und Tränke frei – ganz ohne Echtgeld oder Inhaltssperren.</p>` +
       app.alertHtml() +
-      renderGroup('weapon', 'Waffen-Skins', 'Wechsle das Aussehen deiner Klinge direkt auf Mein Hero.') +
+      inventorySectionHtml +
+      renderGroup('weapon', 'Waffen', 'Schwerter, Äxte, Bögen und Bumerangs – jeder Waffentyp nutzt seine eigene Angriffsanimation.') +
+      renderGroup('offhand', 'Schilde', 'Ausgerüstete Schilde aktivieren eine visuelle Schildblock-Animation bei Fehlern und Boss-Treffern.') +
+      renderGroup('armor', 'Rüstung & Kleidung', 'Mäntel, Roben, Plattenrüstungen, Zauberhüte und Stirnreife für dein Inventar.') +
+      renderGroup('accessory', 'Accessoires', 'Ringe, Amulette und Talismane für deine Ausrüstungsleiste.') +
       renderGroup('title', 'Titel', 'Persönliche Ehrentitel über deinem Charakternamen.') +
       renderGroup('potion', 'Bosskampf-Tränke', 'Praktische Verbrauchsgegenstände für schwere Bosskämpfe.');
   }
@@ -305,17 +350,34 @@ globalThis.AxiomHeroHome = (() => {
       : `<button class="btn hero-adventure-cta" data-action="${app.esc(adventure.action)}">${app.esc(adventure.ctaLabel)}</button>`;
 
     const grimoireCount = Object.keys(rpg.grimoire?.entries || {}).length;
+    const loadout = rpgApi && typeof rpgApi.equippedLoadout === 'function' ? rpgApi.equippedLoadout(rpg) : { weapon: equippedWeapon };
+    const equippedExtraItems = (rpgApi?.EQUIPMENT_SLOTS || [])
+      .map(slot => ({ slot, item: loadout[slot.id] }))
+      .filter(entry => entry.item);
+    const ownedGearCount = rpgApi && typeof rpgApi.ownedEquipment === 'function' ? rpgApi.ownedEquipment(rpg).length : weapons.length;
+
+    const gearStripHtml = rpgApi && equippedExtraItems.length
+      ? `<div class="hero-gear-strip" role="group" aria-label="Ausgerüstete Gegenstände">` +
+          equippedExtraItems.map(({ slot, item }) =>
+            `<button type="button" class="hero-gear-badge" data-action="hero-shop-open" title="${app.esc(slot.label + ': ' + item.name)}" aria-label="${app.esc(slot.label + ': ' + item.name + ' (Shop & Inventar öffnen)')}">` +
+              `<span class="hero-gear-badge-img" aria-hidden="true">${itemVisualHtml(item, app.esc, 22)}</span>` +
+              `<span class="hero-gear-badge-name">${app.esc(item.name)}</span>` +
+            `</button>`
+          ).join('') +
+        `</div>`
+      : '';
+
     const lookBarHtml = rpgApi
       ? `<div class="hero-look-bar" role="group" aria-label="Waffen- und Look-Schnellauswahl">` +
           weapons.map(item => {
             const active = equippedWeapon?.id === item.id;
-            return `<button type="button" class="hero-look-pill ${active ? 'is-active' : ''}" data-equip-weapon="${app.esc(item.id)}" aria-pressed="${active}" style="${active && item.accent ? `border-color:${item.accent}` : ''}"><span aria-hidden="true">${app.esc(item.icon)}</span>${app.esc(item.name)}</button>`;
+            return `<button type="button" class="hero-look-pill ${active ? 'is-active' : ''}" data-equip-weapon="${app.esc(item.id)}" aria-pressed="${active}" style="${active && item.accent ? `border-color:${item.accent}` : ''}"><span class="hero-look-icon" aria-hidden="true">${itemVisualHtml(item, app.esc, 18)}</span>${app.esc(item.name)}</button>`;
           }).join('') +
           titles.map(item => {
             const active = equippedTitle?.id === item.id;
             return `<button type="button" class="hero-look-pill is-title ${active ? 'is-active' : ''}" data-equip-title="${app.esc(item.id)}" aria-pressed="${active}"><span aria-hidden="true">${app.esc(item.icon)}</span>${app.esc(item.name)}</button>`;
           }).join('') +
-          `<button type="button" class="hero-look-pill is-shop" data-action="hero-shop-open">+ Shop</button>` +
+          `<button type="button" class="hero-look-pill is-shop" data-action="hero-shop-open">+ Shop &amp; Inventar</button>` +
           `<button type="button" class="hero-look-pill is-grimoire" data-action="grimoire-open">✦ Grimoire (${grimoireCount})</button>` +
         `</div>`
       : '';
@@ -343,9 +405,9 @@ globalThis.AxiomHeroHome = (() => {
 
     const shopEntryHtml = rpgApi
       ? `<section class="card hero-compact-card hero-shop-entry" aria-labelledby="hero-shop-heading">` +
-          `<div class="row"><h2 id="hero-shop-heading">Abenteurer-Shop</h2><span class="chip hero-gold-chip">${coinImgHtml}${gold} Münzen</span></div>` +
-          `<p class="muted hero-section-sub">Waffen-Skins, Titel und Bosskampf-Tränke für deine gesammelten Münzen.</p>` +
-          `<button class="btn secondary" data-action="hero-shop-open">Shop öffnen (${weapons.length} ${weapons.length === 1 ? 'Skin' : 'Skins'} freigeschaltet)</button>` +
+          `<div class="row"><h2 id="hero-shop-heading">Abenteurer-Shop &amp; Inventar</h2><span class="chip hero-gold-chip">${coinImgHtml}${gold} Münzen</span></div>` +
+          `<p class="muted hero-section-sub">Waffen, Schilde, Rüstung, Accessoires, Titel und Bosskampf-Tränke für deine gesammelten Münzen.</p>` +
+          `<button class="btn secondary" data-action="hero-shop-open">Shop &amp; Inventar öffnen (${ownedGearCount} ${ownedGearCount === 1 ? 'Gegenstand' : 'Gegenstände'})</button>` +
         `</section>`
       : '';
 
@@ -383,6 +445,7 @@ globalThis.AxiomHeroHome = (() => {
         `</div>` +
         `<div class="hero-stage-body">` +
           nameBlock +
+          gearStripHtml +
           lookBarHtml +
           `<div class="hero-xp-block">` +
             `<div class="row hero-xp-meta"><b>${h.xp} XP</b><span>${nextLevel} XP bis Level ${level + 1}</span></div>` +
