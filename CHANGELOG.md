@@ -2,6 +2,15 @@
 
 Wichtige Änderungen pro veröffentlichter Axiom-Version. Versionsnummern folgen `MAJOR.MINOR.PATCH`.
 
+## 2.15.2 — 18. Dezember 2026
+
+### Bugfix: Vorlesungen im Quiz-Konfigurator sauber getrennt
+
+- Behebt die Schlüsselkollision (`num:1.1`, `num:1.2`, …) im Quiz-Konfigurator (`learn()` in `index.html`) bei mehreren Vorlesungen mit gleicher Kapitelnummerierung (z. B. „Algebra“ und „Numerische Mathematik“).
+- Gruppiert den Kapitelbaum über die neuen reinen Funktionen `buildQuizCourseTree`, `quizChapterKey`, `resolveSelectedChapterKeys` und `questionsForChapterKeys` analog zum Lexikon nach **Vorlesung → Hauptkapitel → Unterkapitel** mit eindeutigen vorlesungsbezogenen Schlüsseln, DOM-IDs und `data-chapter-values`.
+- Erhält „Gesamtes Skript“, `indeterminate`-Zustände, Fragenzähler für Kategorie-/Poolfilter sowie volle Abwärtskompatibilität zu bestehenden `lastQuizSelection`-Einträgen und Backups.
+- Ergänzt automatisierte Tests für zwei parallele Vorlesungen mit gleicher Kapitelnummerierung in `tests/chapter-selection.test.cjs`, hebt die Appversion auf `2.15.2`, den Service-Worker-Cache (`sw.js`) auf `axiom-mobile-2026-12-18-v35` und aktualisiert `README.md` sowie `PROJECT_STATUS.md`.
+
 ## 2.15.1 — 18. Dezember 2026
 
 ### Bosskampf: 3-Phasen-Angriffs-Choreografie
