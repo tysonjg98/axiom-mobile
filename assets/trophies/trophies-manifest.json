@@ -1,0 +1,96 @@
+{
+  "version": 1,
+  "iconWidth": 32,
+  "iconHeight": 32,
+  "coin": "assets/trophies/coin.png",
+  "trophies": {
+    "first-answer": {
+      "id": "first-answer",
+      "name": "Erster Schritt",
+      "motif": "Goldener Sternen-Orden",
+      "file": "assets/trophies/first-answer.png",
+      "width": 32,
+      "height": 32
+    },
+    "learning-streak": {
+      "id": "learning-streak",
+      "name": "Lernserie",
+      "motif": "Gold-Cyan Blitz-Siegel",
+      "file": "assets/trophies/learning-streak.png",
+      "width": 32,
+      "height": 32
+    },
+    "combo-10": {
+      "id": "combo-10",
+      "name": "10er-Combo",
+      "motif": "Lodernde Combo-Flamme",
+      "file": "assets/trophies/combo-10.png",
+      "width": 32,
+      "height": 32
+    },
+    "correct-50": {
+      "id": "correct-50",
+      "name": "50 Richtige",
+      "motif": "Antiker Mathe-Foliant",
+      "file": "assets/trophies/correct-50.png",
+      "width": 32,
+      "height": 32
+    },
+    "correct-100": {
+      "id": "correct-100",
+      "name": "100 Richtige",
+      "motif": "Goldener Wissens-Pokal",
+      "file": "assets/trophies/correct-100.png",
+      "width": 32,
+      "height": 32
+    },
+    "level-five": {
+      "id": "level-five",
+      "name": "Aufstieg",
+      "motif": "Goldene Aufstiegs-Krone",
+      "file": "assets/trophies/level-five.png",
+      "width": 32,
+      "height": 32
+    },
+    "endurance-100": {
+      "id": "endurance-100",
+      "name": "Durchhaltevermögen",
+      "motif": "Diamant-Schild",
+      "file": "assets/trophies/endurance-100.png",
+      "width": 32,
+      "height": 32
+    },
+    "first-error": {
+      "id": "first-error",
+      "name": "Aus Fehlern lernen",
+      "motif": "Kristall des Wachstums",
+      "file": "assets/trophies/first-error.png",
+      "width": 32,
+      "height": 32
+    },
+    "first-boss-victory": {
+      "id": "first-boss-victory",
+      "name": "Erster Sieg",
+      "motif": "Gekreuzte Sieger-Klingen",
+      "file": "assets/trophies/first-boss-victory.png",
+      "width": 32,
+      "height": 32
+    },
+    "all-bosses-defeated": {
+      "id": "all-bosses-defeated",
+      "name": "Boss-Bezwinger",
+      "motif": "Frostwächter- & Boss-Krone",
+      "file": "assets/trophies/all-bosses-defeated.png",
+      "width": 32,
+      "height": 32
+    },
+    "daily-quest-master": {
+      "id": "daily-quest-master",
+      "name": "Tages-Quest-Meister",
+      "motif": "Goldene Quest-Medaille",
+      "file": "assets/trophies/daily-quest-master.png",
+      "width": 32,
+      "height": 32
+    }
+  }
+}

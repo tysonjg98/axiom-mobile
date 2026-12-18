@@ -1,8 +1,8 @@
 # Axiom Mobile – Projektstatus & Technische Bestandsaufnahme
 
 **Stand:** 19. Dezember 2026  
-**Aktuelle App-Version:** `2.26.0`  
-**Service-Worker-Cache:** `axiom-mobile-2026-12-19-v49` (`sw.js`)  
+**Aktuelle App-Version:** `2.28.0`  
+**Service-Worker-Cache:** `axiom-mobile-2026-12-19-v51` (`sw.js`)  
 **Geprüfter Git-Stand:** `main` (Magische Fantasy-Überarbeitung Algebra Kapitel 1 auf `feat/magical-chapter1-stories` → `main`)  
 **Zweck dieser Datei:** Lebende technische Referenz für die nahtlose Zusammenarbeit zwischen OpenAI Codex, Antigravity und manueller Entwicklung. Diese Datei soll nach jeder größeren Änderung bzw. jedem Release aktualisiert werden.
 
@@ -24,7 +24,7 @@ Axiom Mobile ist eine offlinefähige, mobile-first Progressive Web App (PWA) fü
 | Bereich | Dateien | Aufgabe |
 | --- | --- | --- |
 | **App-Kern & UI** | `index.html` (~152 KB) | Gesamte UI (3 Hauptreiter unten: Mein Hero als Fantasy-RPG-Startseite, Lernen inkl. Lexikon-Schnellzugriff, Einstellungen mit Charakter, Audio, Lernen, Datenverwaltung-Untermenüs), Styles, eingebettetes Startpaket, Quiz-, Spaced-Repetition-, Lexikon-, Import-/Backup- und Bosskampf-Steuerung |
-| **PWA & Assets** | `sw.js`, `manifest.webmanifest`, `icon-192.png`, `icon-512.png`, `starter.json`, `assets/hero/**`, `assets/sprites/hero/**`, `assets/bosses/**`, `assets/effects/weapons/**` | Offline-Caching (`v49` inkl. Audio-MP3s, aller 43 Hero-Sprite-PNGs für `lv1`–`lv10` & Quiz-Animationen, aller 18 Boss-Sprite-PNGs für 3 Bosse, aller 5 Waffen-Spezialangriff-VFX-PNGs, aller 4 Manifeste, `hero-sprites.js`, `boss-ui.js`, `hero-rpg.js` und `cloud-sync.js`), Web-App-Manifest, App-Icons und externes Startpaket-JSON |
+| **PWA & Assets** | `sw.js`, `manifest.webmanifest`, `icon-192.png`, `icon-512.png`, `starter.json`, `assets/hero/**`, `assets/sprites/hero/**`, `assets/bosses/**`, `assets/effects/weapons/**`, `assets/trophies/**` | Offline-Caching (`v51` inkl. Audio-MP3s, aller 52 Hero-Sprite-PNGs für `lv1`–`lv10` inkl. Walk, Quiz- & Home-Idle-Animationen, aller 18 Boss-Sprite-PNGs für 3 Bosse, aller 5 Waffen-Spezialangriff-VFX-PNGs, aller 12 Trophäen-/Münz-Icons, aller 6 Manifeste, `hero-sprites.js`, `boss-ui.js`, `hero-rpg.js` und `cloud-sync.js`), Web-App-Manifest, App-Icons und externes Startpaket-JSON |
 | **RPG- & Spielmodule** | `game/rpg-state.js` | Versioniertes RPG-Datenmodell (`version: 1`), Antwortverlauf (max. 500 Einträge), Begriffs-/Kapitelfortschritt, 6 Errungenschaften, Migration älterer Spielstände |
 | | `game/world-map.js` | Datengetriebene Weltkarte (Vorlesung → Hauptkapitel → ein-/ausklappbare Kapitel-Accordions) inkl. Direktstart-Kapitelquiz, Story-Zugang, Erklärungen, Trainingsmodi und eingebetteter Bossarena |
 | | `game/pixel-assets.js` | Eigenständige Pixel-Art-Sprites (Hero-Fallback, 4 Story-Figuren, 3 Bosse), 4 Biomes, 24 Story-Schauplätze |
@@ -175,3 +175,5 @@ Ergänzend zu [AGENTS.md](AGENTS.md) und [RPG_ROADMAP.md](RPG_ROADMAP.md) gelten
 | 2026-12-18 | 2.12.0 | Antigravity | Phase 5 Hero-Sprite-Assets & Quiz-Animationen (`feat/hero-quiz-animations`): `game/hero-sprites.js`, kompakte Quiz-Hero-Szene (`from-idle → walk`, `correct-*`, `wrong-*`, `result-*`), Level-Tiers `lv1`–`lv10` mit mehrstufigem Fallback in Startseite/Quiz/Boss/Story, Pages-Whitelist & SW-Cache `v25`, 121/121 Tests |
 | 2026-12-19 | 2.25.0 | Antigravity | Magische Fantasy-Überarbeitung Algebra Kapitel 1 (`feat/magical-chapter1-stories`): `examples/algebra-kapitel-1-storypaket.json` v1.1.0 (durchgehender Fantasy-Bogen mit Vexira, Kupferkoloss & Würfelwächter, kuratierte `grimoireEntries`, lokale `audio`-Cues, saubere Trennung Handlung/Grimoire), SW-Cache `v48` |
 | 2026-12-19 | 2.26.0 | Antigravity | Waffenspezifische Spezialangriff-Effekte im Bosskampf (`assets/effects/weapons/**` + `game/hero-sprites.js` + `game/pixel-renderer.js` + `index.html` + `sw.js` `v49`) für `blade-standard`, `blade-crystal`, `blade-ember`, `blade-astral` inkl. `default`-Fallback |
+| 2026-12-19 | 2.27.0 | Antigravity | Lebendige zufällige Hero-Idle-Animationen auf dem `Mein Hero`-Tab (`assets/hero/home-idle/**` + `game/hero-sprites.js` + `game/pixel-renderer.js` + `game/hero-home.js` + `sw.js` `v50`) inkl. Spazieren, Hinsetzen/Aufspringen, Waffe prüfen, Umsehen, Bereitschaftspose & `animations: false`-Schutz |
+| 2026-12-19 | 2.28.0 | Antigravity | Pixel-Art-Trophäen-Regal & Münz-Icon (`assets/trophies/**` + `game/hero-rpg.js` + `game/hero-home.js` + `index.html` + `sw.js` `v51`) inkl. abgedunkelter Silhouette für unverdiente Trophäen sowie `lv3`–`lv10` `walk.png`-Precaching |

@@ -1,0 +1,313 @@
+{
+  "version": 1,
+  "frameWidth": 48,
+  "frameHeight": 48,
+  "anchorX": 24,
+  "footY": 44,
+  "canvasTarget": {
+    "width": 320,
+    "height": 180
+  },
+  "obstacles": {
+    "rune-stone": {
+      "id": "rune-stone",
+      "name": "Cracked Rune Stone",
+      "world": "frostpeak",
+      "combinedSheet": "assets/obstacles/rune-stone/sheet.png",
+      "combinedWidth": 288,
+      "combinedHeight": 240,
+      "animations": {
+        "idle": {
+          "file": "assets/obstacles/rune-stone/idle.png",
+          "row": 0,
+          "frames": 4,
+          "cols": 4,
+          "rows": 1,
+          "frameWidth": 48,
+          "frameHeight": 48,
+          "anchorX": 24,
+          "footY": 44,
+          "fps": 5,
+          "loop": true
+        },
+        "smash": {
+          "file": "assets/obstacles/rune-stone/smash.png",
+          "row": 1,
+          "frames": 6,
+          "cols": 6,
+          "rows": 1,
+          "frameWidth": 48,
+          "frameHeight": 48,
+          "anchorX": 24,
+          "footY": 44,
+          "fps": 12,
+          "loop": false
+        },
+        "bomb": {
+          "file": "assets/obstacles/rune-stone/bomb.png",
+          "row": 2,
+          "frames": 6,
+          "cols": 6,
+          "rows": 1,
+          "frameWidth": 48,
+          "frameHeight": 48,
+          "anchorX": 24,
+          "footY": 44,
+          "fps": 12,
+          "loop": false
+        },
+        "cleared": {
+          "file": "assets/obstacles/rune-stone/cleared.png",
+          "row": 3,
+          "frames": 4,
+          "cols": 4,
+          "rows": 1,
+          "frameWidth": 48,
+          "frameHeight": 48,
+          "anchorX": 24,
+          "footY": 44,
+          "fps": 8,
+          "loop": false
+        },
+        "hit_hero": {
+          "file": "assets/obstacles/rune-stone/hit_hero.png",
+          "row": 4,
+          "frames": 4,
+          "cols": 4,
+          "rows": 1,
+          "frameWidth": 48,
+          "frameHeight": 48,
+          "anchorX": 24,
+          "footY": 44,
+          "fps": 10,
+          "loop": false
+        }
+      }
+    },
+    "crystal-barrier": {
+      "id": "crystal-barrier",
+      "name": "Thorned Crystal Barrier",
+      "world": "verdant-vale",
+      "combinedSheet": "assets/obstacles/crystal-barrier/sheet.png",
+      "combinedWidth": 288,
+      "combinedHeight": 240,
+      "animations": {
+        "idle": {
+          "file": "assets/obstacles/crystal-barrier/idle.png",
+          "row": 0,
+          "frames": 4,
+          "cols": 4,
+          "rows": 1,
+          "frameWidth": 48,
+          "frameHeight": 48,
+          "anchorX": 24,
+          "footY": 44,
+          "fps": 5,
+          "loop": true
+        },
+        "smash": {
+          "file": "assets/obstacles/crystal-barrier/smash.png",
+          "row": 1,
+          "frames": 6,
+          "cols": 6,
+          "rows": 1,
+          "frameWidth": 48,
+          "frameHeight": 48,
+          "anchorX": 24,
+          "footY": 44,
+          "fps": 12,
+          "loop": false
+        },
+        "bomb": {
+          "file": "assets/obstacles/crystal-barrier/bomb.png",
+          "row": 2,
+          "frames": 6,
+          "cols": 6,
+          "rows": 1,
+          "frameWidth": 48,
+          "frameHeight": 48,
+          "anchorX": 24,
+          "footY": 44,
+          "fps": 12,
+          "loop": false
+        },
+        "cleared": {
+          "file": "assets/obstacles/crystal-barrier/cleared.png",
+          "row": 3,
+          "frames": 4,
+          "cols": 4,
+          "rows": 1,
+          "frameWidth": 48,
+          "frameHeight": 48,
+          "anchorX": 24,
+          "footY": 44,
+          "fps": 8,
+          "loop": false
+        },
+        "hit_hero": {
+          "file": "assets/obstacles/crystal-barrier/hit_hero.png",
+          "row": 4,
+          "frames": 4,
+          "cols": 4,
+          "rows": 1,
+          "frameWidth": 48,
+          "frameHeight": 48,
+          "anchorX": 24,
+          "footY": 44,
+          "fps": 10,
+          "loop": false
+        }
+      }
+    },
+    "magma-totem": {
+      "id": "magma-totem",
+      "name": "Magma Core Totem",
+      "world": "ember-spire",
+      "combinedSheet": "assets/obstacles/magma-totem/sheet.png",
+      "combinedWidth": 288,
+      "combinedHeight": 240,
+      "animations": {
+        "idle": {
+          "file": "assets/obstacles/magma-totem/idle.png",
+          "row": 0,
+          "frames": 4,
+          "cols": 4,
+          "rows": 1,
+          "frameWidth": 48,
+          "frameHeight": 48,
+          "anchorX": 24,
+          "footY": 44,
+          "fps": 5,
+          "loop": true
+        },
+        "smash": {
+          "file": "assets/obstacles/magma-totem/smash.png",
+          "row": 1,
+          "frames": 6,
+          "cols": 6,
+          "rows": 1,
+          "frameWidth": 48,
+          "frameHeight": 48,
+          "anchorX": 24,
+          "footY": 44,
+          "fps": 12,
+          "loop": false
+        },
+        "bomb": {
+          "file": "assets/obstacles/magma-totem/bomb.png",
+          "row": 2,
+          "frames": 6,
+          "cols": 6,
+          "rows": 1,
+          "frameWidth": 48,
+          "frameHeight": 48,
+          "anchorX": 24,
+          "footY": 44,
+          "fps": 12,
+          "loop": false
+        },
+        "cleared": {
+          "file": "assets/obstacles/magma-totem/cleared.png",
+          "row": 3,
+          "frames": 4,
+          "cols": 4,
+          "rows": 1,
+          "frameWidth": 48,
+          "frameHeight": 48,
+          "anchorX": 24,
+          "footY": 44,
+          "fps": 8,
+          "loop": false
+        },
+        "hit_hero": {
+          "file": "assets/obstacles/magma-totem/hit_hero.png",
+          "row": 4,
+          "frames": 4,
+          "cols": 4,
+          "rows": 1,
+          "frameWidth": 48,
+          "frameHeight": 48,
+          "anchorX": 24,
+          "footY": 44,
+          "fps": 10,
+          "loop": false
+        }
+      }
+    },
+    "arcane-gate": {
+      "id": "arcane-gate",
+      "name": "Arcane Iron Gate",
+      "world": "aether-citadel",
+      "combinedSheet": "assets/obstacles/arcane-gate/sheet.png",
+      "combinedWidth": 288,
+      "combinedHeight": 240,
+      "animations": {
+        "idle": {
+          "file": "assets/obstacles/arcane-gate/idle.png",
+          "row": 0,
+          "frames": 4,
+          "cols": 4,
+          "rows": 1,
+          "frameWidth": 48,
+          "frameHeight": 48,
+          "anchorX": 24,
+          "footY": 43,
+          "fps": 5,
+          "loop": true
+        },
+        "smash": {
+          "file": "assets/obstacles/arcane-gate/smash.png",
+          "row": 1,
+          "frames": 6,
+          "cols": 6,
+          "rows": 1,
+          "frameWidth": 48,
+          "frameHeight": 48,
+          "anchorX": 24,
+          "footY": 43,
+          "fps": 12,
+          "loop": false
+        },
+        "bomb": {
+          "file": "assets/obstacles/arcane-gate/bomb.png",
+          "row": 2,
+          "frames": 6,
+          "cols": 6,
+          "rows": 1,
+          "frameWidth": 48,
+          "frameHeight": 48,
+          "anchorX": 24,
+          "footY": 43,
+          "fps": 12,
+          "loop": false
+        },
+        "cleared": {
+          "file": "assets/obstacles/arcane-gate/cleared.png",
+          "row": 3,
+          "frames": 4,
+          "cols": 4,
+          "rows": 1,
+          "frameWidth": 48,
+          "frameHeight": 48,
+          "anchorX": 24,
+          "footY": 43,
+          "fps": 8,
+          "loop": false
+        },
+        "hit_hero": {
+          "file": "assets/obstacles/arcane-gate/hit_hero.png",
+          "row": 4,
+          "frames": 4,
+          "cols": 4,
+          "rows": 1,
+          "frameWidth": 48,
+          "frameHeight": 48,
+          "anchorX": 24,
+          "footY": 43,
+          "fps": 10,
+          "loop": false
+        }
+      }
+    }
+  }
+}

@@ -37,6 +37,22 @@ globalThis.AxiomHeroRpg = (() => {
     'daily-quest-master': '🏅'
   });
 
+  const COIN_ASSET = './assets/trophies/coin.png';
+
+  const TROPHY_ASSETS = Object.freeze({
+    'first-answer': './assets/trophies/first-answer.png',
+    'learning-streak': './assets/trophies/learning-streak.png',
+    'combo-10': './assets/trophies/combo-10.png',
+    'correct-50': './assets/trophies/correct-50.png',
+    'correct-100': './assets/trophies/correct-100.png',
+    'level-five': './assets/trophies/level-five.png',
+    'endurance-100': './assets/trophies/endurance-100.png',
+    'first-error': './assets/trophies/first-error.png',
+    'first-boss-victory': './assets/trophies/first-boss-victory.png',
+    'all-bosses-defeated': './assets/trophies/all-bosses-defeated.png',
+    'daily-quest-master': './assets/trophies/daily-quest-master.png'
+  });
+
   const BOSS_COIN_REWARDS = Object.freeze({
     beginner: 20,
     normal: 35,
@@ -311,11 +327,17 @@ globalThis.AxiomHeroRpg = (() => {
     return TROPHY_ICONS[id] || '✦';
   }
 
+  function trophyAsset(id) {
+    return TROPHY_ASSETS[id] || '';
+  }
+
   return {
     DEFAULT_WEAPON_ID,
     SHOP_CATALOG,
     DAILY_QUEST_DEFS,
     TROPHY_ICONS,
+    TROPHY_ASSETS,
+    COIN_ASSET,
     BOSS_COIN_REWARDS,
     itemById,
     itemsByCategory,
@@ -337,6 +359,7 @@ globalThis.AxiomHeroRpg = (() => {
     useBattlePotion,
     equipItem,
     pickHeroInteraction,
-    trophyIcon
+    trophyIcon,
+    trophyAsset
   };
 })();

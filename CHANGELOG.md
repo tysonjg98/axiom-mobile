@@ -2,6 +2,22 @@
 
 Wichtige Änderungen pro veröffentlichter Axiom-Version. Versionsnummern folgen `MAJOR.MINOR.PATCH`.
 
+## 2.28.0 — 19. Dezember 2026
+
+### Pixel-Art-Trophäen & Münz-Icon im Trophäen-Regal (`Mein Hero`)
+
+- **11 Pixel-Art-Trophäen & Goldmünze (`assets/trophies/`):** Ergänzt detailreiche 32×32-Pixel-Art-Icons mit transparentem Hintergrund im einheitlichen Retro-Stil samt [`trophies-manifest.json`](assets/trophies/trophies-manifest.json) für alle 11 Meilensteine (u. a. Goldener Sternen-Orden, Blitz-Siegel, Combo-Flamme, Antiker Mathe-Foliant, Goldener Wissens-Pokal, Aufstiegs-Krone, Diamant-Schild, Kristall des Wachstums, Gekreuzte Sieger-Klingen, Frostwächter-/Boss-Meisterkrone, Quest-Medaille) sowie das Axiom-Münz-Icon (`coin.png`).
+- **Trophäen-Regal & Silhouette-Effekt (`game/hero-rpg.js`, `game/hero-home.js`, `index.html`):** Bindet die pixel-scharfen Grafiken (`image-rendering: pixelated`) ins Trophäen-Regal und in die Münz-Badges ein; noch unverdiente Trophäen erscheinen als abgedunkelte Silhouette (`filter: brightness(0) opacity(0.25)`), bis sie freigeschaltet werden.
+- **Offline-Caching & Tests (`sw.js`, `scripts/build_public_site.py`, `tests/hero-home.test.cjs`, `tests/hero-sprites.test.cjs`):** Cacht alle 12 Trophäen-/Münz-PNGs, das Trophäen-Manifest sowie die 4 neuen `walk.png`-Laufanimationen (`lv3`–`lv10`) offline (`axiom-mobile-2026-12-19-v51`) und prüft Assets, Silhouetten-CSS und Manifeste automatisiert per Test.
+
+## 2.27.0 — 19. Dezember 2026
+
+### Lebendige Idle-Animationen auf dem „Mein Hero“-Tab
+
+- **5 neue Hero-Idle-Spritesheets (`assets/hero/home-idle/`):** Ergänzt transparente 16-Bit-Spritesheets im exakten Stil, Maßstab (`55 px`) und der Palette des Heroes samt [`home-idle-manifest.json`](assets/hero/home-idle/home-idle-manifest.json): **Spazieren nach links/rechts** (`home-walk.png`, 6 Frames), **Kurz hinsetzen & wieder aufspringen** (`home-sit-jump.png`, 8 Frames), **Waffe schultern/prüfen** (`home-weapon-check.png`, 6 Frames mit Klingen-Glanz), **Wachsam umsehen** (`home-look-around.png`, 6 Frames) und **Kurze Sieges-/Bereitschaftspose** (`home-ready-pose.png`, 6 Frames).
+- **Zufällige Idle-Choreografie (`game/pixel-renderer.js`, `game/hero-sprites.js`, `game/hero-home.js`):** Löst auf dem `Mein Hero`-Tab alle paar Sekunden (3,2–5,6 s Pause, ohne direkte Wiederholung) zufällig eine der Idle-Bewegungen aus – inklusive sanftem Umhergehen auf dem Podest, flüssiger Rückkehr in die Basis-Idle-Pose, Stufen-Unterstützung für `lv1`–`lv10` sowie striktem Respektieren von `animations: false` und `prefers-reduced-motion`.
+- **Offline-Caching & Tests (`sw.js`, `scripts/build_public_site.py`, `tests/hero-sprites.test.cjs`):** Cacht alle neuen Idle-Spritesheets und das Manifest offline (`axiom-mobile-2026-12-19-v50`), ergänzt die Pages-Whitelist und sichert alle 5 Animationen, die Choreografie und den `animations: false`-Schutz per Test ab.
+
 ## 2.26.0 — 19. Dezember 2026
 
 ### Waffenspezifische Spezialangriff-Effekte im Bosskampf

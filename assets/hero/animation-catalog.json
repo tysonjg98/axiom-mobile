@@ -10,11 +10,32 @@
     "standingCharacterHeightPx": 55
   },
   "palette": [
-    "#b2b2ff", "#1c154d", "#0321bc", "#882323", "#ffffff", "#40225f",
-    "#580303", "#ff8c5e", "#ad5fad", "#151037", "#9ea0fa", "#8c2309",
-    "#a64b0a", "#4d2f1e", "#2f1850", "#ff0e00", "#a96e67", "#ffffcc",
-    "#ffa303", "#e05e2b", "#0f121b", "#51373f", "#007f26", "#97c0ff",
-    "#006e22", "#431500"
+    "#b2b2ff",
+    "#1c154d",
+    "#0321bc",
+    "#882323",
+    "#ffffff",
+    "#40225f",
+    "#580303",
+    "#ff8c5e",
+    "#ad5fad",
+    "#151037",
+    "#9ea0fa",
+    "#8c2309",
+    "#a64b0a",
+    "#4d2f1e",
+    "#2f1850",
+    "#ff0e00",
+    "#a96e67",
+    "#ffffcc",
+    "#ffa303",
+    "#e05e2b",
+    "#0f121b",
+    "#51373f",
+    "#007f26",
+    "#97c0ff",
+    "#006e22",
+    "#431500"
   ],
   "generationStatus": {
     "readyExpansionAnimations": 13,
@@ -34,9 +55,23 @@
       "cols": 10,
       "rows": 1,
       "frameCount": 10,
-      "frameOrder": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+      "frameOrder": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
       "fps": 10,
-      "anchor": { "x": 23, "y": 54 },
+      "anchor": {
+        "x": 23,
+        "y": 54
+      },
       "durationMs": 1000,
       "loop": true,
       "returnTo": null,
@@ -53,9 +88,37 @@
       "cols": 4,
       "rows": 6,
       "frameCount": 24,
-      "frameOrder": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23],
+      "frameOrder": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23
+      ],
       "fps": 16,
-      "anchor": { "x": 22, "y": 57 },
+      "anchor": {
+        "x": 22,
+        "y": 57
+      },
       "durationMs": 1500,
       "loop": true,
       "returnTo": null,
@@ -72,9 +135,15 @@
       "cols": 2,
       "rows": 1,
       "frameCount": 2,
-      "frameOrder": [0, 1],
+      "frameOrder": [
+        0,
+        1
+      ],
       "fps": 12,
-      "anchor": { "x": 22, "y": 57 },
+      "anchor": {
+        "x": 22,
+        "y": 57
+      },
       "durationMs": 167,
       "loop": false,
       "returnTo": "walk",
@@ -91,9 +160,20 @@
       "cols": 6,
       "rows": 1,
       "frameCount": 6,
-      "frameOrder": [0, 1, 2, 3, 2, 4, 5],
+      "frameOrder": [
+        0,
+        1,
+        2,
+        3,
+        2,
+        4,
+        5
+      ],
       "fps": 7,
-      "anchor": { "x": 52, "y": 84 },
+      "anchor": {
+        "x": 52,
+        "y": 84
+      },
       "durationMs": 1000,
       "loop": false,
       "returnTo": "idle",
@@ -110,9 +190,18 @@
       "cols": 4,
       "rows": 1,
       "frameCount": 4,
-      "frameOrder": [0, 1, 1, 2, 3],
+      "frameOrder": [
+        0,
+        1,
+        1,
+        2,
+        3
+      ],
       "fps": 6,
-      "anchor": { "x": 52, "y": 76 },
+      "anchor": {
+        "x": 52,
+        "y": 76
+      },
       "durationMs": 833,
       "loop": false,
       "returnTo": "idle",
@@ -129,9 +218,19 @@
       "cols": 6,
       "rows": 1,
       "frameCount": 6,
-      "frameOrder": [0, 1, 2, 3, 4, 5],
+      "frameOrder": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
       "fps": 6,
-      "anchor": { "x": 58, "y": 86 },
+      "anchor": {
+        "x": 58,
+        "y": 86
+      },
       "durationMs": 1000,
       "loop": false,
       "returnTo": "idle",
@@ -148,9 +247,18 @@
       "cols": 4,
       "rows": 1,
       "frameCount": 4,
-      "frameOrder": [0, 1, 1, 2, 3],
+      "frameOrder": [
+        0,
+        1,
+        1,
+        2,
+        3
+      ],
       "fps": 6,
-      "anchor": { "x": 52, "y": 76 },
+      "anchor": {
+        "x": 52,
+        "y": 76
+      },
       "durationMs": 833,
       "loop": false,
       "returnTo": "idle",
@@ -167,9 +275,19 @@
       "cols": 6,
       "rows": 1,
       "frameCount": 6,
-      "frameOrder": [0, 1, 2, 3, 4, 5],
+      "frameOrder": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
       "fps": 6,
-      "anchor": { "x": 50, "y": 82 },
+      "anchor": {
+        "x": 50,
+        "y": 82
+      },
       "durationMs": 1000,
       "loop": false,
       "returnTo": "idle",
@@ -186,9 +304,21 @@
       "cols": 6,
       "rows": 1,
       "frameCount": 6,
-      "frameOrder": [0, 1, 2, 1, 2, 3, 4, 5],
+      "frameOrder": [
+        0,
+        1,
+        2,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
       "fps": 7,
-      "anchor": { "x": 52, "y": 86 },
+      "anchor": {
+        "x": 52,
+        "y": 86
+      },
       "durationMs": 1143,
       "loop": false,
       "returnTo": "idle",
@@ -205,9 +335,19 @@
       "cols": 6,
       "rows": 1,
       "frameCount": 6,
-      "frameOrder": [0, 1, 2, 3, 4, 5],
+      "frameOrder": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
       "fps": 7,
-      "anchor": { "x": 52, "y": 86 },
+      "anchor": {
+        "x": 52,
+        "y": 86
+      },
       "durationMs": 857,
       "loop": false,
       "returnTo": "idle",
@@ -224,9 +364,19 @@
       "cols": 6,
       "rows": 1,
       "frameCount": 6,
-      "frameOrder": [0, 1, 2, 3, 4, 5],
+      "frameOrder": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
       "fps": 6,
-      "anchor": { "x": 58, "y": 86 },
+      "anchor": {
+        "x": 58,
+        "y": 86
+      },
       "durationMs": 1000,
       "loop": false,
       "returnTo": "idle",
@@ -243,9 +393,20 @@
       "cols": 6,
       "rows": 1,
       "frameCount": 6,
-      "frameOrder": [0, 1, 1, 2, 3, 4, 5],
+      "frameOrder": [
+        0,
+        1,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
       "fps": 6,
-      "anchor": { "x": 52, "y": 86 },
+      "anchor": {
+        "x": 52,
+        "y": 86
+      },
       "durationMs": 1167,
       "loop": false,
       "returnTo": "idle",
@@ -262,9 +423,20 @@
       "cols": 6,
       "rows": 1,
       "frameCount": 6,
-      "frameOrder": [0, 1, 2, 3, 3, 4, 5],
+      "frameOrder": [
+        0,
+        1,
+        2,
+        3,
+        3,
+        4,
+        5
+      ],
       "fps": 6,
-      "anchor": { "x": 52, "y": 86 },
+      "anchor": {
+        "x": 52,
+        "y": 86
+      },
       "durationMs": 1167,
       "loop": false,
       "returnTo": "idle",
@@ -281,9 +453,26 @@
       "cols": 8,
       "rows": 1,
       "frameCount": 8,
-      "frameOrder": [0, 1, 2, 3, 4, 5, 6, 5, 6, 5, 6, 7, 7],
+      "frameOrder": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        5,
+        6,
+        5,
+        6,
+        7,
+        7
+      ],
       "fps": 4,
-      "anchor": { "x": 52, "y": 92 },
+      "anchor": {
+        "x": 52,
+        "y": 92
+      },
       "durationMs": 3250,
       "loop": false,
       "returnTo": "idle",
@@ -300,9 +489,23 @@
       "cols": 8,
       "rows": 1,
       "frameCount": 8,
-      "frameOrder": [0, 1, 2, 3, 4, 5, 6, 5, 6, 7],
+      "frameOrder": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        5,
+        6,
+        7
+      ],
       "fps": 4,
-      "anchor": { "x": 52, "y": 92 },
+      "anchor": {
+        "x": 52,
+        "y": 92
+      },
       "durationMs": 2500,
       "loop": false,
       "returnTo": "idle",
@@ -319,13 +522,223 @@
       "cols": 8,
       "rows": 1,
       "frameCount": 8,
-      "frameOrder": [0, 1, 1, 2, 3, 4, 5, 5, 6, 6, 7, 7],
+      "frameOrder": [
+        0,
+        1,
+        1,
+        2,
+        3,
+        4,
+        5,
+        5,
+        6,
+        6,
+        7,
+        7
+      ],
       "fps": 4,
-      "anchor": { "x": 52, "y": 92 },
+      "anchor": {
+        "x": 52,
+        "y": 92
+      },
       "durationMs": 3000,
       "loop": false,
       "returnTo": "idle",
       "description": "Hero kniet zunächst erschöpft nieder, sammelt neue gold-blaue Lichtenergie, drückt sich hoch und steht entschlossen wieder auf."
+    },
+    {
+      "id": "attack-sword-thrust",
+      "label": "Waffe: Schwertstoß",
+      "category": "weapons",
+      "weaponType": "sword",
+      "status": "ready",
+      "file": "assets/hero/weapons/attack-sword-thrust.png",
+      "frameWidth": 112,
+      "frameHeight": 96,
+      "cols": 6,
+      "rows": 1,
+      "frameCount": 6,
+      "frameOrder": [
+        0,
+        1,
+        2,
+        2,
+        3,
+        4,
+        5
+      ],
+      "fps": 8,
+      "anchor": {
+        "x": 68,
+        "y": 86
+      },
+      "durationMs": 875,
+      "loop": false,
+      "returnTo": "idle",
+      "description": "Blitzschneller horizontaler Ausfall-Stich mit Schwert und spitzem gold-weißem Durchschlagseffekt."
+    },
+    {
+      "id": "attack-axe-smash",
+      "label": "Waffe: Axt-Schmetterschlag",
+      "category": "weapons",
+      "weaponType": "axe",
+      "status": "ready",
+      "file": "assets/hero/weapons/attack-axe-smash.png",
+      "frameWidth": 112,
+      "frameHeight": 96,
+      "cols": 6,
+      "rows": 1,
+      "frameCount": 6,
+      "frameOrder": [
+        0,
+        1,
+        1,
+        2,
+        3,
+        3,
+        4,
+        5
+      ],
+      "fps": 7,
+      "anchor": {
+        "x": 68,
+        "y": 86
+      },
+      "durationMs": 1143,
+      "loop": false,
+      "returnTo": "idle",
+      "description": "Schweres Ausholen über den Kopf mit wuchtigem Abwärts-Schmetterschlag und Boden-Schockwelle."
+    },
+    {
+      "id": "attack-bow-shot",
+      "label": "Waffe: Bogenschuss",
+      "category": "weapons",
+      "weaponType": "bow",
+      "status": "ready",
+      "file": "assets/hero/weapons/attack-bow-shot.png",
+      "frameWidth": 112,
+      "frameHeight": 96,
+      "cols": 6,
+      "rows": 1,
+      "frameCount": 6,
+      "frameOrder": [
+        0,
+        1,
+        2,
+        2,
+        3,
+        4,
+        5
+      ],
+      "fps": 7,
+      "anchor": {
+        "x": 68,
+        "y": 86
+      },
+      "durationMs": 1000,
+      "loop": false,
+      "returnTo": "idle",
+      "projectile": {
+        "id": "projectile-arrow",
+        "spawnStep": 4,
+        "offsetX": -28,
+        "offsetY": -31
+      },
+      "description": "Bogen spannen, kurz anvisieren mit Glanzfunken und leuchtenden Pfeil abfeuern (inkl. Pfeil-Projektil)."
+    },
+    {
+      "id": "attack-boomerang-throw",
+      "label": "Waffe: Bumerang-Wurf",
+      "category": "weapons",
+      "weaponType": "boomerang",
+      "status": "ready",
+      "file": "assets/hero/weapons/attack-boomerang-throw.png",
+      "frameWidth": 112,
+      "frameHeight": 96,
+      "cols": 6,
+      "rows": 1,
+      "frameCount": 6,
+      "frameOrder": [
+        0,
+        1,
+        2,
+        3,
+        3,
+        3,
+        4,
+        5
+      ],
+      "fps": 7,
+      "anchor": {
+        "x": 68,
+        "y": 86
+      },
+      "durationMs": 1143,
+      "loop": false,
+      "returnTo": "idle",
+      "projectile": {
+        "id": "projectile-boomerang-spin",
+        "spawnStep": 2,
+        "returnStep": 6,
+        "offsetX": -22,
+        "offsetY": -28
+      },
+      "description": "Dynamischer Bumerang-Wurf mit Flugbahn hin & zurück sowie sauberem Fangen mit Goldfunken."
+    },
+    {
+      "id": "action-shield-block",
+      "label": "Waffe: Schild-Block",
+      "category": "weapons",
+      "weaponType": "shield",
+      "status": "ready",
+      "file": "assets/hero/weapons/action-shield-block.png",
+      "frameWidth": 112,
+      "frameHeight": 96,
+      "cols": 6,
+      "rows": 1,
+      "frameCount": 6,
+      "frameOrder": [
+        0,
+        1,
+        2,
+        2,
+        3,
+        4,
+        5
+      ],
+      "fps": 7,
+      "anchor": {
+        "x": 68,
+        "y": 86
+      },
+      "durationMs": 1000,
+      "loop": false,
+      "returnTo": "idle",
+      "description": "Defensiver Schildblock mit gold-weißem Parade-Funkenblitz und abgefangenem Rückstoß."
+    }
+  ],
+  "projectiles": [
+    {
+      "id": "projectile-arrow",
+      "file": "assets/hero/weapons/projectile-arrow.png",
+      "frameWidth": 24,
+      "frameHeight": 12,
+      "cols": 2,
+      "rows": 1,
+      "frameCount": 2,
+      "fps": 12,
+      "facing": "left"
+    },
+    {
+      "id": "projectile-boomerang-spin",
+      "file": "assets/hero/weapons/projectile-boomerang-spin.png",
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "cols": 4,
+      "rows": 1,
+      "frameCount": 4,
+      "fps": 18,
+      "facing": "left"
     }
   ]
 }
