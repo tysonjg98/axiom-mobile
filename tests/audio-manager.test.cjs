@@ -252,12 +252,144 @@ test('story scene audio remains once-per-visit and audio pauses/resumes', async 
   assert.equal(audio.state().contextState, 'running');
 });
 
+test('iPhone user agent uses Web Audio GainNode so live music volume, mute at 0 and song switches work on iOS', async () => {
+  const { manager } = audioApi();
+  const iphone = { userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1', platform: 'iPhone', maxTouchPoints: 5 };
+  const audio = manager.create({ AudioContext: FakeContext, Audio: FakeAudio, navigator: iphone });
+  audio.configure({ music: true, musicVolume: .65, effectsVolume: .5, dialogueVolume: .3, sounds: true, dialogueSounds: true, musicMode: 'manual', selectedMusicId: 'getting-a-haircut-v1' });
+  assert.equal(await audio.unlock(), true);
+  await flushMusicLoad();
+  const ctx = FakeContext.last;
+  assert.equal(audio.state().nativeFallback, false, 'iOS uses Web Audio GainNode instead of bypassing volume via raw HTMLAudioElement');
+  assert.equal(audio.state().gainControlled, true);
+  assert.equal(audio.state().currentTrack, 'getting-a-haircut-v1');
+  assert.equal(ctx.gains[1].gain.value, .65, 'initial music volume is applied on musicBus');
+
+  // Live volume change during playback
+  audio.configure({ musicVolume: .2 });
+  assert.equal(ctx.gains[1].gain.value, .2, 'music volume changes immediately during playback');
+  assert.equal(ctx.gains[2].gain.value, .5, 'effects volume stays independent');
+  assert.equal(ctx.gains[3].gain.value, .3, 'dialogue volume stays independent');
+
+  // Song switch preserves configured volume and leaves no overlapping tracks
+  audio.configure({ selectedMusicId: 'baby-bear-v1' });
+  await flushMusicLoad();
+  assert.equal(audio.state().currentTrack, 'baby-bear-v1');
+  assert.equal(ctx.gains[1].gain.value, .2, 'switching songs never resets music volume');
+  assert.equal(ctx.sources.filter(source => !source.stopped).length, 1, 'no overlapping background music');
+
+  // Volume 0 mutes each channel completely
+  audio.configure({ musicVolume: 0 });
+  assert.equal(ctx.gains[1].gain.value, 0, 'musicVolume 0 mutes musicBus completely');
+  audio.configure({ effectsVolume: 0 });
+  assert.equal(ctx.gains[2].gain.value, 0);
+  assert.equal(audio.playEffect('answer-correct'), false, 'effectsVolume 0 silences effects');
+  assert.equal(await audio.testTone(), false, 'effectsVolume 0 silences test tone');
+  audio.configure({ dialogueVolume: 0 });
+  assert.equal(ctx.gains[3].gain.value, 0);
+  assert.equal(audio.playEffect('dialogue'), false, 'dialogueVolume 0 silences dialogue cues');
+
+  // Pause & resume preserves configured volume
+  audio.configure({ musicVolume: .35, effectsVolume: .55, dialogueVolume: .25 });
+  await audio.pause();
+  await audio.resume();
+  assert.equal(ctx.gains[1].gain.value, .35, 'music volume stays synchronized after pause/resume');
+  assert.equal(ctx.gains[2].gain.value, .55, 'effects volume stays synchronized after pause/resume');
+  assert.equal(ctx.gains[3].gain.value, .25, 'dialogue volume stays synchronized after pause/resume');
+});
+
+test('native player routes through Web Audio GainNode when available and mutes cleanly at 0 even without AudioContext', async () => {
+  const { manager } = audioApi();
+  class MediaSourceContext extends FakeContext {
+    createMediaElementSource(element) {
+      const node = new FakeNode();
+      node.element = element;
+      this.mediaSource = node;
+      return node;
+    }
+  }
+  const routed = manager.create({ AudioContext: MediaSourceContext, Audio: FakeAudio, forceNativeMusic: true });
+  routed.configure({ music: true, musicVolume: .4, musicMode: 'manual', selectedMusicId: 'baby-bear-v1' });
+  await routed.unlock();
+  const ctx = FakeContext.last, player = FakeAudio.last;
+  assert.ok(ctx.mediaSource && ctx.mediaSource.element === player, 'native player attaches to Web Audio musicBus');
+  assert.equal(player.volume, 1, 'HTMLAudioElement stays at 1 when GainNode scales musicBus');
+  assert.equal(ctx.gains[1].gain.value, .4);
+  routed.configure({ musicVolume: .75 });
+  assert.equal(ctx.gains[1].gain.value, .75);
+  routed.configure({ musicVolume: 0 });
+  assert.equal(ctx.gains[1].gain.value, 0);
+  assert.equal(player.muted, true, 'volume 0 mutes the native element as well');
+
+  // Without AudioContext at all, volume and muted still update (no early-return bug)
+  const noWebAudio = manager.create({ AudioContext: null, Audio: FakeAudio, forceNativeMusic: true });
+  noWebAudio.configure({ music: true, musicVolume: .5, musicMode: 'manual', selectedMusicId: 'baby-bear-v1' });
+  await noWebAudio.previewTrack('baby-bear-v1');
+  const rawPlayer = FakeAudio.last;
+  assert.equal(rawPlayer.volume, .5);
+  assert.equal(rawPlayer.muted, false);
+  noWebAudio.configure({ musicVolume: 0 });
+  assert.equal(rawPlayer.volume, 0);
+  assert.equal(rawPlayer.muted, true);
+  noWebAudio.configure({ musicVolume: .6 });
+  assert.equal(rawPlayer.volume, .6);
+  assert.equal(rawPlayer.muted, false);
+});
+
+test('interrupted iOS AudioContext recovers on fresh user gesture without overlapping audio', async () => {
+  const { manager } = audioApi();
+  let instances = 0;
+  class RecoveringIOSContext extends FakeContext {
+    constructor() {
+      super();
+      this.instanceNumber = ++instances;
+      this.state = this.instanceNumber === 1 ? 'interrupted' : 'suspended';
+    }
+    createBuffer(channels, length, rate) { return { channels, length, rate }; }
+    async resume() {
+      if (this.instanceNumber === 1) throw new Error('interrupted');
+      this.state = 'running';
+    }
+    close() { this.state = 'closed'; }
+  }
+  const audio = manager.create({ AudioContext: RecoveringIOSContext, Audio: FakeAudio });
+  audio.configure({ music: true, musicVolume: .45, musicMode: 'manual', selectedMusicId: 'baby-bear-v1' });
+  assert.equal(await audio.unlock(), true, 'rebuilds interrupted context on gesture');
+  await flushMusicLoad();
+  assert.equal(instances, 2);
+  assert.equal(audio.state().nativeFallback, false);
+  assert.equal(FakeContext.last.gains[1].gain.value, .45);
+});
+
+test('dragging audio volume sliders persists settings without interrupting an active quiz', () => {
+  const { createApp } = require('./support/app-harness.cjs');
+  const app = createApp();
+  app.click({ tab: 'learn' });
+  app.click({ action: 'newquiz' });
+  app.click({ action: 'start' });
+  const quizIds = app.get('JSON.stringify(session.ids)');
+  app.click({ action: 'settings-open' });
+  app.click({ settings: 'audio' });
+  app.input({ audioSetting: 'musicVolume' }, '0.75');
+  app.input({ audioSetting: 'effectsVolume' }, '0');
+  assert.equal(app.get('state.hero.settings.musicVolume'), 0.75);
+  assert.equal(app.get('state.hero.settings.effectsVolume'), 0);
+  const persisted = JSON.parse(app.store['axiom-mobile-v1']);
+  assert.equal(persisted.hero.settings.musicVolume, 0.75, 'slider input persists immediately');
+  assert.equal(persisted.hero.settings.effectsVolume, 0);
+  app.click({ action: 'audio-test' });
+  assert.match(app.markup(), /Effektlautstärke steht auf 0 %/);
+  app.click({ action: 'settings-home' });
+  app.click({ action: 'settings-close' });
+  assert.equal(app.get('JSON.stringify(session.ids)'), quizIds, 'active quiz survives audio adjustments');
+});
+
 test('settings page is separate from Hero; all versioned tracks are cached for offline playback', () => {
   const { manager } = audioApi();
   const serviceWorker = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
   const app = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-  assert.match(serviceWorker, /axiom-mobile-2026-12-18-v23/);
-  assert.match(app, /VERSION 2\.11\.0/);
+  assert.match(serviceWorker, /axiom-mobile-2026-12-18-v24/);
+  assert.match(app, /VERSION 2\.11\.1/);
   assert.match(app, /data-action="settings-open"/);
   assert.match(app, /function settingsPage\(\)/);
   assert.match(app, /settingsReturnScroll=window.scrollY;settingsOpen=true/);

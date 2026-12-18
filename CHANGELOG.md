@@ -2,6 +2,18 @@
 
 Wichtige Änderungen pro veröffentlichter Axiom-Version. Versionsnummern folgen `MAJOR.MINOR.PATCH`.
 
+## 2.11.1 — 18. Dezember 2026
+
+### iOS-Lautstärkesteuerung und AudioManager-Korrektur (Phase 4)
+
+- Behebt das unwirksame Regeln der Musiklautstärke auf dem iPhone in `game/audio-manager.js`:
+  - **Ursache:** Auf iOS/iPadOS hatte `preferNativeMusic` die Musik pauschal über ein direktes `HTMLAudioElement` (`new Audio()`) abgespielt. iOS Safari ignoriert `HTMLMediaElement.volume` (schreibgeschützt `1.0`). Zudem brach `applyVolumes()` vor dem nativen Zweig ab, solange noch kein `AudioContext` existierte, und setzte `nativePlayer.muted` bei Lautstärke `0` nicht.
+  - **Lösung:** Der bestehende `AudioManager` nutzt nun auch auf iPhone/iPad primär die Web Audio API mit getrennten `GainNode`-Bussen (`musicBus`, `effectsBus`, `dialogueBus`), synchronem Stille-Buffer-Unlock und automatischer Wiederherstellung unterbrochener iOS-`AudioContext`-Zustände (`interrupted`). Falls ein nativer Player als Fallback genutzt wird, wird er über `createMediaElementSource()` auf `musicBus` geroutet bzw. ohne Web Audio sauber über `muted`/`volume` gesteuert.
+- Lautstärke `0 %` schaltet Musik, Effekte und Dialogsounds jeweils vollständig stumm (inkl. Stummschaltung von Effekten und Testton bei `effectsVolume === 0`).
+- Verbessert die Lautstärke-Slider-Handler in `index.html`: Änderungen auf `input` und `change` aktualisieren sofort die Ausgabe und speichern dauerhaft im `localStorage`, ohne laufende Quizze zu unterbrechen. Lautstärken bleiben bei Songwechseln sowie nach Pausieren und Fortsetzen erhalten; überlappende Hintergrundmusiken werden verhindert.
+- Aktualisiert die sichtbare Appversion auf 2.11.1 und den Service-Worker-Cache auf `axiom-mobile-2026-12-18-v24`.
+- Alle 115 automatisierten Tests in `tests/*.test.cjs` (inkl. 4 neuer iOS-Lautstärke- und Regressions-Tests in `tests/audio-manager.test.cjs`) bestehen; ein echter Gerätetest auf dem iPhone (Safari & installierte PWA) steht noch aus.
+
 ## 2.11.0 — 18. Dezember 2026
 
 ### Zentrale Lernwelt (Phase 3)

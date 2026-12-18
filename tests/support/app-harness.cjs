@@ -113,6 +113,10 @@ function createApp({ confirmAnswer = true, storage = {}, settle = true } = {}) {
       };
       for (const handler of listeners.change || []) handler({ target });
     },
+    input(dataset, value) {
+      const target = { dataset, value: String(value), closest: () => null, matches: () => false };
+      for (const handler of listeners.input || []) handler({ target });
+    },
     submit(selector, inputValue) {
       let prevented = false;
       const target = {

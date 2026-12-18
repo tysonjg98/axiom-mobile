@@ -64,39 +64,76 @@ globalThis.AxiomAudioManager = (() => {
     let context = null, master = null, musicBus = null, effectsBus = null, dialogueBus = null;
     let settings = normalizeSettings(), requestedTrack = '', sceneTrack = 'main-menu', current = null, switchToken = 0;
     let unlockPending = null, storySceneKey = '', previewing = false, previewTimer = 0, randomTimer = 0;
-    let nativePlayer = null, nativeCurrent = null, nativeFallback = false;
+    let nativePlayer = null, nativeCurrent = null, nativeFallback = false, nativeMediaSource = null;
     let randomBag = [];
     const buffers = new Map();
     const Context = options.AudioContext || globalThis.AudioContext || globalThis.webkitAudioContext;
     const NativeAudio = options.Audio || globalThis.Audio;
-    const navigatorInfo = options.navigator || globalThis.navigator;
-    const preferNativeMusic = options.forceNativeMusic === true || (options.forceNativeMusic !== false && !!navigatorInfo &&
-      (/iPhone|iPad|iPod/i.test(navigatorInfo.userAgent || '') || (navigatorInfo.platform === 'MacIntel' && Number(navigatorInfo.maxTouchPoints) > 1)));
+    const preferNativeMusic = options.forceNativeMusic === true;
     const fadeSeconds = .9;
 
     function activeTrackId() { return nativeCurrent?.id || current?.id || ''; }
 
-    function ramp(param, target, duration = .12) {
+    function effectiveMusicVolume() { return settings.music || previewing ? settings.musicVolume : 0; }
+
+    function ramp(param, target, duration = .03) {
       if (!param || !context) return;
       const now = context.currentTime;
       try {
-        param.cancelScheduledValues(now);
-        param.setValueAtTime(Number.isFinite(param.value) ? param.value : 0, now);
-        if (duration > 0) param.linearRampToValueAtTime(target, now + duration);
+        if (typeof param.cancelAndHoldAtTime === 'function') param.cancelAndHoldAtTime(now);
+        else {
+          param.cancelScheduledValues(now);
+          if (duration > 0 && target > 0) param.setValueAtTime(Number.isFinite(param.value) ? param.value : target, now);
+        }
+        if (duration > 0 && target > 0) param.linearRampToValueAtTime(target, now + duration);
         else param.setValueAtTime(target, now);
       } catch { param.value = target; }
     }
 
-    function applyVolumes() {
-      if (!context) return;
-      ramp(musicBus?.gain, settings.music || previewing ? settings.musicVolume : 0);
-      ramp(effectsBus?.gain, settings.sounds ? settings.effectsVolume : 0);
-      ramp(dialogueBus?.gain, settings.dialogueSounds ? settings.dialogueVolume : 0);
-      if (nativePlayer) {
-        // iOS Safari ignores HTMLMediaElement.volume; retaining this assignment
-        // still gives the fallback the requested level on browsers that support it.
-        try { nativePlayer.volume = settings.music || previewing ? settings.musicVolume : 0; } catch { }
+    function applyNativeVolume(target = effectiveMusicVolume()) {
+      if (!nativePlayer) return;
+      const muted = target <= 0;
+      try { nativePlayer.muted = muted; } catch { }
+      // When routed through Web Audio (createMediaElementSource), musicBus controls gain
+      // so keep element volume at 1 to avoid squaring the attenuation; otherwise set directly.
+      try { nativePlayer.volume = nativeMediaSource ? 1 : target; } catch { }
+    }
+
+    function applyVolumes(duration = .03) {
+      const musicTarget = effectiveMusicVolume();
+      const effectsTarget = settings.sounds ? settings.effectsVolume : 0;
+      const dialogueTarget = settings.dialogueSounds ? settings.dialogueVolume : 0;
+      if (context) {
+        ramp(musicBus?.gain, musicTarget, duration);
+        ramp(effectsBus?.gain, effectsTarget, duration);
+        ramp(dialogueBus?.gain, dialogueTarget, duration);
       }
+      applyNativeVolume(musicTarget);
+    }
+
+    function attachNativeToWebAudio() {
+      if (!nativePlayer || !context || !musicBus || nativeMediaSource) return !!nativeMediaSource;
+      if (typeof context.createMediaElementSource !== 'function') return false;
+      try {
+        nativeMediaSource = context.createMediaElementSource(nativePlayer);
+        nativeMediaSource.connect(musicBus);
+        applyNativeVolume();
+        return true;
+      } catch {
+        nativeMediaSource = null;
+        return false;
+      }
+    }
+
+    function primeContext() {
+      if (!context || typeof context.createBuffer !== 'function' || typeof context.createBufferSource !== 'function') return;
+      try {
+        const silent = context.createBuffer(1, 1, 22050);
+        const source = context.createBufferSource();
+        source.buffer = silent;
+        source.connect(master || context.destination);
+        source.start(0);
+      } catch { }
     }
 
     function ensureNativePlayer() {
@@ -104,10 +141,13 @@ globalThis.AxiomAudioManager = (() => {
       try {
         nativePlayer = new NativeAudio();
         nativePlayer.preload = 'auto';
+        nativePlayer.playsInline = true;
         nativePlayer.onended = () => {
           if (settings.musicMode !== 'random' || !settings.music || previewing) return;
           void playNativeTrack(takeRandomTrack());
         };
+        if (context) attachNativeToWebAudio();
+        applyNativeVolume();
         return true;
       } catch { nativePlayer = null; return false; }
     }
@@ -126,22 +166,28 @@ globalThis.AxiomAudioManager = (() => {
       const wanted = MUSIC[id] ? id : 'fantasy-orchestral-theme-v1';
       requestedTrack = wanted;
       if ((!settings.music && !previewing) || !ensureNativePlayer()) return Promise.resolve(false);
+      if (context?.state === 'running') attachNativeToWebAudio();
+      applyVolumes(0);
       if (nativeCurrent?.id === wanted && !nativePlayer.paused) return Promise.resolve(true);
       if (nativeCurrent?.id === wanted && nativePlayer.paused) {
-        try { return Promise.resolve(nativePlayer.play()).then(() => true, () => false); }
+        try { return Promise.resolve(nativePlayer.play()).then(() => { applyVolumes(0); return true; }, () => false); }
         catch { return Promise.resolve(false); }
       }
       stopWebAudioMusic();
       const token = ++switchToken;
       nativeFallback = true;
       nativePlayer.loop = settings.musicMode !== 'random' || previewing;
-      try { nativePlayer.volume = settings.music || previewing ? settings.musicVolume : 0; } catch { }
+      applyNativeVolume();
       nativePlayer.src = MUSIC[wanted];
       nativeCurrent = { id: wanted };
       let playback;
       try { playback = nativePlayer.play(); }
       catch { nativeCurrent = null; return Promise.resolve(false); }
-      return Promise.resolve(playback).then(() => token === switchToken && nativeCurrent?.id === wanted, () => {
+      return Promise.resolve(playback).then(() => {
+        const ok = token === switchToken && nativeCurrent?.id === wanted;
+        if (ok) applyVolumes(0);
+        return ok;
+      }, () => {
         if (token === switchToken) nativeCurrent = null;
         return false;
       });
@@ -166,8 +212,18 @@ globalThis.AxiomAudioManager = (() => {
       return resolveSceneTrack(sceneTrack);
     }
 
+    function resetContext() {
+      stopWebAudioMusic();
+      buffers.clear();
+      if (nativeMediaSource) { try { nativeMediaSource.disconnect?.(); } catch { } nativeMediaSource = null; }
+      if (context) { try { context.onstatechange = null; void context.close?.(); } catch { } }
+      context = null; master = null; musicBus = null; effectsBus = null; dialogueBus = null;
+    }
+
     function ensureContext() {
-      if (context || typeof Context !== 'function') return !!context;
+      if (context && context.state !== 'closed') return true;
+      if (context?.state === 'closed') resetContext();
+      if (typeof Context !== 'function') return false;
       try {
         context = new Context();
         master = context.createGain();
@@ -191,7 +247,11 @@ globalThis.AxiomAudioManager = (() => {
           dialogueBus.connect(master);
         }
         master.connect(context.destination);
-        applyVolumes();
+        context.onstatechange = () => {
+          if (context?.state === 'running') applyVolumes(0);
+        };
+        if (nativePlayer) attachNativeToWebAudio();
+        applyVolumes(0);
         return true;
       } catch {
         context = null;
@@ -271,11 +331,13 @@ globalThis.AxiomAudioManager = (() => {
       requestedTrack = wanted;
       if (preferNativeMusic || nativeFallback) return playNativeTrack(wanted);
       if ((!settings.music && !previewing) || !context || context.state !== 'running') return false;
+      if (nativeCurrent) stopNative();
+      applyVolumes(0);
       if (current?.id === wanted) return true;
       const token = ++switchToken;
       let buffer;
       try { buffer = await loadBuffer(wanted); } catch { return false; }
-      if (token !== switchToken || (!settings.music && !previewing) || context.state !== 'running') return false;
+      if (token !== switchToken || (!settings.music && !previewing) || !context || context.state !== 'running') return false;
       stopRandomTimer();
       const source = context.createBufferSource(), gain = context.createGain();
       source.buffer = buffer;
@@ -287,6 +349,7 @@ globalThis.AxiomAudioManager = (() => {
       gain.gain.linearRampToValueAtTime(1, now + fadeSeconds);
       source.start(now);
       current = { id: wanted, source, gain, buffer, startedAt: now };
+      applyVolumes(0);
       if (previous) {
         ramp(previous.gain.gain, 0, fadeSeconds);
         try { previous.source.stop(now + fadeSeconds + .025); } catch { }
@@ -406,10 +469,7 @@ globalThis.AxiomAudioManager = (() => {
     async function unlock() {
       if (unlockPending) return unlockPending;
       unlockPending = (async () => {
-        // iOS Safari can leave Web Audio interrupted after the PWA is resumed.
-        // Start its single native media element synchronously within this gesture;
-        // otherwise wait for Web Audio to unlock before falling back.
-        const hasNativeStart = (preferNativeMusic || nativeFallback) && (settings.music || previewing);
+        const hasNativeStart = preferNativeMusic && (settings.music || previewing);
         const nativeStart = hasNativeStart ? playNativeTrack(preferredTrack()) : Promise.resolve(false);
         if (!ensureContext()) {
           if (settings.music || previewing) {
@@ -418,7 +478,16 @@ globalThis.AxiomAudioManager = (() => {
           }
           return false;
         }
-        const resumed = await resumeContext();
+        primeContext();
+        let resumed = await resumeContext();
+        if (!resumed && context && context.state !== 'running') {
+          // Recover from an interrupted iOS Web Audio context inside the fresh user gesture.
+          resetContext();
+          if (ensureContext()) {
+            primeContext();
+            resumed = await resumeContext();
+          }
+        }
         if (!resumed) {
           if (settings.music || previewing) {
             nativeFallback = true;
@@ -426,11 +495,19 @@ globalThis.AxiomAudioManager = (() => {
           }
           return false;
         }
-        // Do not wait for fetch/decodeAudioData here. iOS Safari can interrupt
-        // a context while an asset loads; keep the gesture unlock immediate.
-        if (!preferNativeMusic && !nativeFallback) {
+        if (nativePlayer) attachNativeToWebAudio();
+        applyVolumes(0);
+        // Once Web Audio is running again, prefer its GainNode-controlled music pipeline
+        // unless explicit native playback was requested.
+        if (!preferNativeMusic) {
+          if (nativeFallback) {
+            nativeFallback = false;
+            if (nativeCurrent) stopNative();
+          }
           if (previewing) void playTrack(requestedTrack || settings.selectedMusicId);
           else if (settings.music) void setSceneTrack(sceneTrack);
+        } else if (hasNativeStart) {
+          await nativeStart;
         }
         return context.state === 'running';
       })().finally(() => { unlockPending = null; });
@@ -442,33 +519,35 @@ globalThis.AxiomAudioManager = (() => {
       requestedTrack = id;
       if (previewTimer) clearTimeout(previewTimer);
       previewing = true;
-      applyVolumes();
-      if (preferNativeMusic || nativeFallback) {
+      applyVolumes(0);
+      if (preferNativeMusic) {
+        if (ensureContext()) { primeContext(); void resumeContext().then(ok => { if (ok) { attachNativeToWebAudio(); applyVolumes(0); } }); }
         const started = await playNativeTrack(id);
-        if (!started) { previewing = false; applyVolumes(); return false; }
+        if (!started) { previewing = false; applyVolumes(0); return false; }
         previewTimer = setTimeout(() => { void stopPreview(); }, 20000);
         return true;
       }
-      if (!await unlock()) { previewing = false; applyVolumes(); return false; }
-      let started = await playTrack(id);
+      const unlocked = await unlock();
+      let started = unlocked ? await playTrack(id) : false;
       if (!started && typeof NativeAudio === 'function') {
         nativeFallback = true;
         started = await playNativeTrack(id);
       }
-      if (!started) { previewing = false; applyVolumes(); return false; }
+      if (!started) { previewing = false; applyVolumes(0); return false; }
       previewTimer = setTimeout(() => { void stopPreview(); }, 20000);
       return true;
     }
 
     function testTone() {
+      if (settings.effectsVolume <= 0) return Promise.resolve(false);
       if (!ensureContext()) return Promise.resolve(false);
       return unlock().then(running => {
-        if (!running || !context || context.state !== 'running') return false;
+        if (!running || !context || context.state !== 'running' || settings.effectsVolume <= 0) return false;
         const now = context.currentTime + .006, osc = context.createOscillator(), envelope = context.createGain();
         osc.type = 'triangle';
         osc.frequency.setValueAtTime(880, now);
         envelope.gain.setValueAtTime(.0001, now);
-        envelope.gain.exponentialRampToValueAtTime(Math.max(.04, settings.effectsVolume * .16), now + .012);
+        envelope.gain.exponentialRampToValueAtTime(Math.max(.008, settings.effectsVolume * .16), now + .012);
         envelope.gain.exponentialRampToValueAtTime(.0001, now + .22);
         osc.connect(envelope); envelope.connect(master);
         osc.start(now); osc.stop(now + .24);
@@ -485,14 +564,15 @@ globalThis.AxiomAudioManager = (() => {
 
     async function resume() {
       if (nativeFallback || preferNativeMusic) {
+        if (ensureContext() && context.state !== 'running') await resumeContext();
+        if (context?.state === 'running') attachNativeToWebAudio();
+        applyVolumes(0);
         const nativePlayback = (settings.music || previewing) && activeTrackId()
           ? playNativeTrack(activeTrackId()) : Promise.resolve(false);
-        if (ensureContext() && context.state !== 'running') await resumeContext();
         return await nativePlayback || context?.state === 'running';
-      } else if (!context || !await resumeContext()) {
-        if (settings.music || previewing) return await playNativeTrack(preferredTrack());
-        return false;
       }
+      if (!context || !await resumeContext()) return false;
+      applyVolumes(0);
       if (previewing) void playTrack(requestedTrack || settings.selectedMusicId);
       else if (settings.music) {
         void setSceneTrack(sceneTrack);
@@ -505,11 +585,13 @@ globalThis.AxiomAudioManager = (() => {
       const alias = ({ correct: 'answer-correct', wrong: 'answer-wrong', levelup: 'level-up', quest: 'quest-complete', unlock: 'item-unlock' })[id] || id;
       const effect = EFFECTS[alias];
       if (!effect) return false;
-      if (effect.channel === 'dialogue' ? !settings.dialogueSounds : !settings.sounds) return false;
+      const isDialogue = effect.channel === 'dialogue';
+      if (isDialogue ? (!settings.dialogueSounds || settings.dialogueVolume <= 0) : (!settings.sounds || settings.effectsVolume <= 0)) return false;
       if (!context || context.state !== 'running') {
         void unlock().then(running => { if (running && context?.state === 'running') playEffect(alias); });
         return true;
       }
+      applyVolumes(0);
       const bus = effect.channel === 'dialogue' ? dialogueBus : effectsBus, now = context.currentTime + .006;
       for (const [frequency, offset, duration, waveform] of effect.tones) {
         const oscillator = context.createOscillator(), envelope = context.createGain(), start = now + offset;
@@ -549,7 +631,7 @@ globalThis.AxiomAudioManager = (() => {
     return {
       configure, unlock, setTrack, setSceneTrack, setStoryScene, playEffect,
       previewTrack, stopPreview, testTone, pause, resume,
-      state: () => ({ settings: { ...settings }, requestedTrack, currentTrack: activeTrackId(), previewing, previewTrack: previewing ? activeTrackId() || requestedTrack : '', contextState: context?.state || 'uninitialized', nativeFallback: nativeFallback || preferNativeMusic, loadedTracks: [...buffers.keys()] })
+      state: () => ({ settings: { ...settings }, requestedTrack, currentTrack: activeTrackId(), previewing, previewTrack: previewing ? activeTrackId() || requestedTrack : '', contextState: context?.state || 'uninitialized', nativeFallback: nativeFallback || preferNativeMusic, gainControlled: !!context && (!!current || !!nativeMediaSource || (!nativeFallback && !preferNativeMusic)), loadedTracks: [...buffers.keys()] })
     };
   }
 

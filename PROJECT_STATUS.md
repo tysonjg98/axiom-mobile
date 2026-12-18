@@ -1,9 +1,9 @@
 # Axiom Mobile – Projektstatus & Technische Bestandsaufnahme
 
 **Stand:** 18. Dezember 2026  
-**Aktuelle App-Version:** `2.11.0`  
-**Service-Worker-Cache:** `axiom-mobile-2026-12-18-v23` (`sw.js`)  
-**Geprüfter Git-Stand:** `feat/learning-world` (Phase 3 Zentrale Lernwelt, bereit für Review/Merge)  
+**Aktuelle App-Version:** `2.11.1`  
+**Service-Worker-Cache:** `axiom-mobile-2026-12-18-v24` (`sw.js`)  
+**Geprüfter Git-Stand:** `main` (Phase 4 iOS-Lautstärkefix auf `fix/ios-audio-volume` → `main`)  
 **Zweck dieser Datei:** Lebende technische Referenz für die nahtlose Zusammenarbeit zwischen OpenAI Codex, Antigravity und manueller Entwicklung. Diese Datei soll nach jeder größeren Änderung bzw. jedem Release aktualisiert werden.
 
 ---
@@ -24,7 +24,7 @@ Axiom Mobile ist eine offlinefähige, mobile-first Progressive Web App (PWA) fü
 | Bereich | Dateien | Aufgabe |
 | --- | --- | --- |
 | **App-Kern & UI** | `index.html` (~152 KB) | Gesamte UI (3 Hauptreiter: Mein Hero als Fantasy-RPG-Startseite, Lernen als Zentrale Lernwelt, Lexikon + eigenständige Einstellungen über ⚙ mit Charakter, Audio, Lernen, Datenverwaltung), Styles, eingebettetes Startpaket, Quiz-, Spaced-Repetition-, Lexikon-, Import-/Backup- und Bosskampf-Steuerung |
-| **PWA & Assets** | `sw.js`, `manifest.webmanifest`, `icon-192.png`, `icon-512.png`, `starter.json` | Offline-Caching (`v23` inkl. Audio-MP3s, `hero-home.js` und `learning-world.js`), Web-App-Manifest, App-Icons und externes Startpaket-JSON |
+| **PWA & Assets** | `sw.js`, `manifest.webmanifest`, `icon-192.png`, `icon-512.png`, `starter.json` | Offline-Caching (`v24` inkl. Audio-MP3s, `hero-home.js` und `learning-world.js`), Web-App-Manifest, App-Icons und externes Startpaket-JSON |
 | **RPG- & Spielmodule** | `game/rpg-state.js` | Versioniertes RPG-Datenmodell (`version: 1`), Antwortverlauf (max. 500 Einträge), Begriffs-/Kapitelfortschritt, 6 Errungenschaften, Migration älterer Spielstände |
 | | `game/world-map.js` | Datengetriebene Weltkarte (Vorlesung → Hauptkapitel → Orte) inkl. Story- und Fortschrittsprojektion |
 | | `game/pixel-assets.js` | Eigenständige Pixel-Art-Sprites (Hero, 4 Story-Figuren, 3 Bosse), 4 Biomes, 24 Story-Schauplätze |
@@ -34,7 +34,7 @@ Axiom Mobile ist eine offlinefähige, mobile-first Progressive Web App (PWA) fü
 | | `game/story-ui.js` | Visual-Novel-Oberfläche inkl. Dialoge, Formeln, Referenzen, Verständnisfragen und Schreibmaschineneffekt |
 | | `game/story-controller.js` | Adapter zwischen Story-System, Weltkarten-Orten, RPG-Fortschritt und Hero-XP |
 | | `game/file-reader.js` | Robuster Dateileser mit `FileReader`-Fallback und iOS-/Dateien-App-Hinweis |
-| | `game/audio-manager.js`, `game/audio/*.mp3` | Offline-AudioManager (Hintergrundmusik, 3 Wiedergabemodi, iOS-Safari-Player, Effekte, Dialogsounds) |
+| | `game/audio-manager.js`, `game/audio/*.mp3` | Offline-AudioManager (Web-Audio-`GainNode`-Kanäle für Musik/Effekte/Dialoge auch auf iOS, iOS-Kontext-Wiederherstellung, `MediaElementAudioSourceNode`-/`muted`-Fallback, 3 Wiedergabemodi) |
 | | `game/navigation.js` | Reine Navigationsdaten und -helfer (3 Hauptreiter, Lernen-Ansichten, 4 Einstellungskategorien, Legacy-Aliase) |
 | | `game/hero-home.js` | Immersive Hero-Startseite: Charaktername, zustandsabhängiges „Abenteuer fortsetzen“, echte Lernstatistiken, erweiterbare RPG-Slots (`Quests`, `Skill Tree`, `Ausrüstung`) |
 | | `game/learning-world.js` | Zentrale Lernwelt: 1. Dungeon – Kapitel lernen (Vorlesung → Dungeon → Station mit getrenntem Quiz-/Story-Fortschritt), 2. Bossarena inkl. Kampfhistorie, 3. Freies Training inkl. Schnellzugängen & Adventure-Mode-Slot |
@@ -94,7 +94,7 @@ Die folgende Übersicht trennt strikt zwischen tatsächlich im Quellcode vorhand
 
 ### Automatisierte Tests (Stand 18. Dezember 2026)
 
-Ausführung: `node --test tests/*.test.cjs` — **111 von 111 Tests bestanden** (15 Testdateien, keine externen Abhängigkeiten).
+Ausführung: `node --test tests/*.test.cjs` — **115 von 115 Tests bestanden** (15 Testdateien, keine externen Abhängigkeiten).
 
 | Testdatei | Prüfschwerpunkt |
 | --- | --- |
@@ -109,14 +109,16 @@ Ausführung: `node --test tests/*.test.cjs` — **111 von 111 Tests bestanden** 
 | `tests/story-system.test.cjs` | Story-Validierung, idempotenter Import, Versionierung, Szenenfortschritt, einmalige XP |
 | `tests/chapter1-story-package.test.cjs` | Kapitel-1-Storypaket (24 Szenen, 11 Fragen), Legacy-Normalisierung, Pixel-Hintergründe |
 | `tests/file-reader.test.cjs` | `Blob.text`, `FileReader`-Fallback und iOS-Dateien-App-Fehlermeldung |
-| `tests/audio-manager.test.cjs` | AudioManager, Musikbibliothek, iOS-Freigabe & -Vorschau, SW-Audio-Caching |
+| `tests/audio-manager.test.cjs` | AudioManager, Musikbibliothek, iOS-`GainNode`-Lautstärke & Stummschaltung bei 0 %, Kontext-Wiederherstellung, Slider-Persistenz, SW-Audio-Caching |
 | `tests/navigation.test.cjs` | 3-Tab-Navigation, Lern-Hub, 4 Einstellungskategorien, Datenverwaltung, Zustandserhalt bei Quiz/Bosskampf/Story, Safe Areas |
 | `tests/hero-home.test.cjs` | Hero-Startseite, Charaktername (Speichern/Backup/Boss/Story), „Abenteuer fortsetzen“, Sprite-Sheet-Adapter, optionale RPG-Slots |
 | `tests/learning-world.test.cjs` | Zentrale Lernwelt (Reihenfolge Dungeon → Bossarena → Freies Training), dynamische Nicht-Algebra-Kurse, strikte Trennung Story-/Quiz-Fortschritt, Kampfhistorie, Schnellzugänge |
 
 ### Offene Tests, Risiken & technische Beobachtungen
 
-1. **Echte iPhone-/Safari- und Offline-Tests stehen noch aus:** Alle Versionen von `1.0.0` bis `2.6.1` wurden automatisiert in Node geprüft, aber noch nicht abschließend auf einem echten iPhone/iPad per HTTPS-Deployment (Home-Screen-Installation, Flugmodus, SW-Update auf `v14`, lokaler JSON-Import über „Dateien“).
+1. **Echte iPhone-/Safari- und Offline-Tests stehen noch aus:** Alle Versionen bis `2.11.1` wurden automatisiert in Node geprüft, aber noch nicht abschließend auf einem echten iPhone/iPad per HTTPS-Deployment verifiziert. Insbesondere für **v2.11.1 (iOS-Audio-Lautstärke)** auf einem echten iPhone (Safari + Home-Screen-PWA) gezielt testen:
+   - *Identifizierte Fehlerursache (behoben in 2.11.1):* In 2.8.1 umging `preferNativeMusic` auf iOS die Web Audio `GainNode`-Steuerung mit einem rohen `HTMLAudioElement` (`HTMLMediaElement.volume` ist unter iOS Safari schreibgeschützt `1.0`). Zusätzlich verließ `applyVolumes()` die Funktion bei `context === null` vor dem nativen Zweig, setzte `nativePlayer.muted` bei `0 %` nicht und `input`-Events der Slider speicherten nicht sofort.
+   - *Auf echtem iPhone prüfen:* Live-Regelung der Musiklautstärke während Wiedergabe und Musikvorschau (inkl. `0 %` = vollständige Stille), getrennte Lautstärkeregelung von Musik/Effekten/Dialogen, Lautstärkeerhalt bei Songwechsel sowie nach App-Wechsel / Sperrbildschirm (`visibilitychange` / `interrupted`) und im Flugmodus nach SW-Update auf `v24`.
 2. **Keine Testausführung in GitHub Actions:** `.github/workflows/publish-pages.yml` baut und deployt aktuell nur die statische Site (`scripts/build_public_site.py`), führt aber weder `node --test tests/*.test.cjs` noch PR-Validierungen aus.
 3. **Wartbarkeit von `index.html`:** Die Hauptdatei ist ~136 KB groß und enthält stark verdichtete Einzeiler-Funktionen. Künftige RPG-Phasen sollten weiterhin konsequent als getrennte, testbare Module unter `game/` umgesetzt werden, um Diffs klein und regressionssicher zu halten.
 4. **Dokumentations-Drift:**
@@ -164,3 +166,4 @@ Ergänzend zu [AGENTS.md](AGENTS.md) und [RPG_ROADMAP.md](RPG_ROADMAP.md) gelten
 | 2026-12-18 | 2.9.0 | Antigravity | Phase 1 Navigation & Einstellungen auf Basis von v2.8.1 (`50a3341`): 3 Hauptreiter, Lernen-Hub, eigenständige Einstellungen über ⚙ (Charakter, Audio inkl. 2.8.1-AudioManager, Lernen, Datenverwaltung), `game/navigation.js`, SW-Cache `v21`, 97/97 Tests |
 | 2026-12-18 | 2.10.0 | Antigravity | Phase 2 Hero-Startseite (`feat/hero-home`): immersive Hero-Bühne (`game/hero-home.js`), frei wählbarer Charaktername (Hero/Settings/Boss/Story), zustandsabhängiges „Abenteuer fortsetzen“, Sprite-Sheet-Adapter in `game/pixel-renderer.js`, vorbereitete Slots (Quests, Skill Tree, Ausrüstung), SW-Cache `v22`, 105/105 Tests |
 | 2026-12-18 | 2.11.0 | Antigravity | Phase 3 Zentrale Lernwelt (`feat/learning-world`): `game/learning-world.js` (1. Dungeon – Kapitel lernen mit getrenntem Quiz-/Story-Fortschritt, 2. Bossarena mit `rpg.battleHistory`, 3. Freies Training mit Schnellzugängen & Adventure-Mode-Slot), SW-Cache `v23`, 111/111 Tests |
+| 2026-12-18 | 2.11.1 | Antigravity | Phase 4 iOS-Audio-Lautstärkefix (`fix/ios-audio-volume`): Web-Audio-`GainNode`-Musikpipeline auch für iOS, iOS-Kontext-Wiederherstellung, `MediaElementAudioSourceNode`-/`muted`-Fallback, 0-%-Stummschaltung, sofortige Slider-Persistenz, SW-Cache `v24`, 115/115 Tests |
