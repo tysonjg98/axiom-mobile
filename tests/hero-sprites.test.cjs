@@ -115,11 +115,24 @@ test('multi-row walk grid, custom frameOrder, one-shot transitions and reduced m
   assert.equal(doneFromIdle.returnTo, 'walk');
 
   const powerUp = sprites.resolveAnimation('correct-power-up', { level: 1 });
+  assert.equal(powerUp.repeatCount, 3, 'Reaktionsanimationen laufen standardmäßig 3× durch');
   const staticPose = sprites.sampleFrame(powerUp, 500, false);
   assert.equal(staticPose.finished, false, 'reduzierte Bewegung zeigt eine ruhige statische Pose');
-  const finishedPowerUp = sprites.sampleFrame(powerUp, 2000, true);
-  assert.equal(finishedPowerUp.finished, true);
+  assert.equal(sprites.sampleFrame(powerUp, 500, true).finished, false, 'Durchlauf 1 läuft noch');
+  const cycle2 = sprites.sampleFrame(powerUp, 1500, true);
+  assert.equal(cycle2.finished, false, 'Durchlauf 2 läuft noch');
+  assert.equal(cycle2.cycle, 1);
+  const cycle3 = sprites.sampleFrame(powerUp, 2500, true);
+  assert.equal(cycle3.finished, false, 'Durchlauf 3 läuft noch');
+  assert.equal(cycle3.cycle, 2);
+  const finishedPowerUp = sprites.sampleFrame(powerUp, 3100, true);
+  assert.equal(finishedPowerUp.finished, true, 'erst nach 3 vollständigen Durchläufen beendet');
   assert.equal(finishedPowerUp.returnTo, 'idle');
+
+  const wrongStumble = sprites.resolveAnimation('wrong-stumble', { level: 1 });
+  assert.equal(wrongStumble.repeatCount, 3, 'auch falsche Reaktionen laufen 3× durch');
+  assert.equal(sprites.sampleFrame(wrongStumble, wrongStumble.durationMs * 2, true).finished, false);
+  assert.equal(sprites.sampleFrame(wrongStumble, wrongStumble.durationMs * 3 + 50, true).finished, true);
 });
 
 test('quiz reaction and result selectors cover correct, wrong and score bands deterministically', () => {
@@ -190,7 +203,9 @@ test('running quiz displays Hero scene, reacts to right and wrong answers, and s
   app.run('selection.count=2;availability()');
   app.click({ action: 'start' });
   assert.match(app.markup(), /id="quiz-hero-canvas"/);
+  assert.match(app.markup(), /class="quiz-hero-stage is-sticky"/);
   assert.match(app.markup(), /data-quiz-anim="from-idle"/);
+  assert.match(html, /\.quiz-hero-stage\.is-sticky\{[^}]*position:sticky/);
 
   // Answer question 1 correctly
   const q1 = app.get('quizQuestion(session.ids[0])');
@@ -198,6 +213,7 @@ test('running quiz displays Hero scene, reacts to right and wrong answers, and s
   app.click({ action: 'submit' });
   const anim1 = app.get('session.quizAnim.id');
   assert.match(anim1, /^correct-/, 'richtige Antwort löst correct-Animation aus');
+  assert.equal(app.get('session.quizAnim.repeatCount'), 3, 'richtige Reaktion läuft 3× durch');
   assert.match(app.markup(), new RegExp(`data-quiz-anim="${anim1}"`));
 
   // Advance to question 2 -> resets to walk/from-idle
@@ -211,10 +227,12 @@ test('running quiz displays Hero scene, reacts to right and wrong answers, and s
   app.click({ action: 'submit' });
   const anim2 = app.get('session.quizAnim.id');
   assert.match(anim2, /^wrong-/, 'falsche Antwort löst wrong-Animation aus');
+  assert.equal(app.get('session.quizAnim.repeatCount'), 3, 'falsche Reaktion läuft 3× durch');
   assert.match(app.markup(), new RegExp(`data-quiz-anim="${anim2}"`));
 
-  // Finish quiz -> result animation (1/2 = 50% -> result-rise-again)
+  // Finish quiz -> result animation (1/2 = 50% -> result-rise-again, non-sticky result frame)
   app.click({ action: 'next' });
   assert.match(app.markup(), /id="quiz-hero-canvas"/);
+  assert.match(app.markup(), /class="quiz-hero-stage is-result"/);
   assert.match(app.markup(), /data-quiz-anim="result-rise-again"/);
 });

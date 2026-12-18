@@ -24,6 +24,8 @@ globalThis.AxiomHeroSprites = (() => {
     heroic: 'result-heroic-victory',
     rise: 'result-rise-again'
   });
+  const REACTION_REPEAT_COUNT = 3;
+  const isReactionId = id => /^(correct-|wrong-)/.test(text(id));
   const ANIM_ALIASES = Object.freeze({
     'from-idle': 'fromIdle',
     levelup: 'victory',
@@ -108,6 +110,7 @@ globalThis.AxiomHeroSprites = (() => {
       anchorY,
       scale: 1,
       loop: entry.loop === true,
+      repeatCount: entry.loop === true ? 1 : (isReactionId(entry.id) ? REACTION_REPEAT_COUNT : 1),
       returnTo: entry.returnTo || null,
       durationMs: Number.isFinite(entry.durationMs) ? entry.durationMs : Math.round((frameOrder.length / fps) * 1000),
       facing: catalogMeta?.facing || 'left',
@@ -142,6 +145,7 @@ globalThis.AxiomHeroSprites = (() => {
       anchorY,
       scale: Number(manifestMeta?.canvasTarget?.recommendedScale) || 1,
       loop: entry.loop === true,
+      repeatCount: 1,
       returnTo: animId === 'fromIdle' ? 'walk' : (entry.loop ? null : 'idle'),
       durationMs: Math.round((frameCount / fps) * 1000),
       facing: manifestMeta?.facing || 'left',
@@ -273,10 +277,13 @@ globalThis.AxiomHeroSprites = (() => {
     return null;
   }
 
-  function sampleFrame(spec, elapsedMs = 0, animate = true) {
+  function sampleFrame(spec, elapsedMs = 0, animate = true, options = {}) {
     if (!spec) return null;
     const order = spec.frameOrder?.length ? spec.frameOrder : [0];
     const fps = Math.max(1, Number(spec.fps) || 8);
+    const repeats = spec.loop ? 1 : Math.max(1, Math.floor(Number(options?.repeatCount ?? spec.repeatCount) || 1));
+    const totalSteps = order.length * repeats;
+    const totalDurationMs = Math.round((totalSteps / fps) * 1000);
     if (!animate) {
       // Static calm pose for reduced motion (mid-pose for reactions/results, frame 0 for idle/walk).
       const staticStep = spec.loop ? 0 : Math.min(order.length - 1, Math.floor(order.length / 2));
@@ -286,6 +293,9 @@ globalThis.AxiomHeroSprites = (() => {
       return {
         spec,
         step: staticStep,
+        cycle: 0,
+        repeats,
+        totalDurationMs,
         frameIndex,
         sx: col * spec.frameWidth,
         sy: row * spec.frameHeight,
@@ -297,14 +307,18 @@ globalThis.AxiomHeroSprites = (() => {
     }
     const safeElapsed = Math.max(0, Number(elapsedMs) || 0);
     const rawStep = Math.floor((safeElapsed / 1000) * fps);
-    const finished = !spec.loop && rawStep >= order.length;
-    const step = spec.loop ? rawStep % order.length : Math.min(order.length - 1, rawStep);
+    const finished = !spec.loop && rawStep >= totalSteps;
+    const step = spec.loop ? rawStep % order.length : (finished ? order.length - 1 : rawStep % order.length);
+    const cycle = spec.loop ? Math.floor(rawStep / order.length) : Math.min(repeats - 1, Math.floor(rawStep / order.length));
     const frameIndex = order[step] || 0;
     const col = frameIndex % spec.cols;
     const row = Math.floor(frameIndex / spec.cols);
     return {
       spec,
       step,
+      cycle,
+      repeats,
+      totalDurationMs,
       frameIndex,
       sx: col * spec.frameWidth,
       sy: row * spec.frameHeight,
@@ -403,6 +417,7 @@ globalThis.AxiomHeroSprites = (() => {
     CORRECT_ANIMATIONS,
     WRONG_ANIMATIONS,
     RESULT_ANIMATIONS,
+    REACTION_REPEAT_COUNT,
     tierForLevel,
     tierChain,
     resolveCandidates,

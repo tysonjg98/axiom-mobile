@@ -2,6 +2,14 @@
 
 Wichtige Änderungen pro veröffentlichter Axiom-Version. Versionsnummern folgen `MAJOR.MINOR.PATCH`.
 
+## 2.12.1 — 18. Dezember 2026
+
+### Quiz-Hero-Szene: 3× Reaktions-Loop & Sticky-Ansicht
+
+- Spielt Reaktionsanimationen auf richtige (`correct-*`) und falsche (`wrong-*`) Antworten in `game/hero-sprites.js` und `game/pixel-renderer.js` nun standardmäßig 3× hintereinander ab, bevor der Hero zurück in `idle` wechselt. Reduzierte Animationen / `prefers-reduced-motion` zeigen weiterhin eine ruhige statische Pose.
+- Fixiert die kompakte Quiz-Hero-Szene während aktiver Fragen oben im Quiz-Container (`position: sticky` mit `env(safe-area-inset-top)`, `z-index: 4`, optimiertem Crop `object-position: center 75%` und dezentem Rahmen/Schatten), sodass der Hero auf dem iPhone auch beim Scrollen zu den Antwort-Buttons sichtbar bleibt, ohne Touch-Ziele zu verdecken.
+- Aktualisiert die sichtbare Appversion auf 2.12.1, den Service-Worker-Cache auf `axiom-mobile-2026-12-18-v26` sowie die automatisierten Tests in `tests/hero-sprites.test.cjs`.
+
 ## 2.12.0 — 18. Dezember 2026
 
 ### Hero-Sprite-Assets & Quiz-Animationen (Phase 5)
