@@ -41,10 +41,19 @@ globalThis.AxiomPixelGame = (() => {
     let arena=options.scene==='arena',quizScene=options.scene==='quiz',stage=clamp(options.stage||0,0,3),level=Math.max(1,Number(options.level)||(stage>=3?20:stage===2?10:stage===1?5:1)),boss=options.boss||'frostwarden',meta=A.bossesMeta[boss]||A.bossesMeta.frostwarden,heroRows=A.hero,bossRows=A.bosses[boss]||A.bosses.frostwarden;
     if(options.scene==='story'){
       let cast=(options.cast||[]).slice(0,2);if(!cast.length)cast=[{characterId:'hero',side:'left'}];
-      cast.forEach((actor,index)=>{let id=actor.characterId||'hero',bossMeta=A.bossesMeta[id],rows=A.characters?.[id]||A.bosses?.[id]||A.hero,paletteId=bossMeta?.palette||(id==='hero'?'hero':id),palette=A.palettes[paletteId]||A.palettes.hero,x=actor.side==='right'||index===1?238:82,scale=4,bob=animate?Math.sin(t*.003+index)*2:0;
-        rect(c,x-25,148,50,4,A.worlds[world].ground,.85);
-        if(id==='hero'&&drawHeroAsset(c,'idle',t,x,145,{level,animate,faceRight:!(actor.side==='right'||index===1)}))return;
-        sprite(c,rows,palette,x,145,scale,index===1,0,bob);
+      let sa=options.storyAnim||{},rawAnim=sa.id||'idle',saElapsed=animate?(sa.startedAt?Math.max(0,Date.now()-sa.startedAt):t):0,walkMs=Number(sa.walkDurationMs)||0,isWalkIn=rawAnim==='walk'&&walkMs>0&&animate&&saElapsed<walkMs,heroAnim=rawAnim==='walk'&&walkMs>0?(isWalkIn?'walk':'idle'):rawAnim,heroElapsed=rawAnim==='walk'&&walkMs>0&&!isWalkIn?Math.max(0,saElapsed-walkMs):saElapsed;
+      cast.forEach((actor,index)=>{let id=actor.characterId||'hero',bossMeta=A.bossesMeta[id],rows=A.characters?.[id]||A.bosses?.[id]||A.hero,paletteId=bossMeta?.palette||(id==='hero'?'hero':id),palette=A.palettes[paletteId]||A.palettes.hero,right=actor.side==='right'||index===1,x=right?238:82,scale=4,bob=animate?Math.sin(t*.003+index)*2:0;
+        let walkShift=id==='hero'&&isWalkIn?Math.round((1-clamp(saElapsed/walkMs,0,1))*(right?20:-20)):0,drawX=x+walkShift;
+        rect(c,drawX-25,148,50,4,A.worlds[world].ground,.85);
+        if(id==='hero'){
+          let heroDraw=drawHeroAsset(c,heroAnim,heroElapsed,drawX,145,{level,animate,faceRight:!right,repeatCount:sa.repeatCount});
+          if(heroDraw)return;
+          let heroBob=animate?(isWalkIn?Math.abs(Math.sin(t*.012))*-3:bob):0;
+          sprite(c,rows,palette,drawX,145,scale,right,0,heroBob);
+          if(animate&&/^correct-|^result-|^victory$/.test(heroAnim))effect(c,drawX,105,palette.C,'special',t,animate);
+          return;
+        }
+        sprite(c,rows,palette,drawX,145,scale,right,0,bob);
       });
       if(animate){for(let i=0;i<5;i++){let x=(i*67+Math.floor(t*.009))%W,y=43+(i*29+Math.floor(t*.006))%76;rect(c,x,y,2,2,A.worlds[world].light,.48)}}
     }else if(quizScene){

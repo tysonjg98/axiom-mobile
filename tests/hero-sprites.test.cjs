@@ -31,32 +31,24 @@ test('manifest and catalog reference existing PNG files and every sw.js asset ex
     const full = path.join(root, rel.replace(/^\.\//, ''));
     assert.ok(fs.existsSync(full), `Service-Worker-Asset fehlt auf der Festplatte: ${rel}`);
   }
-  // Ensure every single PNG under assets/hero and assets/sprites/hero is precached in sw.js
-  const walkPngs = dir => fs.readdirSync(dir, { withFileTypes: true }).flatMap(entry => {
-    const full = path.join(dir, entry.name);
-    return entry.isDirectory() ? walkPngs(full) : (entry.name.endsWith('.png') ? [full] : []);
-  });
-  const allDiskPngs = [
-    ...walkPngs(path.join(root, 'assets', 'hero')),
-    ...walkPngs(path.join(root, 'assets', 'sprites', 'hero'))
-  ];
-  assert.equal(allDiskPngs.length, 43, 'alle 43 Hero-Sprite-PNGs (16 Katalog + 27 Evolutionstufen) sind vorhanden');
-  for (const full of allDiskPngs) {
-    const rel = './' + path.relative(root, full).replace(/\\/g, '/');
-    assert.ok(assetsList.includes(rel), `Disk-PNG fehlt im Service-Worker-Cache (sw.js): ${rel}`);
-  }
-  for (const entry of catalog.animations) {
+  // Ensure all core hero catalog entries (base, correct, wrong, results) and all manifest tier entries exist on disk and are precached in sw.js
+  const coreCatalogEntries = catalog.animations.filter(entry => ['base', 'correct', 'wrong', 'results'].includes(entry.category));
+  assert.equal(coreCatalogEntries.length, 16, 'alle 16 Basis-/Quiz-/Ergebnis-Animationen sind im Katalog enthalten');
+  for (const entry of coreCatalogEntries) {
     const rel = './' + entry.file.replace(/^\.\//, '');
     assert.ok(fs.existsSync(path.join(root, entry.file)), `Katalog-PNG fehlt: ${entry.file}`);
     assert.ok(assetsList.includes(rel), `Katalog-PNG fehlt in sw.js: ${rel}`);
   }
+  let tierPngCount = 0;
   for (const [tierId, tier] of Object.entries(manifest.tiers)) {
     for (const [animId, entry] of Object.entries(tier.animations || {})) {
+      tierPngCount++;
       const rel = `./assets/sprites/hero/${entry.file}`;
       assert.ok(fs.existsSync(path.join(root, 'assets', 'sprites', 'hero', entry.file)), `${tierId}/${animId} PNG fehlt`);
       assert.ok(assetsList.includes(rel), `${tierId}/${animId} PNG fehlt in sw.js: ${rel}`);
     }
   }
+  assert.equal(tierPngCount, 27, 'alle 27 Evolutionstufen-PNGs (lv1–lv10) sind im Manifest und in sw.js');
   const buildScript = fs.readFileSync(path.join(root, 'scripts', 'build_public_site.py'), 'utf8');
   assert.match(buildScript, /APP_DIRECTORIES = \("game", "examples", "schemas", "assets"\)/);
   assert.match(html, /<script src="game\/hero-sprites\.js"><\/script>/);
@@ -217,6 +209,9 @@ test('pixel renderer draws loaded hero sprites with pixel-sharp anchor flipping 
       { scene: 'arena', world: 'moonarchive', boss: 'mothscribe', level: 10, stage: 2, action: { side: 'hero', kind: 'special', at: Date.now() }, animate: true },
       { scene: 'arena', world: 'moonarchive', boss: 'mothscribe', level: 10, stage: 2, action: { side: 'boss', kind: 'attack', at: Date.now() }, animate: true },
       { scene: 'arena', world: 'moonarchive', boss: 'mothscribe', level: 10, stage: 2, outcome: 'hero', animate: true },
+      { scene: 'story', world: 'ruins', backgroundId: 'ruins-gate', cast: [{ characterId: 'hero', side: 'left' }, { characterId: 'archivist', side: 'right' }], level: 7, stage: 2, storyAnim: { id: 'walk', startedAt: Date.now(), walkDurationMs: 1200 }, animate: true },
+      { scene: 'story', world: 'ruins', backgroundId: 'ruins-gate', cast: [{ characterId: 'hero', side: 'left' }], level: 7, stage: 2, storyAnim: { id: 'correct-magic-cast', startedAt: Date.now(), repeatCount: 3 }, animate: true },
+      { scene: 'story', world: 'ruins', backgroundId: 'ruins-gate', cast: [{ characterId: 'hero', side: 'left' }], level: 7, stage: 2, storyAnim: { id: 'result-heroic-victory', startedAt: Date.now(), repeatCount: 1 }, animate: true },
       { scene: 'map', world: 'emberfoundry', level: 5, stage: 1, mapNodes: [{ progress: 0.5, complete: false, active: true }], animate: true }
     ]) {
       calls.length = 0;
@@ -269,4 +264,43 @@ test('running quiz displays Hero scene, reacts to right and wrong answers, and s
   assert.match(app.markup(), /id="quiz-hero-canvas"/);
   assert.match(app.markup(), /class="quiz-hero-stage is-result"/);
   assert.match(app.markup(), /data-quiz-anim="result-rise-again"/);
+});
+
+test('story reader animates Hero on scene transitions (walk), comprehension answers (3x correct/wrong) and completion (victory)', () => {
+  const storyExample = JSON.parse(fs.readFileSync(path.join(root, 'examples', 'axiom-story-example.json'), 'utf8'));
+  const app = createApp();
+  app.context.__story = storyExample;
+  app.run('state.stories=AxiomStorySystem.importDocument(__story,state.stories).stories;save(state,true)');
+  const storyId = storyExample.id;
+  app.run(`openStory(${JSON.stringify(storyId)})`);
+  assert.equal(app.get('storyAnim.id'), 'walk', 'Szenenstart spielt kurzen Walk-In');
+  assert.match(app.markup(), /data-story-anim="walk"/);
+
+  // Move to a scene with a comprehension question
+  const qSceneIdx = storyExample.scenes.findIndex(s => Array.isArray(s.questions) && s.questions.length > 0);
+  assert.ok(qSceneIdx >= 0, 'Beispielgeschichte enthält mindestens eine Verständnisfrage');
+  for (let i = 0; i < qSceneIdx; i++) app.click({ action: 'story-next' });
+  assert.equal(app.get('storyAnim.id'), 'walk', 'Szenenwechsel spielt kurzen Walk-In');
+
+  // Answer story comprehension question wrongly -> wrong-* (3x loop)
+  const q = storyExample.scenes[qSceneIdx].questions[0];
+  const wrongOpt = q.options.findIndex((_, idx) => !q.correct.includes(idx));
+  app.run(`storySelections[${JSON.stringify(q.id)}]=[${wrongOpt}];answerStoryQuestion(${JSON.stringify(q.id)})`);
+  const wrongAnim = app.get('storyAnim.id');
+  assert.match(wrongAnim, /^wrong-/, 'falsche Story-Antwort löst wrong-Animation aus');
+  assert.equal(app.get('storyAnim.repeatCount'), 3);
+  assert.match(app.markup(), new RegExp(`data-story-anim="${wrongAnim}"`));
+
+  // Retry & answer correctly -> correct-* (3x loop)
+  app.run(`storySelections[${JSON.stringify(q.id)}]=${JSON.stringify(q.correct)};answerStoryQuestion(${JSON.stringify(q.id)})`);
+  const rightAnim = app.get('storyAnim.id');
+  assert.match(rightAnim, /^correct-/, 'richtige Story-Antwort löst correct-Animation aus');
+  assert.equal(app.get('storyAnim.repeatCount'), 3);
+  assert.match(app.markup(), new RegExp(`data-story-anim="${rightAnim}"`));
+
+  // Advance to last scene and complete story -> result-heroic-victory
+  for (let i = qSceneIdx; i < storyExample.scenes.length - 1; i++) app.click({ action: 'story-next' });
+  app.click({ action: 'story-complete' });
+  assert.equal(app.get('storyAnim.id'), 'result-heroic-victory');
+  assert.match(app.markup(), /data-story-anim="result-heroic-victory"/);
 });

@@ -2,6 +2,17 @@
 
 Wichtige Änderungen pro veröffentlichter Axiom-Version. Versionsnummern folgen `MAJOR.MINOR.PATCH`.
 
+## 2.14.1 — 18. Dezember 2026
+
+### Story-Reader: Lebendige Hero-Animationen
+
+- Ergänzt lebendige Hero-Animationen im Story-Reader (`game/story-ui.js`, `game/pixel-renderer.js`, `index.html`) mit den vorhandenen Sprite-Assets (`lv1`–`lv10` inkl. prozeduralem Fallback):
+  - Kurze `walk`-Einlaufanimation beim Öffnen und Wechseln von Szenen mit nahtlosem Übergang in `idle`.
+  - Reaktionsanimationen bei Verständnisfragen in Geschichten (`correct-*` bei richtigen, `wrong-*` bei falschen Antworten, jeweils 3× Loop wie im Quiz).
+  - Kurze Sieges-/Ergebnis-Animation (`result-heroic-victory`, Fallback auf stufenabhängiges `victory`) beim Abschluss einer Geschichte.
+  - Zeigt den Hero auch dann auf der Bühne, wenn eine Szene sonst nur einen einzelnen NPC aufführt, und respektiert weiterhin `prefers-reduced-motion` sowie die App-Animationseinstellung.
+- Ergänzt automatisierte Story-Animationstests in `tests/hero-sprites.test.cjs`, aktualisiert die Appversion auf `2.14.1`, den Service-Worker-Cache (`sw.js`) auf `axiom-mobile-2026-12-18-v31` sowie `PROJECT_STATUS.md`.
+
 ## 2.14.0 — 18. Dezember 2026
 
 ### Optionaler Account & Offline-First Cloud-Sync (Erweiterung Phase 1)
