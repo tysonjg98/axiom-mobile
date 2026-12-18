@@ -209,7 +209,7 @@ globalThis.AxiomHeroHome = (() => {
   function renderShopPage(app) {
     const rpg = app.state.rpg || {};
     const api = globalThis.AxiomHeroRpg;
-    const gold = Math.max(0, Number(rpg.economy?.gold) || 0);
+    const gold = api ? api.getCoins(app.state) : Math.max(0, Number(rpg.economy?.coins ?? rpg.economy?.gold) || 0);
     const activeWeapon = api ? api.equippedWeapon(rpg) : null;
     const activeTitle = api ? api.equippedTitle(rpg) : null;
 
@@ -287,7 +287,7 @@ globalThis.AxiomHeroHome = (() => {
     const editing = !!app.editingName;
     const dueLabel = stats.dueReviews > 0 ? `${stats.dueReviews} fällig` : `${stats.dueAll} bereit`;
     const dueSub = stats.dueReviews > 0 ? 'Wiederholungen' : 'Fragen bereit';
-    const gold = Math.max(0, Number(rpg.economy?.gold) || 0);
+    const gold = rpgApi ? rpgApi.getCoins(app.state) : Math.max(0, Number(rpg.economy?.coins ?? rpg.economy?.gold) || 0);
     const daily = rpgApi ? rpgApi.resolveDailyQuests(app.state, app.now) : { quests: [], claimableCount: 0 };
     const weapons = rpgApi ? rpgApi.unlockedWeapons(rpg) : [];
     const titles = rpgApi ? rpgApi.unlockedTitles(rpg) : [];

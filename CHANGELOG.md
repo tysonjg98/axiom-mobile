@@ -2,6 +2,16 @@
 
 Wichtige Änderungen pro veröffentlichter Axiom-Version. Versionsnummern folgen `MAJOR.MINOR.PATCH`.
 
+## 2.23.0 — 18. Dezember 2026
+
+### Münz-Währung (`coins`), automatische Münz-Belohnungen, Bosskampf-Tränke & erweiterte Trophäen-Logik
+
+- **Münz-Währung & Speicherstand (`index.html`, `game/rpg-state.js`, `game/hero-rpg.js`, `game/cloud-sync.js`):** Erweitert `validHero` und `AxiomRpgState` abwärtskompatibel um `hero.coins` sowie synchronisierte `rpg.economy.coins`/`gold`, `rpg.inventory`, `rpg.loadout`, `rpg.dailyQuests.totalClaimed` und `rpg.achievements` (inkl. Cloud-Sync-Merge). Bestehende Backups ohne diese Felder erhalten sichere Standardwerte.
+- **Automatische Münz-Belohnungen:** Vergibt Münzen für richtige Quiz- und Bosskampf-Antworten (`+3` bzw. `+5 🪙` bei fälligen Wiederholungen/Comebacks), Combo-Boni (`+2`/`+4`/`+6 🪙` ab Combo ×3/×5/×10), abgeschlossene Tages-Quests (`+25`/`+35`/`+45 🪙`) und besiegte Bosse (`+20`/`+35`/`+55`/`+85 🪙` je nach Schwierigkeit, einmalig pro Kampf-ID, sichtbar im Quiz-Feedback und Bosskampf-Siegesbanner).
+- **Shop- & Trank-Mechanik (`game/hero-rpg.js`, `index.html`):** Reine Funktion `useBattlePotion` für Heiltrank (`+35 LP`) und Fokustrank (`+50 % Spezial`) im aktiven Bosskampf (inkl. Voll-Schutz und Inventar-Verbrauch) sowie Kauf mit Münz-Abzug und Doppelkauf-Schutz für Skins und Titel.
+- **Erweiterte Trophäen-Meilensteine (`game/rpg-state.js`):** Schaltet alle 11 Meilensteine automatisch und dauerhaft frei, darunter **Erster Sieg**, **Boss-Bezwinger** (jeden Boss besiegt), **10er-Combo**, **50 Richtige**, **100 Richtige** und **Tages-Quest-Meister** (3 Tages-Quests).
+- Aktualisiert Tests (`tests/learning-packages.test.cjs`, `tests/hero-home.test.cjs` u. a.), Appversion (`2.23.0`), Service-Worker-Cache (`axiom-mobile-2026-12-18-v46`), `README.md` und `PROJECT_STATUS.md`.
+
 ## 2.22.0 — 18. Dezember 2026
 
 ### Mein Hero: Interaktion, Look-Schnellauswahl, Tages-Quests, Abenteurer-Shop & Trophäen-Regal

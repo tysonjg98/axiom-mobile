@@ -124,6 +124,7 @@ globalThis.AxiomBossUI = (() => {
     const history = Array.isArray(b.history) ? b.history : [];
     const correctCount = history.filter(item => item.heroCorrect).length;
     const totalXp = Math.max(0, Math.round(Number(b.totalXp) || 0));
+    const rewardCoins = Math.max(0, Math.round(Number(b.rewardCoins) || 0));
     const tone = b.outcome === 'hero' ? 'won' : b.outcome === 'boss' ? 'lost' : 'draw';
     const icon = b.outcome === 'hero' ? '✦' : b.outcome === 'boss' ? '×' : '◎';
     const headline = b.outcome === 'hero'
@@ -156,6 +157,7 @@ globalThis.AxiomBossUI = (() => {
       `<div class="battle-finish-stats">` +
         `<span><b>${correctCount} / ${history.length}</b> richtig</span>` +
         `<span><b>+${totalXp} XP</b> verdient</span>` +
+        (rewardCoins > 0 ? `<span><b>+${rewardCoins} 🪙</b> Münzen</span>` : '') +
         `<span><b>${esc(heroLabel)} ${b.heroHp} LP · ${esc(meta.name)} ${b.bossHp} LP</b></span>` +
       `</div>` +
       `<div class="battle-finish-actions">` +

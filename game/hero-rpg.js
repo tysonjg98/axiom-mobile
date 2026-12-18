@@ -26,11 +26,59 @@ globalThis.AxiomHeroRpg = (() => {
   const TROPHY_ICONS = Object.freeze({
     'first-answer': '★',
     'learning-streak': '⚡',
+    'combo-10': '🔥',
+    'correct-50': '✦',
+    'correct-100': '💎',
     'level-five': '♛',
     'endurance-100': '⛨',
     'first-error': '◈',
-    'first-boss-victory': '⚔'
+    'first-boss-victory': '⚔',
+    'all-bosses-defeated': '👑',
+    'daily-quest-master': '🏅'
   });
+
+  const BOSS_COIN_REWARDS = Object.freeze({
+    beginner: 20,
+    normal: 35,
+    hard: 55,
+    legendary: 85
+  });
+
+  const cleanCoins = value => (Number.isSafeInteger(value) && value >= 0 ? value : Math.max(0, Math.floor(Number(value) || 0)));
+
+  function getCoins(rpgOrState) {
+    const rpg = rpgOrState?.rpg ? rpgOrState.rpg : rpgOrState;
+    const heroCoins = rpgOrState?.hero ? cleanCoins(rpgOrState.hero.coins) : 0;
+    return Math.max(cleanCoins(rpg?.economy?.coins), cleanCoins(rpg?.economy?.gold), heroCoins);
+  }
+
+  function setCoins(rpg, amount) {
+    const next = cleanCoins(amount);
+    rpg.economy = { gold: next, coins: next };
+    return next;
+  }
+
+  function coinRewardForAnswer({ correct = false, combo = 0, comeback = false, due = false } = {}) {
+    if (!correct) return { total: 0, base: 0, comboBonus: 0 };
+    const base = comeback || due ? 5 : 3;
+    const c = Math.max(0, Math.floor(Number(combo) || 0));
+    const comboBonus = c >= 10 ? 6 : c >= 5 ? 4 : c >= 3 ? 2 : 0;
+    return { total: base + comboBonus, base, comboBonus };
+  }
+
+  function coinRewardForBoss({ outcome = '', difficulty = 'normal' } = {}) {
+    if (outcome !== 'hero') return 0;
+    return BOSS_COIN_REWARDS[difficulty] || BOSS_COIN_REWARDS.normal;
+  }
+
+  function awardCoins(state, amount) {
+    const delta = cleanCoins(amount);
+    if (!state || !delta) return getCoins(state);
+    if (!state.rpg || typeof state.rpg !== 'object') state.rpg = {};
+    const total = setCoins(state.rpg, getCoins(state) + delta);
+    if (state.hero && typeof state.hero === 'object') state.hero.coins = total;
+    return total;
+  }
 
   const itemById = id => SHOP_CATALOG.find(item => item.id === id) || null;
   const itemsByCategory = category => SHOP_CATALOG.filter(item => item.category === category);
@@ -134,18 +182,21 @@ globalThis.AxiomHeroRpg = (() => {
     if (!quest.completed) return { ok: false, error: 'Quest noch nicht abgeschlossen.' };
 
     const nextRpg = JSON.parse(JSON.stringify(state.rpg || {}));
-    nextRpg.economy = { gold: Math.max(0, Number(nextRpg.economy?.gold) || 0) + quest.rewardGold };
-    const existingClaimed = nextRpg.dailyQuests?.date === resolved.date && Array.isArray(nextRpg.dailyQuests.claimed)
-      ? nextRpg.dailyQuests.claimed
+    const totalCoins = setCoins(nextRpg, getCoins(state) + quest.rewardGold);
+    const prevDaily = nextRpg.dailyQuests && typeof nextRpg.dailyQuests === 'object' ? nextRpg.dailyQuests : {};
+    const existingClaimed = prevDaily.date === resolved.date && Array.isArray(prevDaily.claimed)
+      ? prevDaily.claimed
       : [];
-    nextRpg.dailyQuests = { date: resolved.date, claimed: [...new Set([...existingClaimed, quest.id])] };
-    return { ok: true, rewardGold: quest.rewardGold, quest, rpg: nextRpg };
+    const nextClaimed = [...new Set([...existingClaimed, quest.id])];
+    const prevTotal = Math.max(cleanCoins(prevDaily.totalClaimed), existingClaimed.length);
+    nextRpg.dailyQuests = { date: resolved.date, claimed: nextClaimed, totalClaimed: prevTotal + 1 };
+    return { ok: true, rewardGold: quest.rewardGold, coins: totalCoins, quest, rpg: nextRpg };
   }
 
   function purchaseItem(rpg, itemId, now = Date.now()) {
     const item = itemById(itemId);
     if (!item) return { ok: false, error: 'Artikel nicht gefunden.' };
-    const gold = Math.max(0, Number(rpg?.economy?.gold) || 0);
+    const gold = getCoins(rpg);
     if (!item.consumable && ownsItem(rpg, item.id)) {
       return { ok: false, error: 'Bereits in deinem Besitz.' };
     }
@@ -153,7 +204,7 @@ globalThis.AxiomHeroRpg = (() => {
       return { ok: false, error: `Noch ${item.price - gold} Münzen benötigt.` };
     }
     const nextRpg = JSON.parse(JSON.stringify(rpg || {}));
-    nextRpg.economy = { gold: gold - item.price };
+    const remaining = setCoins(nextRpg, gold - item.price);
     const list = Array.isArray(nextRpg.inventory) ? nextRpg.inventory : [];
     const existing = list.find(entry => entry && entry.id === item.id);
     if (existing) {
@@ -168,7 +219,41 @@ globalThis.AxiomHeroRpg = (() => {
     }
     if (item.category === 'weapon') nextRpg.loadout.weapon = item.id;
     if (item.category === 'title') nextRpg.loadout.title = item.id;
-    return { ok: true, item, rpg: nextRpg };
+    return { ok: true, item, coins: remaining, rpg: nextRpg };
+  }
+
+  function useBattlePotion(rpg, battle, potionId) {
+    if (!battle || battle.status !== 'active') return { ok: false, error: 'Tränke können nur im laufenden Kampf eingesetzt werden.' };
+    const item = itemById(potionId);
+    if (!item || !item.consumable) return { ok: false, error: 'Unbekannter Trank.' };
+    if (inventoryQty(rpg, potionId) <= 0) return { ok: false, error: 'Kein Trank im Inventar.' };
+
+    const nextBattle = JSON.parse(JSON.stringify(battle));
+    let popupText = '', effectKind = 'attack';
+    if (potionId === 'potion-heal') {
+      if (nextBattle.heroHp >= nextBattle.heroMaxHp) return { ok: false, error: 'Lebenspunkte sind bereits voll.' };
+      const gained = Math.min(35, nextBattle.heroMaxHp - nextBattle.heroHp);
+      nextBattle.heroHp += gained;
+      popupText = `+${gained} LP`;
+      effectKind = 'attack';
+    } else if (potionId === 'potion-focus') {
+      if (nextBattle.special >= 100) return { ok: false, error: 'Spezialleiste ist bereits voll.' };
+      const gained = Math.min(50, 100 - nextBattle.special);
+      nextBattle.special += gained;
+      popupText = `+${gained} % Spezial`;
+      effectKind = 'special';
+    } else {
+      return { ok: false, error: 'Unbekannter Trank.' };
+    }
+
+    const nextRpg = JSON.parse(JSON.stringify(rpg || {}));
+    const list = Array.isArray(nextRpg.inventory) ? nextRpg.inventory : [];
+    const idx = list.findIndex(entry => entry && entry.id === potionId && (Number(entry.qty) || 1) > 0);
+    if (idx < 0) return { ok: false, error: 'Kein Trank im Inventar.' };
+    if ((Number(list[idx].qty) || 1) > 1) list[idx].qty = Number(list[idx].qty) - 1;
+    else list.splice(idx, 1);
+    nextRpg.inventory = list;
+    return { ok: true, item, popupText, effectKind, rpg: nextRpg, battle: nextBattle };
   }
 
   function equipItem(rpg, category, itemId) {
@@ -231,9 +316,15 @@ globalThis.AxiomHeroRpg = (() => {
     SHOP_CATALOG,
     DAILY_QUEST_DEFS,
     TROPHY_ICONS,
+    BOSS_COIN_REWARDS,
     itemById,
     itemsByCategory,
     dateKey,
+    getCoins,
+    setCoins,
+    coinRewardForAnswer,
+    coinRewardForBoss,
+    awardCoins,
     inventoryQty,
     ownsItem,
     equippedWeapon,
@@ -243,6 +334,7 @@ globalThis.AxiomHeroRpg = (() => {
     resolveDailyQuests,
     claimDailyQuest,
     purchaseItem,
+    useBattlePotion,
     equipItem,
     pickHeroInteraction,
     trophyIcon

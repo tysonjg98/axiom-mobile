@@ -43,7 +43,7 @@ test('app JavaScript, starter data and embedded starter stay in sync', () => {
   new vm.Script(appScript);
   const serviceWorker = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
   new vm.Script(serviceWorker);
-  assert.match(serviceWorker, /axiom-mobile-2026-12-18-v45/);
+  assert.match(serviceWorker, /axiom-mobile-2026-12-18-v46/);
   const embedded = JSON.parse(html.match(/<script id="starter" type="application\/json">([\s\S]*?)<\/script>/)[1]);
   assert.equal(embedded.version, starter.version);
   assert.deepEqual(embedded.concepts.map(x => x.id), starter.concepts.map(x => x.id));
@@ -359,4 +359,49 @@ test('blank or literal null/undefined localStorage values fall back cleanly to a
     assert.equal(app.get('notice'), '', `kein Fehlermeldungsbanner für localStorage=${JSON.stringify(raw)}`);
     assert.match(app.markup(), /Lade hier die JSON-Datei hoch/);
   }
+});
+
+test('coins, unlocked shop items, loadout, potions, daily quests and trophies round-trip in backups and legacy backups receive clean defaults', () => {
+  const a = api();
+  // Legacy backup completely missing coins, economy, inventory, loadout, dailyQuests and new trophies
+  const legacy = a.validBackup({
+    format: 'axiom-backup-v1',
+    packs: {},
+    concepts: {},
+    questions: {},
+    reviews: {},
+    hero: { xp: 150, totalCorrect: 12, combo: 2, bestCombo: 4 }
+  });
+  assert.equal(legacy.hero.coins, 0);
+  assert.equal(legacy.rpg.economy.coins, 0);
+  assert.equal(legacy.rpg.economy.gold, 0);
+  assert.deepEqual(Array.from(legacy.rpg.inventory), []);
+  assert.equal(legacy.rpg.loadout.weapon, 'blade-standard');
+  assert.equal(legacy.rpg.loadout.title, '');
+  assert.equal(legacy.rpg.dailyQuests.totalClaimed, 0);
+
+  // Full RPG backup round-trip preserves coins, items, potions, loadout, dailyQuests and trophies
+  const enriched = JSON.parse(JSON.stringify(legacy));
+  enriched.hero.coins = 145;
+  enriched.rpg.economy = { gold: 145, coins: 145 };
+  enriched.rpg.inventory = [
+    { id: 'blade-crystal', qty: 1, acquiredAt: 1000 },
+    { id: 'title-pioneer', qty: 1, acquiredAt: 1100 },
+    { id: 'potion-heal', qty: 2, acquiredAt: 1200 }
+  ];
+  enriched.rpg.loadout = { weapon: 'blade-crystal', title: 'title-pioneer' };
+  enriched.rpg.dailyQuests = { date: '2026-12-18', claimed: ['daily-5-correct'], totalClaimed: 4 };
+  enriched.rpg.achievements = { 'combo-10': { unlockedAt: 2000 }, 'daily-quest-master': { unlockedAt: 2100 } };
+
+  const restored = a.validBackup(enriched);
+  assert.equal(restored.hero.coins, 145);
+  assert.equal(restored.rpg.economy.coins, 145);
+  assert.equal(restored.rpg.economy.gold, 145);
+  assert.equal(restored.rpg.inventory.length, 3);
+  assert.equal(restored.rpg.inventory.find(x => x.id === 'potion-heal').qty, 2);
+  assert.equal(restored.rpg.loadout.weapon, 'blade-crystal');
+  assert.equal(restored.rpg.loadout.title, 'title-pioneer');
+  assert.equal(restored.rpg.dailyQuests.totalClaimed, 4);
+  assert.equal(restored.rpg.achievements['combo-10'].unlockedAt, 2000);
+  assert.equal(restored.rpg.achievements['daily-quest-master'].unlockedAt, 2100);
 });

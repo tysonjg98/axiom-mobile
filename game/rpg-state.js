@@ -17,10 +17,10 @@ globalThis.AxiomRpgState = (() => {
       battleHistory: [],
       storyProgress: {},
       storySettings: { typewriter: false },
-      economy: { gold: 0 },
+      economy: { gold: 0, coins: 0 },
       inventory: [],
       loadout: { weapon: 'blade-standard', title: '' },
-      dailyQuests: { date: '', claimed: [] },
+      dailyQuests: { date: '', claimed: [], totalClaimed: 0 },
       unlocks: { courses: [], regions: [], locations: [] },
       achievements: {},
       saves: { activeId: 'local', slots: { local: { id: 'local', name: 'Lokaler Spielstand', createdAt: now, updatedAt: now } } },
@@ -70,7 +70,8 @@ globalThis.AxiomRpgState = (() => {
       };
     }
     let storySettings = isObject(raw.storySettings) ? raw.storySettings : {};
-    let economy = isObject(raw.economy) ? { gold: count(raw.economy.gold) } : { gold: 0 };
+    let rawCoins = isObject(raw.economy) ? Math.max(count(raw.economy.coins), count(raw.economy.gold)) : 0;
+    let economy = { gold: rawCoins, coins: rawCoins };
     let inventory = Array.isArray(raw.inventory) ? raw.inventory.filter(isObject).slice(0, 200).map(item => {
       let id = cleanId(item.id);
       return id ? { id, qty: Math.max(1, count(item.qty) || 1), acquiredAt: Number.isFinite(item.acquiredAt) ? item.acquiredAt : now } : null;
@@ -79,7 +80,8 @@ globalThis.AxiomRpgState = (() => {
     let loadout = { weapon: cleanId(rawLoadout.weapon) || 'blade-standard', title: cleanId(rawLoadout.title) || '' };
     let rawDaily = isObject(raw.dailyQuests) ? raw.dailyQuests : {};
     let dailyDate = typeof rawDaily.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(rawDaily.date) ? rawDaily.date : '';
-    let dailyQuests = { date: dailyDate, claimed: Array.isArray(rawDaily.claimed) ? [...new Set(rawDaily.claimed.map(cleanId).filter(Boolean))].slice(0, 20) : [] };
+    let dailyClaimed = Array.isArray(rawDaily.claimed) ? [...new Set(rawDaily.claimed.map(cleanId).filter(Boolean))].slice(0, 20) : [];
+    let dailyQuests = { date: dailyDate, claimed: dailyClaimed, totalClaimed: Math.max(count(rawDaily.totalClaimed), dailyClaimed.length) };
     let battleHistory = Array.isArray(raw.battleHistory) ? raw.battleHistory.filter(isObject).slice(-BATTLE_HISTORY_LIMIT).map((entry, index) => ({
       id: cleanId(entry.id) || `battle-${index}`,
       boss: cleanId(entry.boss) || 'frostwarden',
@@ -188,11 +190,23 @@ globalThis.AxiomRpgState = (() => {
       for (const region of course.regions || []) { regionIds.push(region.id); for (const location of region.locations || []) locationIds.push(location.id); }
     }
     for (const [key, incoming] of Object.entries({ courses: courseIds, regions: regionIds, locations: locationIds })) model.unlocks[key] = [...new Set([...model.unlocks[key], ...incoming])];
+    const wonBosses = new Set(model.battleHistory.filter(item => item.outcome === 'hero').map(item => item.boss));
+    if (data.battle?.status === 'complete' && data.battle?.outcome === 'hero' && data.battle?.config?.boss) wonBosses.add(data.battle.config.boss);
+    const knownBosses = Object.keys(data.assets?.bossesMeta || {});
+    const requiredBosses = knownBosses.length ? knownBosses : ['frostwarden', 'mothscribe', 'ironmonger'];
+    const allBossesDefeated = requiredBosses.length > 0 && requiredBosses.every(id => wonBosses.has(id));
     const definitions = [
-      ['first-answer', count(hero.totalCorrect) >= 1], ['learning-streak', count(hero.bestCombo) >= 3],
-      ['level-five', model.character.level >= 5], ['endurance-100', count(skills.endurance) >= 100],
+      ['first-answer', count(hero.totalCorrect) >= 1],
+      ['learning-streak', count(hero.bestCombo) >= 3],
+      ['level-five', model.character.level >= 5],
+      ['endurance-100', count(skills.endurance) >= 100],
       ['first-error', model.answerHistory.some(event => !event.correct)],
-      ['first-boss-victory', data.battle?.status === 'complete' && data.battle?.outcome === 'hero']
+      ['first-boss-victory', wonBosses.size > 0],
+      ['all-bosses-defeated', allBossesDefeated],
+      ['combo-10', count(hero.bestCombo) >= 10],
+      ['correct-50', count(hero.totalCorrect) >= 50],
+      ['correct-100', count(hero.totalCorrect) >= 100],
+      ['daily-quest-master', count(model.dailyQuests?.totalClaimed) >= 3]
     ];
     for (const [id, unlocked] of definitions) if (unlocked && !model.achievements[id]) model.achievements[id] = { unlockedAt: now };
     model.assets = {
@@ -211,10 +225,15 @@ globalThis.AxiomRpgState = (() => {
     return [
       ['first-answer', 'Erster Schritt', 'Eine Frage richtig beantworten'],
       ['learning-streak', 'Lernserie', 'Drei richtige Antworten in Folge'],
+      ['combo-10', '10er-Combo', '10 richtige Antworten in Folge erreichen'],
+      ['correct-50', '50 Richtige', '50 Fragen richtig beantworten'],
+      ['correct-100', '100 Richtige', '100 Fragen richtig beantworten'],
       ['level-five', 'Aufstieg', 'Level 5 erreichen'],
       ['endurance-100', 'Durchhaltevermögen', '100 Ausdauer sammeln'],
       ['first-error', 'Aus Fehlern lernen', 'Eine falsche Antwort auswerten'],
-      ['first-boss-victory', 'Erster Boss-Sieg', 'Einen Bosskampf gewinnen']
+      ['first-boss-victory', 'Erster Sieg', 'Einen Bosskampf gewinnen'],
+      ['all-bosses-defeated', 'Boss-Bezwinger', 'Jeden Boss mindestens einmal besiegen'],
+      ['daily-quest-master', 'Tages-Quest-Meister', '3 Tages-Quests abschließen']
     ].map(([id, title, goal]) => ({ id, title, goal, unlocked: !!unlocked[id], unlockedAt: unlocked[id]?.unlockedAt || null }));
   }
 

@@ -128,6 +128,72 @@ test('tapping the Hero triggers speech bubble & pose, daily quests award coins, 
   assert.equal(app.get('state.rpg.loadout.weapon'), 'blade-standard');
 });
 
+test('coins are awarded for quiz answers, combos and boss victories; shop blocks duplicates; potions work in boss fights; and trophies auto-unlock', () => {
+  const app = createApp();
+  // 1. Right quiz answer awards coins (synced in hero.coins & rpg.economy) and shows coin feedback
+  app.click({ tab: 'learn' });
+  app.click({ action: 'newquiz' });
+  app.click({ action: 'start' });
+  const q = app.get('quizQuestion(session.ids[0])');
+  for (const idx of q.correct) app.click({ option: String(idx) });
+  app.click({ action: 'submit' });
+  assert.ok(app.get('state.hero.coins') >= 3, 'richtige Quizantwort vergibt Münzen');
+  assert.equal(app.get('state.hero.coins'), app.get('state.rpg.economy.coins'));
+  assert.equal(app.get('state.hero.coins'), app.get('state.rpg.economy.gold'));
+  assert.match(app.markup(), /🪙/, 'Münz-Belohnung erscheint im Quiz-Feedback');
+
+  // 2. Shop blocks duplicate non-consumable purchase and insufficient coins
+  const rpgApi = app.get('AxiomHeroRpg');
+  const poor = rpgApi.purchaseItem({ economy: { gold: 10, coins: 10 }, inventory: [] }, 'blade-crystal');
+  assert.equal(poor.ok, false);
+  const bought = rpgApi.purchaseItem({ economy: { gold: 100, coins: 100 }, inventory: [] }, 'blade-crystal');
+  assert.equal(bought.ok, true);
+  assert.equal(bought.coins, 60);
+  const dup = rpgApi.purchaseItem(bought.rpg, 'blade-crystal');
+  assert.equal(dup.ok, false, 'Schutz vor Doppelkauf bei Skins/Titeln');
+
+  // 3. Bosskampf potions heal HP / boost special and decrement inventory, and Boss victory awards coins
+  app.run("state.rpg.inventory=[{id:'potion-heal',qty:1,acquiredAt:100},{id:'potion-focus',qty:1,acquiredAt:100}];save(state,false)");
+  app.click({ tab: 'learn' });
+  app.click({ action: 'world-map' });
+  app.click({ action: 'battle-setup' });
+  app.click({ action: 'battle-start' });
+  app.run('state.battle.questions=state.battle.questions.filter(x=>x.correct.length===1).slice(0,1);state.battle.heroHp=50;state.battle.bossHp=10;save();render()');
+  app.click({ action: 'battle-round' });
+  assert.ok(app.has({ usePotion: 'potion-heal' }));
+  assert.ok(app.has({ usePotion: 'potion-focus' }));
+  app.click({ usePotion: 'potion-heal' });
+  assert.equal(app.get('state.battle.heroHp'), 85, 'Heiltrank stellt +35 LP wieder her');
+  app.click({ usePotion: 'potion-focus' });
+  assert.equal(app.get('state.battle.special'), 50, 'Fokustrank lädt +50 % Spezial auf');
+  assert.equal(app.get('AxiomHeroRpg.inventoryQty(state.rpg,"potion-heal")'), 0);
+
+  const coinsBeforeBossWin = app.get('state.hero.coins');
+  const bq = app.get('state.battle.questions[0]');
+  app.click({ battleAnswer: String(bq.correct[0]) });
+  assert.equal(app.get('state.battle.status'), 'complete');
+  assert.equal(app.get('state.battle.outcome'), 'hero');
+  assert.ok(app.get('state.hero.coins') >= coinsBeforeBossWin + 35, 'Boss-Sieg vergibt Sieges-Münzen');
+  assert.match(app.markup(), /🪙<\/b> Münzen/, 'Kampf-Banner zeigt verdiente Münzen');
+
+  // 4. Trophy milestones auto-unlock via AxiomRpgState.synchronize
+  app.run(`
+    state.hero.totalCorrect = 100;
+    state.hero.bestCombo = 10;
+    state.rpg.dailyQuests = { date: '2026-12-18', claimed: ['daily-5-correct', 'daily-combo-5', 'daily-boss-win'], totalClaimed: 3 };
+    state.rpg.battleHistory = [
+      { id: 'b1', boss: 'frostwarden', difficulty: 'normal', outcome: 'hero', heroHp: 90, heroMaxHp: 100, bossHp: 0, bossMaxHp: 150, at: 1 },
+      { id: 'b2', boss: 'mothscribe', difficulty: 'normal', outcome: 'hero', heroHp: 90, heroMaxHp: 100, bossHp: 0, bossMaxHp: 150, at: 2 },
+      { id: 'b3', boss: 'ironmonger', difficulty: 'normal', outcome: 'hero', heroHp: 90, heroMaxHp: 100, bossHp: 0, bossMaxHp: 150, at: 3 }
+    ];
+    save(state, true);
+  `);
+  const unlockedIds = app.get("AxiomRpgState.achievements(state.rpg).filter(a=>a.unlocked).map(a=>a.id)");
+  for (const id of ['first-boss-victory', 'all-bosses-defeated', 'combo-10', 'correct-50', 'correct-100', 'daily-quest-master']) {
+    assert.ok(unlockedIds.includes(id), `Trophäe ${id} automatisch freigeschaltet`);
+  }
+});
+
 test('character name can be edited on Mein Hero and in Settings, persists locally and survives backup/restore', () => {
   const app = createApp();
   app.click({ action: 'hero-name-edit' });

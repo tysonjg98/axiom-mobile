@@ -290,6 +290,7 @@ globalThis.AxiomCloudSync = (() => {
       xp: Math.max(cleanCount(lh.xp), cleanCount(rh.xp)),
       skills: mergedSkills,
       totalCorrect: Math.max(cleanCount(lh.totalCorrect), cleanCount(rh.totalCorrect)),
+      coins: Math.max(cleanCount(lh.coins), cleanCount(rh.coins), cleanCount(local.rpg?.economy?.coins), cleanCount(local.rpg?.economy?.gold), cleanCount(remote.rpg?.economy?.coins), cleanCount(remote.rpg?.economy?.gold)),
       combo: preferLocal ? cleanCount(lh.combo) : cleanCount(rh.combo),
       bestCombo: Math.max(cleanCount(lh.bestCombo), cleanCount(rh.bestCombo), cleanCount(lh.combo), cleanCount(rh.combo)),
       settings: clone(preferLocal ? (lh.settings || rh.settings || {}) : (rh.settings || lh.settings || {}))
@@ -329,9 +330,17 @@ globalThis.AxiomCloudSync = (() => {
       storyProgress,
       storySettings: clone(preferLocal ? (lr.storySettings || rr.storySettings || { typewriter: false }) : (rr.storySettings || lr.storySettings || { typewriter: false })),
       economy: {
-        gold: Math.max(cleanCount(lr.economy?.gold), cleanCount(rr.economy?.gold))
+        gold: Math.max(cleanCount(lr.economy?.gold), cleanCount(rr.economy?.gold), cleanCount(lr.economy?.coins), cleanCount(rr.economy?.coins)),
+        coins: Math.max(cleanCount(lr.economy?.gold), cleanCount(rr.economy?.gold), cleanCount(lr.economy?.coins), cleanCount(rr.economy?.coins))
       },
       inventory: mergeInventory(lr.inventory, rr.inventory),
+      loadout: clone(preferLocal ? (lr.loadout || rr.loadout || { weapon: 'blade-standard', title: '' }) : (rr.loadout || lr.loadout || { weapon: 'blade-standard', title: '' })),
+      dailyQuests: (() => {
+        const ld = lr.dailyQuests || {}, rd = rr.dailyQuests || {};
+        const date = [text(ld.date), text(rd.date)].filter(Boolean).sort().pop() || '';
+        const claimed = [...new Set([...(ld.date === date && Array.isArray(ld.claimed) ? ld.claimed : []), ...(rd.date === date && Array.isArray(rd.claimed) ? rd.claimed : [])])];
+        return { date, claimed, totalClaimed: Math.max(cleanCount(ld.totalClaimed), cleanCount(rd.totalClaimed), claimed.length) };
+      })(),
       unlocks: {
         courses: [...new Set([...(rr.unlocks?.courses || []), ...(lr.unlocks?.courses || [])])],
         regions: [...new Set([...(rr.unlocks?.regions || []), ...(lr.unlocks?.regions || [])])],
