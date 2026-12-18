@@ -2,6 +2,17 @@
 
 Wichtige Änderungen pro veröffentlichter Axiom-Version. Versionsnummern folgen `MAJOR.MINOR.PATCH`.
 
+## 2.18.0 — 18. Dezember 2026
+
+### Bosskampf-Überarbeitung: Sticky-Arena, lesbare Optionen, Sofort-Ablauf, Fancy-Effekte & gebündelte Auswertung
+
+- **Sticky Bosskampf-Arena (`index.html`):** Fixiert die Bosskampf-Szene inkl. Lebenspunktebalken, Spezialleiste und Combo-Badge während des aktiven Kampfes oben am Bildschirm (`position: sticky` mit `safe-area-inset-top`), damit der Kampf beim Scrollen und Antworten jederzeit sichtbar bleibt. Auf dem Auswertungsbildschirm am Kampfende löst sich die Fixierung wieder für volle Lesefläche.
+- **Lesbare Antwort-Optionen (A–D):** Gestaltet Einzel- und Mehrfachauswahl-Antworten im Bosskampf analog zum normalen Quiz als saubere, linksbündige, vollbreite Options-Karten mit klar getrenntem Buchstaben-Badge und Antworttext.
+- **Sofortiger Kampfverlauf ohne Timer-Warten:** Nach Auswahl einer Antwort bricht die verbleibende Boss-Denkzeit sofort ab und der Kampf springt nahtlos zur nächsten Frage (bei falscher Antwort führt der Boss seinen Gegenzug unmittelbar aus). Während des Kampfes werden keine Einzelerklärungen mehr dazwischengeschoben.
+- **Gebündelte Erklärungen & Sieges-/Niederlagen-Banner am Kampfende (`game/boss-ui.js`):** Alle im Kampf beantworteten Fragen werden gesammelt und am Kampfende unter einem klaren Sieges-/Niederlagen-Banner mit verdienten XP (`+X XP`), Trefferquote und LP-Endstand gebündelt mit eigener Antwort, richtiger Lösung, vollständiger Erklärung, Quelle und allen Antwortoptionen angezeigt.
+- **Fancy-Effekte (barrierearm & `prefers-reduced-motion`-konform):** Schwebende Schadenszahlen (`−X LP`, `KRIT!`), kurzer Arena-Shake & Treffer-Flash, visuelle Spezial-Fortschrittsleiste mit Leucht-/Pulsier-Effekt bei 100 %, hervorgehobenes Combo-Badge ab Combo ×2/×3 sowie kurze Boss-Reaktionen als Sprechblase (z. B. bei `< 50 % LP`, Spezialangriff oder Combo-Serie).
+- Aktualisiert Tests (`tests/boss-combat.test.cjs` u. a.), Appversion (`2.18.0`), Service-Worker-Cache (`axiom-mobile-2026-12-18-v40` inkl. `./game/boss-ui.js`), `README.md` und `PROJECT_STATUS.md`.
+
 ## 2.17.0 — 18. Dezember 2026
 
 ### Kompakter Lernen-Tab, mitscrollendes RPG-Fenster, Weltkarte mit Accordion-Kapiteln & Direktstart

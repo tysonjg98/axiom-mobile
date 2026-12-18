@@ -1,9 +1,9 @@
 # Axiom Mobile – Projektstatus & Technische Bestandsaufnahme
 
 **Stand:** 18. Dezember 2026  
-**Aktuelle App-Version:** `2.17.0`  
-**Service-Worker-Cache:** `axiom-mobile-2026-12-18-v39` (`sw.js`)  
-**Geprüfter Git-Stand:** `main` (Kompakter Lernen-Tab, nicht-stickiges Quiz-RPG-Fenster, Weltkarte mit Accordion-Kapiteln & Direktstart-Kapitelquiz auf `feat/compact-learn-worldmap-accordion` → `main`)  
+**Aktuelle App-Version:** `2.18.0`  
+**Service-Worker-Cache:** `axiom-mobile-2026-12-18-v40` (`sw.js`)  
+**Geprüfter Git-Stand:** `main` (Bosskampf-Überarbeitung: Sticky-Arena, vollbreite Antwort-Karten, Sofort-Ablauf, Fancy-Effekte & gebündelte Auswertung auf `feat/boss-combat-overhaul` → `main`)  
 **Zweck dieser Datei:** Lebende technische Referenz für die nahtlose Zusammenarbeit zwischen OpenAI Codex, Antigravity und manueller Entwicklung. Diese Datei soll nach jeder größeren Änderung bzw. jedem Release aktualisiert werden.
 
 ---
@@ -24,13 +24,14 @@ Axiom Mobile ist eine offlinefähige, mobile-first Progressive Web App (PWA) fü
 | Bereich | Dateien | Aufgabe |
 | --- | --- | --- |
 | **App-Kern & UI** | `index.html` (~152 KB) | Gesamte UI (3 Hauptreiter: Mein Hero als Fantasy-RPG-Startseite, Lernen als Zentrale Lernwelt, Lexikon + eigenständige Einstellungen über ⚙ mit Charakter, Audio, Lernen, Datenverwaltung), Styles, eingebettetes Startpaket, Quiz-, Spaced-Repetition-, Lexikon-, Import-/Backup- und Bosskampf-Steuerung |
-| **PWA & Assets** | `sw.js`, `manifest.webmanifest`, `icon-192.png`, `icon-512.png`, `starter.json`, `assets/hero/**`, `assets/sprites/hero/**`, `assets/bosses/**` | Offline-Caching (`v39` inkl. Audio-MP3s, aller 43 Hero-Sprite-PNGs für `lv1`–`lv10` & Quiz-Animationen, aller 18 Boss-Sprite-PNGs für 3 Bosse, aller 3 Manifeste, `hero-sprites.js` und `cloud-sync.js`), Web-App-Manifest, App-Icons und externes Startpaket-JSON |
+| **PWA & Assets** | `sw.js`, `manifest.webmanifest`, `icon-192.png`, `icon-512.png`, `starter.json`, `assets/hero/**`, `assets/sprites/hero/**`, `assets/bosses/**` | Offline-Caching (`v40` inkl. Audio-MP3s, aller 43 Hero-Sprite-PNGs für `lv1`–`lv10` & Quiz-Animationen, aller 18 Boss-Sprite-PNGs für 3 Bosse, aller 3 Manifeste, `hero-sprites.js`, `boss-ui.js` und `cloud-sync.js`), Web-App-Manifest, App-Icons und externes Startpaket-JSON |
 | **RPG- & Spielmodule** | `game/rpg-state.js` | Versioniertes RPG-Datenmodell (`version: 1`), Antwortverlauf (max. 500 Einträge), Begriffs-/Kapitelfortschritt, 6 Errungenschaften, Migration älterer Spielstände |
 | | `game/world-map.js` | Datengetriebene Weltkarte (Vorlesung → Hauptkapitel → ein-/ausklappbare Kapitel-Accordions) inkl. Direktstart-Kapitelquiz, Story-Zugang, Erklärungen, Trainingsmodi und eingebetteter Bossarena |
 | | `game/pixel-assets.js` | Eigenständige Pixel-Art-Sprites (Hero-Fallback, 4 Story-Figuren, 3 Bosse), 4 Biomes, 24 Story-Schauplätze |
 | | `game/hero-sprites.js` | Sprite-Sheet-Loader & Resolver für Hero (`animation-catalog.json`, `spritesheet-manifest.json`, Stufen `lv1`–`lv10`, Quiz-Reaktionen/-Ergebnisse) und Bosse (`bosses-manifest.json`, 3 Bosse × 6 Animationen) inkl. Fallback-Kette & Preloading |
 | | `game/pixel-renderer.js` | 320×180-Canvas-Renderer für Hero-Szene, Quiz-Szene, Bossarena, Weltkarte und Story-Reader inkl. Anker-Flip & prozeduralem Fallback |
 | | `game/combat-rules.js` | Deterministische Bosskampfregeln (4 Stufen, Komplexitäts-/Denkzeitmodell, Schaden, Spezialangriff) |
+| | `game/boss-ui.js` | Bosskampf-UI-Helfer: Boss-Reaktionen (Sprechblasen), Combo-/Spezial-Status, schwebende Schadens-Popups, Sieges-/Niederlagen-Banner mit XP und gebündelte End-of-Battle-Erklärungen |
 | | `game/story-system.js` | Validierung, Legacy-Normalisierung, SemVer-Import und Fortschrittslogik für `axiom-story-v1` |
 | | `game/story-ui.js` | Visual-Novel-Oberfläche inkl. Dialoge, Formeln, Referenzen, Verständnisfragen und Schreibmaschineneffekt |
 | | `game/story-controller.js` | Adapter zwischen Story-System, Weltkarten-Orten, RPG-Fortschritt und Hero-XP |

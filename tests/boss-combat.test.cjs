@@ -91,12 +91,101 @@ test('pixel art assets are original local sprites and the canvas renderer stays 
   assert.match(fs.readFileSync(path.join(root, 'game', 'pixel-renderer.js'), 'utf8'), /canvas\.style\.imageRendering='pixelated'/);
 });
 
-test('boss rounds keep full answer explanations and stop for deliberate review', () => {
-  assert.match(html, /function finishBattleRound\(\)\{[^\n]*b\.status='review'/);
-  assert.match(html, /function battleAnswerNotes\(q\)[^\n]*Antwortoptionen/);
-  assert.match(html, /Erklärung gelesen · /);
-  assert.match(html, /case'battle-next':if\(state\.battle\?\.outcome\)/);
+test('boss battle uses sticky arena, readable full-width options, instant advance without timer wait, fancy effects, and bundled end-of-battle explanations', () => {
+  const { createApp } = require('./support/app-harness.cjs');
+  const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
+  assert.match(sw, /\.\/game\/boss-ui\.js/);
+  assert.match(html, /<script src="game\/boss-ui\.js"><\/script>/);
+  assert.match(html, /\.battle-arena-card\.is-sticky\{[^}]*position:sticky/);
+  assert.match(html, /\.battle-option\{[^}]*display:flex[^}]*width:100%[^}]*text-align:left/);
   assert.match(html, /function pauseBattle\(\)[^\n]*clearBattleTimers\(\);save\(\)/);
+
+  // Start a battle with 3 single-choice questions
+  const app = createApp();
+  app.click({ tab: 'learn' });
+  app.click({ action: 'world-map' });
+  app.click({ action: 'battle-setup' });
+  app.click({ action: 'battle-start' });
+  app.run('state.battle.questions=state.battle.questions.filter(q=>q.correct.length===1).slice(0,3);state.battle.bossHp=120;state.battle.bossMaxHp=120;save();render()');
+  app.click({ action: 'battle-round' });
+
+  // Active battle has sticky arena, full-width A-D option cards, special bar and combo badge
+  let markup = app.markup();
+  assert.match(markup, /class="battle-arena-card is-sticky is-animated"/);
+  assert.match(markup, /class="battle-options"/);
+  assert.match(markup, /class="battle-option-letter"/);
+  assert.match(markup, /class="battle-option-text"/);
+  assert.match(markup, /class="battle-special-meter/);
+  assert.match(markup, /class="battle-combo-badge/);
+  assert.doesNotMatch(markup, /battle-explanation/, 'während des Kampfes keine Einzelerklärungen');
+
+  // Answer Q1 correctly -> immediately advances to Q2 without waiting for timer or review pause
+  const q1 = app.get('state.battle.questions[0]');
+  app.click({ battleAnswer: String(q1.correct[0]) });
+  assert.equal(app.get('state.battle.status'), 'active', 'Kampf geht nach Antwort sofort weiter ohne Timer-Warten');
+  assert.equal(app.get('state.battle.questionIndex'), 1);
+  assert.equal(app.get('state.battle.history.length'), 1);
+  assert.equal(app.get('state.battle.combo'), 1);
+  assert.equal(app.get('state.battle.special'), 25);
+  markup = app.markup();
+  assert.match(markup, /class="battle-dmg-float target-boss tone-hit"/, 'schwebende Schadenszahl bei Treffer');
+  assert.match(markup, /class="battle-hit-flash is-hit"/, 'Treffer-Flash');
+  assert.match(markup, /class="battle-stage-wrap is-shaking"/, 'kurzer Arena-Shake');
+  assert.doesNotMatch(markup, /battle-explanation/, 'weiterhin keine Einzelerklärung mitten im Kampf');
+
+  // Answer Q2 correctly -> Combo x2 badge highlighted, and charge Special to 100 % to verify pulse + armed CRIT
+  const q2 = app.get('state.battle.questions[1]');
+  app.run('state.battle.special=75;save();');
+  app.click({ battleAnswer: String(q2.correct[0]) });
+  assert.equal(app.get('state.battle.questionIndex'), 2);
+  assert.equal(app.get('state.battle.combo'), 2);
+  assert.equal(app.get('state.battle.special'), 100);
+  markup = app.markup();
+  assert.match(markup, /battle-combo-badge is-combo-warm/, 'Combo ×2 Badge hervorgehoben');
+  assert.match(markup, /battle-special-meter is-charged/, 'Spezialleiste pulsiert bei 100 %');
+  assert.match(markup, /battle-special-btn is-charged/, 'Spezial-Button leuchtet bei 100 %');
+
+  // Arm Special and finish Q3 correctly -> CRIT, Combo x3, Boss reaction / end banner with XP and all 3 bundled explanations
+  app.click({ action: 'battle-special' });
+  assert.equal(app.get('state.battle.specialArmed'), true);
+  const q3 = app.get('state.battle.questions[2]');
+  app.click({ battleAnswer: String(q3.correct[0]) });
+  assert.equal(app.get('state.battle.status'), 'complete', 'nach letzter Frage direkt zur Kampfauswertung');
+  assert.equal(app.get('state.battle.history.length'), 3);
+  assert.ok(app.get('state.battle.totalXp') >= 30, 'verdiente XP im Kampf aufsummiert');
+  markup = app.markup();
+  assert.doesNotMatch(markup, /battle-arena-card is-sticky/, 'auf der Endauswertung nicht mehr sticky');
+  assert.match(markup, /battle-finish-banner won/, 'klarer Sieges-Banner');
+  assert.match(markup, /battle-xp-pill/, 'XP-Anzeige im Banner');
+  assert.match(markup, /Auswertung &amp; Erklärungen/, 'gebündelte Fragen-Auswertung am Kampfende');
+  assert.match(markup, /data-summary-index="0"/);
+  assert.match(markup, /data-summary-index="1"/);
+  assert.match(markup, /data-summary-index="2"/);
+  assert.match(markup, /Alle Antwortoptionen &amp; Erklärungen/);
+});
+
+test('AxiomBossUI produces boss reaction quotes (<50% HP, boss special, hero special, combo), combo badges and special meter states', () => {
+  const ctx = {};
+  vm.createContext(ctx);
+  vm.runInContext(fs.readFileSync(path.join(root, 'game', 'boss-ui.js'), 'utf8'), ctx);
+  const ui = ctx.AxiomBossUI;
+
+  const low = ui.pickBossReaction({ bossId: 'frostwarden', bossHp: 40, bossMaxHp: 100, lowHpAnnounced: false });
+  assert.equal(low.trigger, 'lowHp');
+  assert.equal(low.lowHpAnnounced, true);
+  assert.ok(low.text.length > 5);
+
+  const bossSp = ui.pickBossReaction({ bossId: 'mothscribe', bossHp: 40, bossMaxHp: 100, lowHpAnnounced: true, isBossSpecial: true });
+  assert.equal(bossSp.trigger, 'bossSpecial');
+
+  const combo3 = ui.pickBossReaction({ bossId: 'ironmonger', bossHp: 80, bossMaxHp: 100, combo: 3 });
+  assert.equal(combo3.trigger, 'combo');
+
+  assert.equal(ui.comboBadgeInfo(1).level, 'none');
+  assert.equal(ui.comboBadgeInfo(2).level, 'warm');
+  assert.equal(ui.comboBadgeInfo(3).level, 'hot');
+  assert.equal(ui.specialMeterInfo(100, false).charged, true);
+  assert.match(ui.damagePopup({ side: 'hero', kind: 'special', damage: 42 }).text, /KRIT! −42 LP/);
 });
 
 test('arena melee choreography runs approach, strike, retreat and settled phases cleanly and respects reduced motion', () => {
@@ -158,6 +247,7 @@ test('arena melee choreography runs approach, strike, retreat and settled phases
   assert.ok(bStrike.impact && bStrike.impact.target === 'hero');
   const bRetreat = resolveArenaChoreography({ action: bossAction, elapsedMs: 1100, animate: true, time: 1100 });
   assert.equal(bRetreat.phase, 'retreat');
+  assert.equal(bRetreat.bossFaceRight, true);
   assert.ok(bRetreat.bossX < ARENA_TIMING.bossHomeX && bRetreat.bossX > ARENA_TIMING.bossStrikeX);
 
   // 4. Reduced motion -> immediate state transition at home positions without walking across arena

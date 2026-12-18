@@ -52,7 +52,7 @@ globalThis.AxiomPixelGame = (() => {
         base.impact={x:Math.round((heroHomeX+bossStrikeX)/2),y:100,kind:bossStrikeKind,target:'hero'};
       }else{
         let p=easeInOut(clamp((elapsed-strikeEnd)/retreatMs,0,1));
-        base.phase='retreat';base.bossX=Math.round(bossStrikeX+(bossHomeX-bossStrikeX)*p);base.bossY=groundY-Math.round(Math.sin(p*Math.PI)*4);base.bossAnim='idle';base.bossElapsed=t;
+        base.phase='retreat';base.bossX=Math.round(bossStrikeX+(bossHomeX-bossStrikeX)*p);base.bossY=groundY-Math.round(Math.sin(p*Math.PI)*4);base.bossAnim='idle';base.bossFaceRight=true;base.bossElapsed=elapsed-strikeEnd;
         base.heroAnim=outcome==='boss'?'defeat':'idle';base.heroElapsed=outcome==='boss'?Math.max(0,elapsed-approachMs):t;
       }
       return base;
