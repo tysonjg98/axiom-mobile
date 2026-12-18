@@ -47,35 +47,34 @@ function startBattle(app) {
   app.click({ action: 'battle-round' });
 }
 
-test('navigation module defines exactly the three main tabs, settings categories and legacy aliases', () => {
+test('navigation module defines exactly the three main tabs (Mein Hero, Lernen, Einstellungen), settings categories and legacy aliases', () => {
   const nav = moduleApi();
-  assert.deepEqual(Array.from(nav.TABS, tab => [tab.id, tab.label]), [['hero', 'Mein Hero'], ['learn', 'Lernen'], ['concepts', 'Lexikon']]);
+  assert.deepEqual(Array.from(nav.TABS, tab => [tab.id, tab.label]), [['hero', 'Mein Hero'], ['learn', 'Lernen'], ['settings', 'Einstellungen']]);
   assert.deepEqual(Array.from(nav.SETTINGS_CATEGORIES, category => [category.id, category.label]), [['character', 'Charakter'], ['audio', 'Audio'], ['learning', 'Lernen'], ['data', 'Datenverwaltung']]);
   assert.equal(nav.normalizeTab('home'), 'hero');
+  assert.equal(nav.normalizeTab('concepts'), 'learn');
   assert.equal(nav.normalizeTab('library'), 'settings');
   assert.equal(nav.normalizeTab('settings'), 'settings');
   assert.equal(nav.normalizeTab('unknown'), 'hero');
   assert.equal(nav.normalizeTab('learn'), 'learn');
   assert.equal(nav.normalizeLearnView('battle'), 'battle');
+  assert.equal(nav.normalizeLearnView('lexicon'), 'lexicon');
   assert.equal(nav.normalizeLearnView('unknown'), 'hub');
   assert.equal(nav.normalizeSettingsView('data'), 'data');
   assert.equal(nav.normalizeSettingsView('unknown'), 'home');
   assert.equal(nav.settingsCategory('audio').label, 'Audio');
   assert.equal(nav.settingsCategory('nope'), null);
-  assert.ok(nav.isMainTab('hero') && !nav.isMainTab('settings') && !nav.isMainTab('library'));
+  assert.ok(nav.isMainTab('hero') && nav.isMainTab('learn') && nav.isMainTab('settings') && !nav.isMainTab('library') && !nav.isMainTab('concepts'));
 });
 
-test('static chrome has three bottom tabs, a settings gear and safe-area handling', () => {
+test('static chrome has three bottom tabs (Mein Hero, Lernen, Einstellungen), no redundant header gear and safe-area handling', () => {
   const nav = html.match(/<nav class="nav"[\s\S]*?<\/nav>/)[0];
-  assert.deepEqual(parseButtons(nav).map(button => [button.dataset.tab, button.text]), [['hero', '✦Mein Hero'], ['learn', '▷Lernen'], ['concepts', '≡Lexikon']]);
-  assert.doesNotMatch(html, /data-tab="(home|library)"/);
+  assert.deepEqual(parseButtons(nav).map(button => [button.dataset.tab, button.text]), [['hero', '✦Mein Hero'], ['learn', '▷Lernen'], ['settings', '⚙Einstellungen']]);
+  assert.doesNotMatch(html, /data-tab="(home|library|concepts)"/);
   const header = html.match(/<header>[\s\S]*?<\/header>/)[0];
-  const gear = parseButtons(header)[0];
-  assert.equal(gear.dataset.action, 'settings-open');
-  assert.equal(gear.attrs['aria-label'], 'Einstellungen öffnen');
+  assert.equal(parseButtons(header).length, 0, 'kein redundantes Zahnrad im Header mehr');
   assert.match(html, /viewport-fit=cover/);
   for (const side of ['top', 'bottom', 'left', 'right']) assert.match(html, new RegExp(`env\\(safe-area-inset-${side}\\)`));
-  assert.match(html, /\.settings-gear\{[^}]*width:44px;height:44px/);
   assert.match(fs.readFileSync(path.join(root, 'sw.js'), 'utf8'), /\.\/game\/navigation\.js/);
   assert.match(html, /<script src="game\/navigation\.js"><\/script>/);
 });
@@ -112,8 +111,15 @@ test('Lernen is a compact quick-access hub and World Map hosts chapters, stories
   assert.deepEqual(app.activeNavTabs(), ['learn']);
   const markup = app.markup();
   assert.match(markup, /<h1>Lernen<\/h1>/);
-  for (const action of ['quick-due', 'newquiz', 'world-map']) assert.ok(app.has({ action }), action);
+  for (const action of ['quick-due', 'newquiz', 'lexicon-open', 'world-map']) assert.ok(app.has({ action }), action);
   assert.match(markup, /Noch keine Geschichte importiert/);
+  app.click({ action: 'lexicon-open' });
+  assert.equal(app.get('tab'), 'learn');
+  assert.equal(app.get('learnView'), 'lexicon');
+  assert.deepEqual(app.activeNavTabs(), ['learn'], 'Lexikon gehört zum Reiter Lernen');
+  assert.ok(app.has({ action: 'learn-hub' }), 'Lexikon bietet Zurück-Button zum Lernen-Hub');
+  app.click({ action: 'learn-hub' });
+  assert.equal(app.get('learnView'), 'hub');
   app.click({ action: 'newquiz' });
   assert.ok(app.has({ action: 'start' }));
   app.click({ action: 'learn-hub' });
@@ -147,11 +153,11 @@ test('legacy tab names still resolve and plain navigation never touches learning
   app.click({ action: 'settings-home' });
   app.click({ action: 'settings-close' });
   assert.equal(app.get('settingsOpen'), false);
-  for (const tab of ['learn', 'concepts', 'hero']) app.click({ tab });
-  app.click({ action: 'settings-open' });
+  for (const tab of ['learn', 'settings', 'hero']) app.click({ tab });
   app.click({ tab: 'learn' });
+  app.click({ action: 'lexicon-open' });
+  app.click({ action: 'learn-hub' });
   app.click({ action: 'world-map' });
-  app.click({ tab: 'concepts' });
   app.click({ tab: 'hero' });
   assert.deepEqual(dataset(app), before, 'Navigation verändert weder Reviews noch Hero, Pakete oder Inhalte');
 });
@@ -166,7 +172,7 @@ test('a running quiz survives tab changes, settings and the Lernen hub', () => {
   const selected = app.get('JSON.stringify(session.selected)');
   const index = app.get('session.i');
   const ids = app.get('JSON.stringify(session.ids)');
-  for (const target of [{ tab: 'concepts' }, { tab: 'hero' }, { action: 'settings-open' }]) {
+  for (const target of [{ tab: 'hero' }, { tab: 'settings' }]) {
     app.click(target);
     assert.ok(app.get('!!state.activeQuiz'), 'gespeichertes Quiz bleibt erhalten');
   }
@@ -209,7 +215,7 @@ test('a running boss fight is paused, not lost, when navigating anywhere', () =>
   startBattle(app);
   assert.equal(app.get('state.battle.status'), 'active');
   const snapshot = app.get('JSON.stringify({q:state.battle.questions.map(x=>x.id),i:state.battle.questionIndex,h:state.battle.heroHp,b:state.battle.bossHp})');
-  for (const target of [{ tab: 'concepts' }, { tab: 'hero' }, { action: 'settings-open' }]) {
+  for (const target of [{ tab: 'hero' }, { tab: 'settings' }]) {
     app.click(target);
     assert.equal(app.get('state.battle.status'), 'paused', 'pausiert beim Wechsel');
     assert.ok(app.get('!!state.battle'));
@@ -220,7 +226,7 @@ test('a running boss fight is paused, not lost, when navigating anywhere', () =>
     app.click({ action: 'battle-resume' });
     assert.equal(app.get('state.battle.status'), 'active');
   }
-  app.click({ tab: 'concepts' });
+  app.click({ tab: 'hero' });
   app.click({ tab: 'learn' });
   assert.equal(app.get('learnView'), 'battle');
   assert.ok(app.has({ action: 'battle-resume' }), 'pausierter Kampf lässt sich fortsetzen');
@@ -251,7 +257,7 @@ test('stories pause when leaving Lernen, resume on return and stay reachable fro
   const id = openStoryReader(app);
   assert.equal(app.get('learnView'), 'story');
   assert.equal(app.get(`state.rpg.storyProgress['${id}'].status`), 'reading');
-  app.click({ tab: 'concepts' });
+  app.click({ tab: 'hero' });
   assert.equal(app.get(`state.rpg.storyProgress['${id}'].status`), 'paused');
   app.click({ tab: 'learn' });
   assert.equal(app.get('learnView'), 'story');
@@ -266,12 +272,12 @@ test('stories pause when leaving Lernen, resume on return and stay reachable fro
   assert.equal(app.get('learnView'), 'map');
 });
 
-test('settings open from the gear with four categories and are independent of the main tabs', () => {
+test('settings open from the bottom Einstellungen tab with four categories and return cleanly to the previous tab', () => {
   const app = createApp();
   app.click({ tab: 'learn' });
-  app.click({ action: 'settings-open' });
+  app.click({ tab: 'settings' });
   assert.equal(app.get('settingsOpen'), true);
-  assert.deepEqual(app.activeNavTabs(), ['settings-open'], 'nur das Zahnrad ist aktiv');
+  assert.deepEqual(app.activeNavTabs(), ['settings'], 'nur der Einstellungen-Reiter ist aktiv');
   const labels = app.buttons().filter(button => button.dataset.settings).map(button => [button.dataset.settings, button.text]);
   assert.deepEqual(labels.map(item => item[0]), ['character', 'audio', 'learning', 'data']);
   for (const label of ['Charakter', 'Audio', 'Lernen', 'Datenverwaltung']) assert.ok(labels.some(item => item[1].includes(label)), label);
@@ -279,10 +285,10 @@ test('settings open from the gear with four categories and are independent of th
   assert.equal(app.get('settingsOpen'), false);
   assert.equal(app.get('tab'), 'learn', 'Zurück kehrt zum vorherigen Reiter zurück');
   app.click({ tab: 'hero' });
-  app.click({ action: 'settings-open' });
+  app.click({ tab: 'settings' });
   app.click({ action: 'settings-close' });
   assert.equal(app.get('tab'), 'hero');
-  app.click({ action: 'settings-open' });
+  app.click({ tab: 'settings' });
   app.click({ settings: 'character' });
   assert.equal(app.get('settingsView'), 'character');
   assert.match(app.markup(), /Animationen aktivieren/);
@@ -295,20 +301,20 @@ test('settings open from the gear with four categories and are independent of th
   assert.match(app.markup(), /data-audio-setting="selectedMusicId"/);
   assert.match(app.markup(), /data-action="audio-preview"/);
   assert.match(app.markup(), /data-action="audio-test"/);
-  app.click({ action: 'settings-open' });
-  assert.equal(app.get('settingsView'), 'home', 'Zahnrad erneut antippen führt zur Einstellungsübersicht');
+  app.click({ tab: 'settings' });
+  assert.equal(app.get('settingsView'), 'home', 'Einstellungen erneut antippen führt zur Einstellungsübersicht');
   app.click({ settings: 'learning' });
   assert.match(app.markup(), /data-story-setting="typewriter"/);
   assert.match(app.markup(), /nie durch Level, Bosse oder andere Spielerfolge gesperrt/);
-  app.click({ tab: 'concepts' });
+  app.click({ tab: 'learn' });
   assert.equal(app.get('settingsOpen'), false);
-  assert.equal(app.get('tab'), 'concepts');
+  assert.equal(app.get('tab'), 'learn');
 });
 
 test('settings toggles keep working and store the values in the existing hero and story settings', () => {
   const app = createApp();
   assert.equal(app.get('state.hero.settings.sounds'), false);
-  app.click({ action: 'settings-open' });
+  app.click({ tab: 'settings' });
   app.click({ settings: 'audio' });
   app.change({ audioSetting: 'sounds' }, true);
   app.change({ audioSetting: 'music' }, true);
@@ -334,7 +340,7 @@ test('settings toggles keep working and store the values in the existing hero an
 
 test('every former Import function is reachable under Settings › Datenverwaltung submenus with back buttons and the Import tab is gone', () => {
   const app = createApp();
-  app.click({ action: 'settings-open' });
+  app.click({ tab: 'settings' });
   app.click({ settings: 'data' });
   assert.equal(app.get('settingsView'), 'data');
   assert.equal(app.get('dataView'), 'home');
@@ -397,7 +403,7 @@ test('every former Import function is reachable under Settings › Datenverwaltu
 
 test('importing a package or story from Datenverwaltung keeps the user in Datenverwaltung', async () => {
   const app = createApp();
-  app.click({ action: 'settings-open' });
+  app.click({ tab: 'settings' });
   app.click({ settings: 'data' });
   app.click({ dataView: 'import' });
   const pack = { format: 'axiom-pack-v1', id: 'nav-test', version: '1.0.0', title: 'Test · Kapitel 9', source: 'Testskript', concepts: [{ id: 'nt1', title: 'Testbegriff', chapter: '9 Test', source: 'S. 1', definition: 'D', intuition: 'I', example: 'E', pitfall: 'P', related: [] }], questions: [{ id: 'ntq', concept: 'nt1', chapter: '9 Test', category: 'Definition', source: 'S. 1', question: 'Frage?', options: ['Ja', 'Nein'], correct: [0], option_notes: ['Richtig', 'Falsch'], explanation: 'Darum.' }] };
@@ -446,7 +452,7 @@ test('the contextual story import on an empty place returns to the story list', 
 
 test('deleting a package and restoring a backup are confirmed in Datenverwaltung and never silently discard progress', async () => {
   const declined = createApp({ confirmAnswer: false });
-  declined.click({ action: 'settings-open' });
+  declined.click({ tab: 'settings' });
   declined.click({ settings: 'data' });
   declined.click({ dataView: 'packages' });
   const before = dataset(declined);
@@ -455,7 +461,7 @@ test('deleting a package and restoring a backup are confirmed in Datenverwaltung
   assert.match(declined.confirms()[0], /Reviews der entfernten Fragen/);
   assert.deepEqual(dataset(declined), before);
   const accepted = createApp();
-  accepted.click({ action: 'settings-open' });
+  accepted.click({ tab: 'settings' });
   accepted.click({ settings: 'data' });
   accepted.click({ dataView: 'packages' });
   accepted.click({ deletePack: 'algebra-2-4-v1' });
@@ -465,7 +471,7 @@ test('deleting a package and restoring a backup are confirmed in Datenverwaltung
   assert.match(accepted.markup(), /Lernpaket „Algebra · 2\.4 Normalteiler und Isomorphiesätze“ gelöscht/);
   const app = createApp();
   startQuiz(app);
-  app.click({ action: 'settings-open' });
+  app.click({ tab: 'settings' });
   app.click({ settings: 'data' });
   app.click({ dataView: 'backup' });
   const backup = app.get('JSON.stringify(state)');
@@ -481,14 +487,15 @@ test('deleting a package and restoring a backup are confirmed in Datenverwaltung
 
 test('keyboard and assistive technology hooks: aria-current, labelled controls and 44px touch targets', () => {
   const app = createApp();
-  for (const tab of ['hero', 'learn', 'concepts']) {
+  for (const tab of ['hero', 'learn', 'settings']) {
     app.click({ tab });
     const current = app.navButtons.filter(button => button.attrs['aria-current'] === 'page').map(button => button.dataset.tab);
-    assert.deepEqual(current, [tab]);
+    assert.deepEqual(current, [tab], `genau ein aktiver Tab für ${tab}`);
   }
-  app.click({ action: 'settings-open' });
-  assert.deepEqual(app.navButtons.filter(button => button.attrs['aria-current'] === 'page').map(button => button.dataset.action), ['settings-open']);
+  app.click({ tab: 'learn' });
+  app.click({ action: 'lexicon-open' });
+  assert.deepEqual(app.navButtons.filter(button => button.attrs['aria-current'] === 'page').map(button => button.dataset.tab), ['learn'], 'Lexikon markiert Lernen als aktiv');
   assert.match(html, /\.nav button\{[^}]*min-height:50px/);
   assert.match(html, /<span aria-hidden="true">✦<\/span>Mein Hero/);
-  assert.equal(parseButtons(html.match(/<header>[\s\S]*?<\/header>/)[0])[0].attrs.type, 'button');
+  assert.match(html, /<span aria-hidden="true">⚙<\/span>Einstellungen/);
 });

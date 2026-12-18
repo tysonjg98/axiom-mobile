@@ -43,8 +43,9 @@ function createApp({ confirmAnswer = true, storage = {}, settle = true, withStar
     return control;
   };
   const bottomButtons = parseButtons(chrome).filter(button => button.dataset.tab !== undefined).map(makeControl);
-  const gearButton = makeControl(parseButtons(chrome).find(button => button.dataset.action === 'settings-open'));
-  const navButtons = [...bottomButtons, gearButton];
+  const rawGear = parseButtons(chrome).find(button => button.dataset.action === 'settings-open');
+  const gearButton = rawGear ? makeControl(rawGear) : null;
+  const navButtons = gearButton ? [...bottomButtons, gearButton] : [...bottomButtons];
   const generic = () => ({ textContent: '', value: '', checked: false, disabled: false, dataset: {}, style: {}, onchange: null, setAttribute() {}, addEventListener() {}, click() {}, classList: { toggle() {}, add() {}, remove() {} } });
   const starterText = html.match(/<script id="starter" type="application\/json">([\s\S]*?)<\/script>/)[1];
   const fileInput = Object.assign(generic(), { click() { fileInput.clicks++; }, clicks: 0 });

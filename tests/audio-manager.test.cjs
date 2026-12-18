@@ -368,7 +368,7 @@ test('dragging audio volume sliders persists settings without interrupting an ac
   app.click({ action: 'newquiz' });
   app.click({ action: 'start' });
   const quizIds = app.get('JSON.stringify(session.ids)');
-  app.click({ action: 'settings-open' });
+  app.click({ tab: 'settings' });
   app.click({ settings: 'audio' });
   app.input({ audioSetting: 'musicVolume' }, '0.75');
   app.input({ audioSetting: 'effectsVolume' }, '0');
@@ -388,12 +388,12 @@ test('settings page is separate from Hero; all versioned tracks are cached for o
   const { manager } = audioApi();
   const serviceWorker = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
   const app = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-  assert.match(serviceWorker, /axiom-mobile-2026-12-18-v42/);
-  assert.match(app, /VERSION 2\.19\.0/);
-  assert.match(app, /data-action="settings-open"/);
+  assert.match(serviceWorker, /axiom-mobile-2026-12-18-v43/);
+  assert.match(app, /VERSION 2\.20\.0/);
+  assert.match(app, /data-tab="settings"/);
   assert.match(app, /function settingsPage\(\)/);
   assert.match(app, /settingsReturnScroll=window.scrollY;settingsOpen=true/);
-  const openIndex = app.indexOf("d.action==='settings-open'"), closeIndex = app.indexOf("d.action==='settings-close'", openIndex);
+  const openIndex = app.indexOf('function openSettingsTab()'), closeIndex = app.indexOf('function openLexicon()', openIndex);
   const openHandler = app.slice(openIndex, closeIndex);
   assert.doesNotMatch(openHandler, /\b(?:tab|session|activeQuiz)\s*=/, 'opening settings does not pause or replace an active quiz');
   assert.ok(app.includes('settingsOpen=false;void audioManager.stopPreview();render();window.scrollTo(0,settingsReturnScroll)'));

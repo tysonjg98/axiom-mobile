@@ -324,6 +324,18 @@ globalThis.AxiomLearningWorld = (() => {
     `</section>`;
   }
 
+  function renderLexiconEntry(app) {
+    const count = Array.isArray(app.concepts) ? app.concepts.length : 0;
+    const desc = count
+      ? `${count} ${count === 1 ? 'Begriff' : 'Begriffe'} nach Vorlesung, Kapitel oder Suche nachschlagen.`
+      : 'Nachschlagewerk für alle importierten mathematischen Begriffe.';
+    return `<button class="item settings-category lw-lexicon-entry" data-action="lexicon-open">` +
+      `<span class="settings-icon" aria-hidden="true">≡</span>` +
+      `<span class="settings-copy"><b>Lexikon</b><small>${app.esc(desc)}</small></span>` +
+      `<span class="settings-chevron" aria-hidden="true">›</span>` +
+    `</button>`;
+  }
+
   function renderPage(app) {
     const model = buildModel({
       worldCourses: app.worldCourses,
@@ -339,9 +351,10 @@ globalThis.AxiomLearningWorld = (() => {
     });
 
     app.view.innerHTML =
-      app.title('Schnellstart', 'Lernen', 'Fällige Wiederholungen, freies Quiz und direkter Zugang zur Weltkarte.') +
+      app.title('Schnellstart', 'Lernen', 'Fällige Wiederholungen, freies Quiz, Lexikon und Zugang zur Weltkarte.') +
       app.alertHtml() +
       renderQuickSection(app, model) +
+      renderLexiconEntry(app) +
       renderWorldMapEntry(app, model);
   }
 

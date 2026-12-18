@@ -2,6 +2,14 @@
 
 Wichtige Änderungen pro veröffentlichter Axiom-Version. Versionsnummern folgen `MAJOR.MINOR.PATCH`.
 
+## 2.20.0 — 18. Dezember 2026
+
+### Navigation: Einstellungen in der unteren Leiste & Lexikon im Lernen-Tab
+
+- **Untere Navigationsleiste (`.nav`, `game/navigation.js`, `index.html`):** Ersetzt den Tab „Lexikon“ in der unteren Navigationsleiste durch **„Einstellungen“** (Reihenfolge: *Mein Hero* · *Lernen* · *Einstellungen*) für direkten Daumenzugriff auf dem iPhone. Das redundante Zahnrad-Icon im Header entfällt, sodass es keinerlei doppelten Active-State- oder `aria-current`-Konflikt mehr gibt.
+- **Lexikon als kompakter Schnellzugriff im „Lernen“-Tab (`game/learning-world.js`, `index.html`):** Integriert **Lexikon** mit Begriffsanzahl direkt im Lernen-Tab (`data-action="lexicon-open"`). Im Lexikon führt oben ein klarer **„← Lernen“**-Button zurück zum Lernen-Hub; alle bestehenden Zugänge aus Quiz (`Begriff nachlesen`), Story und Weltkarte bleiben vollständig erhalten.
+- Aktualisiert Tests (`tests/navigation.test.cjs`, `tests/audio-manager.test.cjs`, `tests/quiz-persistence.test.cjs`, `tests/learning-packages.test.cjs` u. a.), Appversion (`2.20.0`), Service-Worker-Cache (`axiom-mobile-2026-12-18-v43`), `README.md` und `PROJECT_STATUS.md`.
+
 ## 2.19.0 — 18. Dezember 2026
 
 ### Einstellungen › Datenverwaltung: Klare Untermenü-Struktur & aufgeräumte Import-Ansichten

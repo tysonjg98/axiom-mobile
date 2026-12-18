@@ -83,7 +83,7 @@ test('character name can be edited on Mein Hero and in Settings, persists locall
   assert.equal(stored.rpg.character.name, 'Emmy <Noether>');
 
   // Rename via Settings › Charakter
-  app.click({ action: 'settings-open' });
+  app.click({ tab: 'settings' });
   app.click({ settings: 'character' });
   assert.match(app.markup(), /id="settings-hero-name-input"/);
   assert.equal(app.submit('[data-hero-name-form]', 'Ada'), true);

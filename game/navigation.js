@@ -5,11 +5,11 @@ globalThis.AxiomNavigation = (() => {
   const TABS = Object.freeze([
     Object.freeze({ id: 'hero', label: 'Mein Hero', icon: '✦' }),
     Object.freeze({ id: 'learn', label: 'Lernen', icon: '▷' }),
-    Object.freeze({ id: 'concepts', label: 'Lexikon', icon: '≡' })
+    Object.freeze({ id: 'settings', label: 'Einstellungen', icon: '⚙' })
   ]);
-  // Ansichten innerhalb des Reiters „Lernen“. Quiz, Weltkarte, Geschichten und Bosskampf behalten ihren Zustand,
+  // Ansichten innerhalb des Reiters „Lernen“. Quiz, Weltkarte, Geschichten, Bosskampf und Lexikon behalten ihren Zustand,
   // wenn zwischen den Reitern gewechselt wird.
-  const LEARN_VIEWS = Object.freeze(['hub', 'quiz', 'map', 'story-list', 'story', 'setup', 'battle']);
+  const LEARN_VIEWS = Object.freeze(['hub', 'quiz', 'map', 'story-list', 'story', 'setup', 'battle', 'lexicon']);
   // Einstellungskategorien. Neue Kategorien hier ergänzen und in settingsPage() (index.html) rendern.
   const SETTINGS_CATEGORIES = Object.freeze([
     Object.freeze({ id: 'character', label: 'Charakter', icon: '✦', description: 'Darstellung und Animationen deines Heroes.' }),
@@ -28,9 +28,10 @@ globalThis.AxiomNavigation = (() => {
 
   const tabIds = TABS.map(tab => tab.id);
   const isMainTab = id => tabIds.includes(id);
-  // Frühere Reiter „Heute“ (home) und „Import“ (library) bleiben als Alias gültig.
+  // Frühere Reiter „Heute“ (home), „Lexikon“ (concepts) und „Import“ (library) bleiben als Alias gültig.
   function normalizeTab(id) {
     if (id === 'home') return 'hero';
+    if (id === 'concepts') return 'learn';
     if (id === 'library') return SETTINGS_TAB;
     return isMainTab(id) || id === SETTINGS_TAB ? id : 'hero';
   }
