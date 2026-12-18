@@ -2,6 +2,15 @@
 
 Wichtige Änderungen pro veröffentlichter Axiom-Version. Versionsnummern folgen `MAJOR.MINOR.PATCH`.
 
+## 2.19.0 — 18. Dezember 2026
+
+### Einstellungen › Datenverwaltung: Klare Untermenü-Struktur & aufgeräumte Import-Ansichten
+
+- **Untermenü-Übersicht statt langer Liste (`game/navigation.js`, `index.html`):** **Einstellungen › Datenverwaltung** zeigt nun 5 übersichtliche Menü-Karten mit Pfeil (`Lernpaket importieren`, `Geschichten importieren`, `Installierte Lernpakete`, `Backup & Wiederherstellung`, `Account & Cloud-Sync`) inkl. aktuellem Status bzw. Anzahl. Jede Unteransicht bietet oben einen klaren **„← Datenverwaltung“**-Zurück-Button.
+- **„Lernpaket importieren“ aufgeräumt:** Entfernt den verwirrenden Button „Kapitel-1-Geschichten direkt importieren“. Solange noch keine Lernpakete geladen sind, wird die Auswahl „Ergänzen vs. Ersetzen“ ausgeblendet; bei vorhandenen Paketen erklärt ein kompakter Hinweis in einfacher Sprache den Unterschied beider Modi.
+- **„Geschichten importieren“ als eigene Unteransicht:** Bündelt den Story-JSON-Import, die Liste aller importierten Geschichten und optional ausklappbare Beispielgeschichten sauber in einer eigenen Unterseite.
+- Aktualisiert Tests (`tests/learning-packages.test.cjs`, `tests/navigation.test.cjs`, `tests/chapter1-story-package.test.cjs`, `tests/cloud-sync.test.cjs` u. a.), Appversion (`2.19.0`), Service-Worker-Cache (`axiom-mobile-2026-12-18-v42`), `README.md` und `PROJECT_STATUS.md`.
+
 ## 2.18.1 — 18. Dezember 2026
 
 ### Quiz-RPG-Fenster wieder sticky & sichtbare Vorwärtsbewegung beim Überlegen (alle Level-Stufen)

@@ -269,6 +269,11 @@ test('existing legacy backups normalize cleanly with economy/inventory and Setti
   const app = createApp();
   app.click({ action: 'settings-open' });
   app.click({ settings: 'data' });
+  const homeMarkup = app.markup();
+  assert.match(homeMarkup, /Account &amp; Cloud-Sync/);
+  assert.match(homeMarkup, /Lernpaket importieren/);
+  assert.match(homeMarkup, /Backup &amp; Wiederherstellung/);
+  app.click({ dataView: 'cloud' });
   const markup = app.markup();
   assert.match(markup, /Account &amp; Cloud-Sync/);
   assert.match(markup, /Abgemeldet/);
@@ -277,11 +282,10 @@ test('existing legacy backups normalize cleanly with economy/inventory and Setti
   assert.match(markup, /data-action="cloud-signin"/);
   assert.match(markup, /data-action="cloud-signup"/);
   assert.match(markup, /Erweitert: Eigene Supabase-Verbindung/);
-  assert.match(markup, /Lernpaket importieren/);
-  assert.match(markup, /Backup exportieren/);
+  assert.ok(app.has({ action: 'settings-data-home' }));
 
   const swText = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
-  assert.match(swText, /axiom-mobile-2026-12-18-v41/);
+  assert.match(swText, /axiom-mobile-2026-12-18-v42/);
   assert.match(swText, /\.\/game\/cloud-sync\.js/);
   assert.match(html, /<script src="game\/cloud-sync\.js"><\/script>/);
   assert.ok(fs.existsSync(path.join(root, 'CLOUD_SYNC_SETUP.md')));

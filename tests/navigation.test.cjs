@@ -332,25 +332,63 @@ test('settings toggles keep working and store the values in the existing hero an
   assert.equal(app.get('state.hero.settings.animations'), false);
 });
 
-test('every former Import function is reachable under Settings › Datenverwaltung and the Import tab is gone', () => {
+test('every former Import function is reachable under Settings › Datenverwaltung submenus with back buttons and the Import tab is gone', () => {
   const app = createApp();
   app.click({ action: 'settings-open' });
   app.click({ settings: 'data' });
   assert.equal(app.get('settingsView'), 'data');
-  const markup = app.markup();
-  assert.match(markup, /<h1>Datenverwaltung<\/h1>/);
-  for (const action of ['import', 'story-bundle', 'schema', 'story-import', 'backup', 'restore', 'settings-home']) assert.ok(app.has({ action }), action);
-  assert.ok(app.has({ deletePack: 'algebra-2-4-v1' }), 'Lernpaket löschen');
+  assert.equal(app.get('dataView'), 'home');
+  const homeMarkup = app.markup();
+  assert.match(homeMarkup, /<h1>Datenverwaltung<\/h1>/);
+  for (const sub of ['import', 'stories', 'packages', 'backup', 'cloud']) {
+    assert.ok(app.has({ dataView: sub }), `Untermenü ${sub} vorhanden`);
+  }
+  assert.equal(app.has({ tab: 'library' }), false);
+  assert.ok(app.has({ action: 'settings-home' }));
+
+  // Subview: Lernpaket importieren (ohne verwirrenden Kapitel-1-Direktbutton)
+  app.click({ dataView: 'import' });
+  assert.equal(app.get('dataView'), 'import');
+  let markup = app.markup();
+  assert.ok(app.has({ action: 'settings-data-home' }), 'Zurück-Button in Lernpaket importieren');
+  assert.ok(app.has({ action: 'import' }));
+  assert.ok(app.has({ action: 'schema' }));
+  assert.equal(app.has({ action: 'story-bundle' }), false, 'Kapitel-1-Direktbutton entfernt');
   assert.match(markup, /id="import-mode"/);
   assert.match(markup, /value="replace"/);
-  assert.match(markup, /Importierte Lernpakete/);
+  app.click({ action: 'import' });
+  app.click({ action: 'settings-data-home' });
+  assert.equal(app.get('dataView'), 'home');
+
+  // Subview: Geschichten importieren
+  app.click({ dataView: 'stories' });
+  assert.equal(app.get('dataView'), 'stories');
+  markup = app.markup();
+  assert.ok(app.has({ action: 'settings-data-home' }), 'Zurück-Button in Geschichten importieren');
+  assert.ok(app.has({ action: 'story-import' }));
   assert.match(markup, /Importierte Geschichten/);
-  assert.match(markup, /Lernstand sichern/);
-  assert.match(markup, /Als App installieren/);
   assert.match(markup, /href="\.\/examples\/axiom-story-example\.json"/);
   assert.match(markup, /href="\.\/examples\/algebra-kapitel-1-storypaket\.json"/);
-  assert.equal(app.has({ tab: 'library' }), false);
-  app.click({ action: 'import' });
+  app.click({ action: 'settings-data-home' });
+  assert.equal(app.get('dataView'), 'home');
+
+  // Subview: Installierte Lernpakete
+  app.click({ dataView: 'packages' });
+  assert.equal(app.get('dataView'), 'packages');
+  assert.ok(app.has({ action: 'settings-data-home' }));
+  assert.ok(app.has({ deletePack: 'algebra-2-4-v1' }), 'Lernpaket löschen');
+  assert.ok(app.has({ action: 'backup' }));
+  app.click({ action: 'settings-data-home' });
+
+  // Subview: Backup & Wiederherstellung
+  app.click({ dataView: 'backup' });
+  assert.equal(app.get('dataView'), 'backup');
+  markup = app.markup();
+  assert.ok(app.has({ action: 'settings-data-home' }));
+  assert.ok(app.has({ action: 'backup' }));
+  assert.ok(app.has({ action: 'restore' }));
+  assert.match(markup, /Lernstand sichern/);
+  assert.match(markup, /Als App installieren/);
   app.click({ action: 'restore' });
   assert.equal(app.fileInput.clicks, 2);
   app.click({ action: 'backup' });
@@ -361,19 +399,24 @@ test('importing a package or story from Datenverwaltung keeps the user in Datenv
   const app = createApp();
   app.click({ action: 'settings-open' });
   app.click({ settings: 'data' });
+  app.click({ dataView: 'import' });
   const pack = { format: 'axiom-pack-v1', id: 'nav-test', version: '1.0.0', title: 'Test · Kapitel 9', source: 'Testskript', concepts: [{ id: 'nt1', title: 'Testbegriff', chapter: '9 Test', source: 'S. 1', definition: 'D', intuition: 'I', example: 'E', pitfall: 'P', related: [] }], questions: [{ id: 'ntq', concept: 'nt1', chapter: '9 Test', category: 'Definition', source: 'S. 1', question: 'Frage?', options: ['Ja', 'Nein'], correct: [0], option_notes: ['Richtig', 'Falsch'], explanation: 'Darum.' }] };
   const reviewsBefore = app.get('JSON.stringify(state.reviews)');
   const questionCount = app.get('Object.keys(state.questions).length');
   await app.fileInput.onchange({ target: { files: [{ size: 100, text: async () => JSON.stringify(pack) }], value: '' } });
   assert.equal(app.get('settingsOpen'), true);
   assert.equal(app.get('settingsView'), 'data');
+  assert.equal(app.get('dataView'), 'packages');
   assert.equal(app.get('Object.keys(state.questions).length'), questionCount + 1);
   assert.equal(app.get('JSON.stringify(state.reviews)'), reviewsBefore);
   assert.match(app.markup(), /Paket ergänzt/);
   assert.match(app.markup(), /Test · Kapitel 9/);
+  app.click({ action: 'settings-data-home' });
+  app.click({ dataView: 'import' });
   app.click({ action: 'import' });
   await app.fileInput.onchange({ target: { files: [{ size: 100, text: async () => JSON.stringify(storyExample) }], value: '' } });
   assert.equal(app.get('settingsOpen'), true);
+  assert.equal(app.get('dataView'), 'stories');
   assert.match(app.markup(), /Geschichten importiert: 1 neu/);
   assert.match(app.markup(), /Beispiel: Das Tor des Archivs/);
   app.click({ action: 'story-import' });
@@ -381,6 +424,7 @@ test('importing a package or story from Datenverwaltung keeps the user in Datenv
   await app.fileInput.onchange({ target: { files: [{ size: 100, text: async () => JSON.stringify(storyExample) }], value: '' } });
   assert.equal(app.get('settingsOpen'), true);
   assert.equal(app.get('settingsView'), 'data');
+  assert.equal(app.get('dataView'), 'stories');
   assert.match(app.markup(), /1 unverändert/);
 });
 
@@ -404,6 +448,7 @@ test('deleting a package and restoring a backup are confirmed in Datenverwaltung
   const declined = createApp({ confirmAnswer: false });
   declined.click({ action: 'settings-open' });
   declined.click({ settings: 'data' });
+  declined.click({ dataView: 'packages' });
   const before = dataset(declined);
   declined.click({ deletePack: 'algebra-2-4-v1' });
   assert.equal(declined.confirms().length, 1);
@@ -412,14 +457,17 @@ test('deleting a package and restoring a backup are confirmed in Datenverwaltung
   const accepted = createApp();
   accepted.click({ action: 'settings-open' });
   accepted.click({ settings: 'data' });
+  accepted.click({ dataView: 'packages' });
   accepted.click({ deletePack: 'algebra-2-4-v1' });
   assert.equal(accepted.get('settingsOpen'), true);
   assert.equal(accepted.get('settingsView'), 'data');
+  assert.equal(accepted.get('dataView'), 'packages');
   assert.match(accepted.markup(), /Lernpaket „Algebra · 2\.4 Normalteiler und Isomorphiesätze“ gelöscht/);
   const app = createApp();
   startQuiz(app);
   app.click({ action: 'settings-open' });
   app.click({ settings: 'data' });
+  app.click({ dataView: 'backup' });
   const backup = app.get('JSON.stringify(state)');
   app.click({ action: 'restore' });
   await app.fileInput.onchange({ target: { files: [{ size: backup.length, text: async () => backup }], value: '' } });

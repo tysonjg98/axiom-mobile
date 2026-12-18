@@ -43,7 +43,7 @@ test('app JavaScript, starter data and embedded starter stay in sync', () => {
   new vm.Script(appScript);
   const serviceWorker = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
   new vm.Script(serviceWorker);
-  assert.match(serviceWorker, /axiom-mobile-2026-12-18-v41/);
+  assert.match(serviceWorker, /axiom-mobile-2026-12-18-v42/);
   const embedded = JSON.parse(html.match(/<script id="starter" type="application\/json">([\s\S]*?)<\/script>/)[1]);
   assert.equal(embedded.version, starter.version);
   assert.deepEqual(embedded.concepts.map(x => x.id), starter.concepts.map(x => x.id));
@@ -125,17 +125,30 @@ test('package library renders version, chapter, import date, question count and 
     $: () => ({ onchange: null })
   };
   vm.createContext(context);
-  const libraryFunction = appScript.slice(appScript.indexOf('function settingsData()'), appScript.indexOf('function download('));
+  const libraryFunction = appScript.slice(appScript.indexOf('function settingsData('), appScript.indexOf('function download('));
   vm.runInContext(libraryFunction, context);
-  vm.runInContext('settingsData()', context);
+  vm.runInContext("settingsData('home')", context);
+  assert.match(context.view.innerHTML, /data-data-view="import"/);
+  assert.match(context.view.innerHTML, /data-data-view="stories"/);
+  assert.match(context.view.innerHTML, /data-data-view="packages"/);
+  assert.match(context.view.innerHTML, /data-data-view="backup"/);
+  vm.runInContext("settingsData('packages')", context);
   assert.match(context.view.innerHTML, /Algebra A/);
   assert.match(context.view.innerHTML, /Kapitel 2\.4/);
   assert.match(context.view.innerHTML, /Importiert: 16\. Dez\. 2026/);
   assert.match(context.view.innerHTML, /zuletzt aktualisiert: 16\. Dez\. 2026/);
   assert.match(context.view.innerHTML, /1 Fragen/);
-  assert.match(context.view.innerHTML, /value="replace"/);
   assert.match(context.view.innerHTML, /data-delete-pack="chapter-a"/);
   assert.match(context.view.innerHTML, /Backup exportieren/);
+  assert.match(context.view.innerHTML, /data-action="settings-data-home"/);
+  vm.runInContext("settingsData('import')", context);
+  assert.match(context.view.innerHTML, /value="replace"/);
+  assert.doesNotMatch(context.view.innerHTML, /Kapitel-1-Geschichten direkt importieren/);
+  assert.match(context.view.innerHTML, /data-action="settings-data-home"/);
+  // When no packages are installed, Ergänzen vs. Ersetzen select is hidden
+  context.state.packs = {};
+  vm.runInContext("settingsData('import')", context);
+  assert.doesNotMatch(context.view.innerHTML, /id="import-mode"/, 'ohne bestehende Pakete keine verwirrende Ergänzen/Ersetzen-Auswahl');
 });
 
 test('replacement removes obsolete content but retains reviews and shared or referenced concepts', () => {

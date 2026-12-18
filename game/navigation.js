@@ -18,6 +18,14 @@ globalThis.AxiomNavigation = (() => {
     Object.freeze({ id: 'data', label: 'Datenverwaltung', icon: '▣', description: 'Lernpakete, Geschichten, Import, Backup und Export.' })
   ]);
 
+  const DATA_VIEWS = Object.freeze([
+    Object.freeze({ id: 'import', label: 'Lernpaket importieren', icon: '＋', description: 'Fragen und Begriffe als JSON-Datei hinzufügen.' }),
+    Object.freeze({ id: 'stories', label: 'Geschichten importieren', icon: '✦', description: 'Visuelle Fantasy-Geschichten laden und ansehen.' }),
+    Object.freeze({ id: 'packages', label: 'Installierte Lernpakete', icon: '▣', description: 'Geladene Pakete, Kapitel und Versionen verwalten.' }),
+    Object.freeze({ id: 'backup', label: 'Backup & Wiederherstellung', icon: '⇵', description: 'Lernstand sichern, wiederherstellen und App installieren.' }),
+    Object.freeze({ id: 'cloud', label: 'Account & Cloud-Sync', icon: '☁', description: 'Optionalen Account für iPhone, iPad und PC verwalten.' })
+  ]);
+
   const tabIds = TABS.map(tab => tab.id);
   const isMainTab = id => tabIds.includes(id);
   // Frühere Reiter „Heute“ (home) und „Import“ (library) bleiben als Alias gültig.
@@ -29,6 +37,8 @@ globalThis.AxiomNavigation = (() => {
   const normalizeLearnView = id => (LEARN_VIEWS.includes(id) ? id : 'hub');
   const settingsCategory = id => SETTINGS_CATEGORIES.find(category => category.id === id) || null;
   const normalizeSettingsView = id => (id === 'home' || settingsCategory(id) ? id : 'home');
+  const dataViewItem = id => DATA_VIEWS.find(item => item.id === id) || null;
+  const normalizeDataView = id => (id === 'home' || dataViewItem(id) ? id : 'home');
 
-  return { SETTINGS_TAB, TABS, LEARN_VIEWS, SETTINGS_CATEGORIES, isMainTab, normalizeTab, normalizeLearnView, settingsCategory, normalizeSettingsView };
+  return { SETTINGS_TAB, TABS, LEARN_VIEWS, SETTINGS_CATEGORIES, DATA_VIEWS, isMainTab, normalizeTab, normalizeLearnView, settingsCategory, normalizeSettingsView, dataViewItem, normalizeDataView };
 })();
