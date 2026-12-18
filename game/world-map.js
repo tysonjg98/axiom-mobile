@@ -54,15 +54,78 @@ globalThis.AxiomWorldMap = (() => {
       return { id: courseKey, label: text(course.label), regions };
     });
   }
+  function renderPlaceAccordion(app, place, region, isOpen, concepts) {
+    const progressLabel = place.questionCount ? `${Math.round(place.progress * 100)} % gelernt` : 'Noch keine Fragen';
+    const panelId = `world-place-panel-${place.id}`;
+    const matchingConcepts = Array.isArray(concepts)
+      ? concepts.filter(c => place.chapterNames.includes(c.chapter))
+      : [];
+    const accuracyText = place.tries ? `${Math.round(place.accuracy * 100)} % Trefferquote` : 'Noch nicht geübt';
+    const storyLabel = place.stories.some(story => story.status === 'paused' || story.status === 'reading')
+      ? 'Geschichte fortsetzen'
+      : 'Geschichte' + (place.storyCount ? ` · ${place.storyCount}` : '');
+    const conceptListHtml = matchingConcepts.length
+      ? `<details class="lw-explanations"><summary>Mathematische Erklärungen &amp; Lexikon (${matchingConcepts.length})</summary><div class="lw-concept-list">${matchingConcepts.map(c => `<button class="item lw-concept-item" data-concept="${app.esc(c.id)}"><b>${app.esc(c.title)}</b><small>${app.esc(c.definition.slice(0, 130))}${c.definition.length > 130 ? '…' : ''}</small></button>`).join('')}</div></details>`
+      : '';
+
+    const panelHtml = isOpen
+      ? `<div class="world-place-panel" id="${app.esc(panelId)}" data-station-id="${app.esc(place.id)}">` +
+          `<p class="muted world-place-chapters">${app.esc(place.chapterNames.join(' · '))}</p>` +
+          `<div class="world-place-stats">` +
+            `<span><b>${place.questionCount}</b> verfügbare Fragen</span>` +
+            `<span><b>${place.dueQuestions}</b> fällige Wiederholungen</span>` +
+            `<span><b>${place.tries ? Math.round(place.accuracy * 100) : 0} %</b> Trefferquote</span>` +
+          `</div>` +
+          `<div class="lw-progress-split">` +
+            `<div class="lw-progress-box" data-progress-kind="quiz">` +
+              `<div class="row"><b>Quiz-Lernfortschritt</b><span>${place.attemptedQuestions} / ${place.questionCount}</span></div>` +
+              `<div class="track"><div style="width:${Math.round(place.progress * 100)}%"></div></div>` +
+              `<small>${app.esc(accuracyText)} · Fortschritt aus deinem gespeicherten Lernstand</small>` +
+            `</div>` +
+            `<div class="lw-progress-box" data-progress-kind="story">` +
+              `<div class="row"><b>Story-Fortschritt</b><span>${place.storyCount ? `${place.storyScenesRead} / ${place.storySceneCount} Szenen` : '–'}</span></div>` +
+              `<div class="track lw-story-track"><div style="width:${Math.round(place.storyProgress * 100)}%"></div></div>` +
+              `<small>${place.storyCount ? `${place.completedStories} von ${place.storyCount} Geschichten abgeschlossen · getrennt vom Lernstand` : 'Noch keine Geschichte importiert'}</small>` +
+            `</div>` +
+          `</div>` +
+          `<div class="world-place-actions">` +
+            (place.questionCount ? `<button class="btn" data-action="map-quiz" data-location-id="${app.esc(place.id)}">Kapitelquiz starten</button>` : '') +
+            (place.dueQuestions > 0 ? `<button class="btn secondary" data-action="station-due" data-location-id="${app.esc(place.id)}">Fällige wiederholen (${place.dueQuestions})</button>` : '') +
+            `<button class="btn secondary" data-action="map-story" data-location-id="${app.esc(place.id)}">${app.esc(storyLabel)}</button>` +
+            `<button class="btn secondary" data-action="map-lexicon" data-location-id="${app.esc(place.id)}">${matchingConcepts.length ? `Lexikon (${matchingConcepts.length})` : 'Lexikon'}</button>` +
+            (place.questionCount ? `<button class="btn secondary" data-action="map-boss" data-location-id="${app.esc(place.id)}">Bosskampf</button>` : '') +
+          `</div>` +
+          conceptListHtml +
+        `</div>`
+      : '';
+
+    return `<div class="world-place-accordion ${isOpen ? 'is-open' : ''}" data-map-location-item="${app.esc(place.id)}">` +
+      `<button type="button" class="world-place world-place-toggle ${isOpen ? 'selected' : ''}" data-map-location="${app.esc(place.id)}" aria-expanded="${isOpen}" aria-controls="${app.esc(panelId)}">` +
+        `<span class="world-place-crystal ${place.complete ? 'complete' : place.progress ? 'visited' : ''} ${place.completedStories ? 'story-complete' : ''}" aria-hidden="true"></span>` +
+        `<span class="world-place-copy"><b>${app.esc(place.label)}</b><small>${place.questionCount} Fragen · ${place.dueQuestions} fällig · ${place.storyCount ? `${place.completedStories}/${place.storyCount} Storys · ` : ''}${progressLabel}</small></span>` +
+        `<span class="world-place-chevron" aria-hidden="true">${isOpen ? '⌃' : '⌄'}</span>` +
+      `</button>` +
+      panelHtml +
+    `</div>`;
+  }
+
   function renderPage(app) {
     let courses = build(app.courses, app.questions, app.reviews, app.now, app.stories, app.storyProgress);
+    const alertHtml = typeof app.alertHtml === 'function' ? app.alertHtml() : '';
     if (!courses.length) {
-      app.view.innerHTML = app.title('Weltkarte', 'Noch keine Welt entdeckt', 'Importiere Lernpakete, damit Vorlesungen und Kapitel als Orte erscheinen.') + app.button('Zurück zu Lernen', 'map-home', 'btn secondary');
+      app.view.innerHTML = app.button('← Lernen', 'map-home', 'smallbtn') +
+        `<div style="margin-top:20px">${app.title('Weltkarte', 'Noch keine Welt entdeckt', 'Importiere Lernpakete, damit Vorlesungen und Kapitel als Orte erscheinen.')}</div>` +
+        alertHtml +
+        `<section class="card"><p class="muted">Über Einstellungen › Datenverwaltung kannst du Lernpakete und Geschichten als JSON importieren.</p>${app.button('Zur Datenverwaltung', 'settings-data', 'btn')}</section>` +
+        `<div class="world-map-bottom">${app.button('Zurück zu Lernen', 'map-home', 'btn secondary')}</div>`;
       return;
     }
     let course = courses.find(item => item.id === app.selection.course) || courses[0];
     if (!course.regions.length) {
-      app.view.innerHTML = app.title('Weltkarte', course.label, 'Für diese Vorlesung wurden noch keine Kapitel importiert.') + app.button('Zurück zu Lernen', 'map-home', 'btn secondary');
+      app.view.innerHTML = app.button('← Lernen', 'map-home', 'smallbtn') +
+        `<div style="margin-top:20px">${app.title('Weltkarte', course.label, 'Für diese Vorlesung wurden noch keine Kapitel importiert.')}</div>` +
+        alertHtml +
+        `<div class="world-map-bottom">${app.button('Zurück zu Lernen', 'map-home', 'btn secondary')}</div>`;
       return;
     }
     let region = course.regions.find(item => item.id === app.selection.region) || course.regions[0];
@@ -71,12 +134,59 @@ globalThis.AxiomWorldMap = (() => {
     if (JSON.stringify(app.selection) !== JSON.stringify(nextSelection)) { app.state.rpg.map = nextSelection; app.save(); }
     let nodes = region.locations.map(place => ({ ...place, active: place.id === location?.id }));
     let progressLabel = item => item.questionCount ? `${Math.round(item.progress * 100)} % gelernt` : 'Noch keine Fragen';
-    app.view.innerHTML = app.title('Lernen', 'Weltkarte', 'Erkunde die Vorlesungen, Hauptkapitel und Unterkapitel deiner Lernpakete.') +
+
+    const lw = globalThis.AxiomLearningWorld;
+    const lwModel = lw
+      ? lw.buildModel({
+          worldCourses: courses,
+          concepts: app.concepts || [],
+          questions: app.questions || [],
+          reviews: app.reviews || {},
+          stories: app.stories || [],
+          storyProgress: app.storyProgress || {},
+          battleHistory: app.state?.rpg?.battleHistory || [],
+          battle: app.state?.battle || null,
+          now: app.now,
+          bossesMeta: app.bossesMeta || {}
+        })
+      : null;
+
+    const storyBanner = lwModel?.stories?.resume
+      ? `<button class="btn lw-story-resume" data-story-open="${app.esc(lwModel.stories.resume.id)}">Geschichte fortsetzen · ${app.esc(lwModel.stories.resume.story.title)}</button>`
+      : '';
+
+    const bossId = lw && app.bossesMeta ? lw.bossForDungeon(region.world, region.index, app.bossesMeta) : '';
+    const bossMeta = bossId && app.bossesMeta?.[bossId] ? app.bossesMeta[bossId] : null;
+    const regionBossBar = bossMeta
+      ? `<div class="lw-dungeon-boss-bar"><div><span class="eyebrow">Kapitelboss</span><b>${app.esc(bossMeta.name)}</b><small>${app.esc(bossMeta.title)} · ${region.questionCount} Fragen</small></div><button class="smallbtn" data-action="dungeon-boss" ${region.questionCount ? '' : 'disabled'}>Kapitelboss</button></div>`
+      : '';
+
+    const arenaHtml = lw && lwModel && app.battleDraft && app.battleCourseData && app.battleDraftQuestions && app.bossesMeta && app.combatLevels
+      ? lw.renderArenaSection(app, lwModel)
+      : '';
+
+    const modesHtml = lw && lwModel
+      ? `<section class="card world-modes-card" aria-labelledby="world-modes-heading">` +
+          `<div class="row"><span class="eyebrow">Geschichten &amp; Trainingsmodi</span><span class="chip">${lwModel.stories.count ? `${lwModel.stories.count} ${lwModel.stories.count === 1 ? 'Geschichte' : 'Geschichten'}` : 'Noch keine Story'}</span></div>` +
+          `<h2 id="world-modes-heading">Weitere Spielmodi</h2>` +
+          `<div class="lw-mode-list">${lwModel.trainingModes.map(mode => `<div class="lw-mode-pill ${mode.available ? 'is-active' : 'is-planned'}" data-training-mode="${app.esc(mode.id)}"><b>${app.esc(mode.title)}</b><span>${app.esc(mode.status)}</span><small>${app.esc(mode.description)}</small></div>`).join('')}</div>` +
+          `<div class="lw-dungeon-footer">` +
+            `${app.button('Freies Quiz konfigurieren', 'newquiz', 'btn secondary')}` +
+            `${!lwModel.stories.count ? app.button('Geschichten in Datenverwaltung importieren', 'settings-data', 'btn secondary') : ''}` +
+          `</div>` +
+        `</section>`
+      : '';
+
+    app.view.innerHTML = app.button('← Lernen', 'map-home', 'smallbtn') +
+      `<div style="margin-top:20px">${app.title('Lernen', 'Weltkarte', 'Erkunde Vorlesungen, einklappbare Kapitel, Geschichten und die Bossarena.')}</div>` +
+      alertHtml +
       `<section class="card world-map-controls"><label for="map-course">Vorlesung</label><select id="map-course">${courses.map(item => `<option value="${app.esc(item.id)}" ${item.id === course.id ? 'selected' : ''}>${app.esc(item.label)}</option>`).join('')}</select><p class="muted">Alle importierten Lernorte sind frei zugänglich. Dein Lernfortschritt verändert ihre Darstellung, aber sperrt keine Inhalte.</p></section>` +
       `<section class="card world-map-scene"><div class="world-map-heading"><div><span class="eyebrow">${app.esc(course.label)}</span><h2>${app.esc(region.label)}</h2><p class="muted">${app.esc(region.chapterLabel)} · ${region.questionCount} Fragen · ${region.dueQuestions} fällig</p></div><span class="world-map-progress">${progressLabel(region)}</span></div><canvas id="world-map-canvas" width="320" height="180" aria-label="Pixel-Art-Weltkarte der Region ${app.esc(region.label)} mit ${nodes.length} Orten"></canvas><div class="world-map-legend"><span><i class="waypoint-new"></i>Entdeckt</span><span><i class="waypoint-lit"></i>Gelernt</span><span><i class="waypoint-done"></i>Gefestigt</span></div></section>` +
-      `<section class="card world-regions"><h2>Hauptkapitel</h2><div class="world-region-list">${course.regions.map(item => `<button class="world-region ${item.id === region.id ? 'selected' : ''}" data-map-region="${app.esc(item.id)}"><span class="world-region-dot ${item.progress ? 'visited' : ''} ${item.complete ? 'complete' : ''}"></span><span class="world-region-copy"><b>${app.esc(item.label)}</b><small>${app.esc(item.chapterLabel)} · ${item.questionCount} Fragen · ${progressLabel(item)}</small></span><span class="world-region-count">${item.locations.length}</span></button>`).join('')}</div></section>` +
-      (location ? `<section class="card world-place-detail"><button class="smallbtn" data-action="map-back">← Zurück zu Orten</button><span class="eyebrow">${app.esc(region.label)} · Ort</span><h2>${app.esc(location.label)}</h2><p class="muted">${app.esc(location.chapterNames.join(' · '))}</p><div class="world-place-stats"><span><b>${location.questionCount}</b> verfügbare Fragen</span><span><b>${location.dueQuestions}</b> fällige Wiederholungen</span><span><b>${location.tries ? Math.round(location.accuracy * 100) : 0} %</b> Trefferquote</span></div><div class="track"><div style="width:${Math.round(location.progress * 100)}%"></div></div><p class="muted">${location.attemptedQuestions} von ${location.questionCount} Fragen bearbeitet · Fortschritt aus deinem gespeicherten Lernstand</p>${location.storyCount ? `<div class="story-map-progress"><div class="row"><b>Storyfortschritt</b><span>${location.storyScenesRead} / ${location.storySceneCount} Szenen</span></div><div class="track"><div style="width:${Math.round(location.storyProgress * 100)}%"></div></div></div>` : ''}<div class="world-place-actions">${app.button(location.stories.some(story => story.status === 'paused' || story.status === 'reading') ? 'Geschichte fortsetzen' : 'Geschichte' + (location.storyCount ? ` · ${location.storyCount}` : ''), 'map-story', 'btn')}${app.button('Lexikon', 'map-lexicon', 'btn secondary')}${app.button('Training', 'map-quiz', 'btn secondary')}${location.questionCount ? app.button('Bosskampf', 'map-boss', 'btn secondary') : ''}</div><p class="muted">${location.storyCount ? `${location.completedStories} von ${location.storyCount} Geschichten abgeschlossen · ${location.storyScenesRead} von ${location.storySceneCount} Szenen gelesen` : 'Noch keine Geschichte importiert'}</p></section>` : '') +
-      `<section class="card world-places"><div class="row"><h2>Orte in dieser Region</h2><span class="muted">${nodes.length}</span></div><div class="world-place-list">${nodes.map(place => `<button class="world-place ${place.id === location?.id ? 'selected' : ''}" data-map-location="${app.esc(place.id)}"><span class="world-place-crystal ${place.complete ? 'complete' : place.progress ? 'visited' : ''} ${place.completedStories ? 'story-complete' : ''}"></span><span class="world-place-copy"><b>${app.esc(place.label)}</b><small>${app.esc(place.chapterNames.join(' · '))} · ${place.questionCount} Fragen · ${place.storyCount ? `${place.completedStories}/${place.storyCount} Storys · ${place.storyScenesRead}/${place.storySceneCount} Szenen` : 'keine Story'} · ${progressLabel(place)}</small></span><span class="world-place-progress">${progressLabel(place)}${place.storyCount ? ` · ${place.completedStories}/${place.storyCount} Story` : ''}</span></button>`).join('') || '<p class="muted">Dieses Kapitel enthält keine Unterkapitel.</p>'}</div></section><div class="world-map-bottom">${app.button('Zurück zu Lernen', 'map-home', 'btn secondary')}</div>`;
+      `<section class="card world-regions"><h2>Hauptkapitel</h2><div class="world-region-list">${course.regions.map(item => `<button class="world-region ${item.id === region.id ? 'selected' : ''}" data-map-region="${app.esc(item.id)}"><span class="world-region-dot ${item.progress ? 'visited' : ''} ${item.complete ? 'complete' : ''}"></span><span class="world-region-copy"><b>${app.esc(item.label)}</b><small>${app.esc(item.chapterLabel)} · ${item.questionCount} Fragen · ${progressLabel(item)}</small></span><span class="world-region-count">${item.locations.length}</span></button>`).join('')}</div>${regionBossBar}${storyBanner}</section>` +
+      `<section class="card world-places"><div class="row"><h2>Kapitel in dieser Region</h2><span class="muted">${nodes.length}</span></div><p class="muted world-places-hint">Tippe ein Kapitel an, um Fortschritt, Direktstart-Quiz, Geschichte, Lexikon und Bosskampf ein- oder auszuklappen.</p><div class="world-place-list world-place-accordion-list">${nodes.map(place => renderPlaceAccordion(app, place, region, place.id === location?.id, app.concepts)).join('') || '<p class="muted">Dieses Kapitel enthält keine Unterkapitel.</p>'}</div></section>` +
+      arenaHtml +
+      modesHtml +
+      `<div class="world-map-bottom">${app.button('Zurück zu Lernen', 'map-home', 'btn secondary')}</div>`;
     app.$('#map-course').onchange = event => {
       let selected = courses.find(item => item.id === event.target.value);
       if (selected) app.select({ course: selected.id, region: selected.regions[0]?.id || '', location: '' });

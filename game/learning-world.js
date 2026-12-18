@@ -212,169 +212,10 @@ globalThis.AxiomLearningWorld = (() => {
     };
   }
 
-  function renderDungeonSection(app, model) {
-    const courses = model.courses;
-    if (!courses.length) {
-      return {
-        html: `<section class="card lw-dungeon-section" aria-labelledby="lw-dungeon-heading">` +
-          `<span class="eyebrow">1 · Dungeon – Kapitel lernen</span>` +
-          `<h2 id="lw-dungeon-heading">Noch keine Kapitel geladen</h2>` +
-          `<p class="muted">Importiere ein Lernpaket unter Einstellungen › Datenverwaltung, damit Vorlesungen, Dungeons und Stationen erscheinen.</p>` +
-          `${app.button('Zur Datenverwaltung', 'settings-data', 'btn')}` +
-        `</section>`,
-        canvasOptions: null
-      };
-    }
-
-    const selection = app.state.rpg.map || {};
-    const course = courses.find(item => item.id === selection.course) || courses[0];
-    const dungeon = course.dungeons.find(item => item.id === selection.region) || course.dungeons[0] || null;
-    const station = dungeon ? (dungeon.stations.find(item => item.id === selection.location) || dungeon.stations[0] || null) : null;
-    const nextSelection = { course: course.id, region: dungeon?.id || '', location: station?.id || '' };
-    if (JSON.stringify(selection) !== JSON.stringify(nextSelection)) {
-      app.state.rpg.map = nextSelection;
-      app.save();
-    }
-
-    if (!dungeon) {
-      return {
-        html: `<section class="card lw-dungeon-section" aria-labelledby="lw-dungeon-heading">` +
-          `<span class="eyebrow">1 · Dungeon – Kapitel lernen</span>` +
-          `<h2 id="lw-dungeon-heading">${app.esc(course.label)}</h2>` +
-          `<p class="muted">Für diese Vorlesung wurden noch keine Kapitel importiert.</p>` +
-          `${app.button('Weltkarte öffnen', 'world-map', 'btn secondary')}` +
-        `</section>`,
-        canvasOptions: null
-      };
-    }
-
-    // Waypoints on the Dungeon canvas reflect ONLY quiz learning progress, never story reading progress.
-    const mapNodes = dungeon.stations.map(item => ({
-      progress: item.quizProgress.ratio,
-      complete: item.quizProgress.mastered,
-      active: item.id === station?.id
-    }));
-
-    const storyBanner = model.stories.resume
-      ? `<button class="btn lw-story-resume" data-story-open="${app.esc(model.stories.resume.id)}">Geschichte fortsetzen · ${app.esc(model.stories.resume.story.title)}</button>`
-      : '';
-
-    const storyOverviewNote = model.stories.count
-      ? `${model.stories.count} ${model.stories.count === 1 ? 'Geschichte' : 'Geschichten'} importiert`
-      : 'Noch keine Geschichte importiert';
-
-    const quizPct = Math.round(dungeon.quizProgress.ratio * 100);
-    const storyPct = Math.round(dungeon.storyProgress.ratio * 100);
-    const dungeonSub = dungeon.name !== dungeon.chapterLabel
-      ? (dungeon.name === dungeon.environment ? dungeon.chapterLabel : `${dungeon.chapterLabel} · ${dungeon.environment}`)
-      : dungeon.environment;
-
-    const dungeonTabs = course.dungeons.map(item => {
-      const qPct = Math.round(item.quizProgress.ratio * 100);
-      const storyTag = item.storyProgress.count ? ` · Story ${item.storyProgress.completed}/${item.storyProgress.count}` : '';
-      return `<button class="lw-dungeon-tab ${item.id === dungeon.id ? 'selected' : ''}" data-map-region="${app.esc(item.id)}" aria-pressed="${item.id === dungeon.id}">` +
-        `<span class="world-region-dot ${item.quizProgress.ratio > 0 ? 'visited' : ''} ${item.quizProgress.mastered ? 'complete' : ''}"></span>` +
-        `<span class="lw-dungeon-tab-copy"><b>${app.esc(item.name)}</b><small>${app.esc(item.environment)} · Quiz ${qPct} %${storyTag}</small></span>` +
-        `<span class="lw-dungeon-tab-count">${item.stations.length}</span>` +
-      `</button>`;
-    }).join('');
-
-    const stationRows = dungeon.stations.map((item, idx) => {
-      const qPct = Math.round(item.quizProgress.ratio * 100);
-      const storyInfo = item.storyProgress.count
-        ? `Story ${item.storyProgress.scenesRead}/${item.storyProgress.sceneCount} Szenen`
-        : 'Keine Story';
-      return `<button class="lw-station-row ${item.id === station?.id ? 'selected' : ''}" data-map-location="${app.esc(item.id)}" aria-pressed="${item.id === station?.id}">` +
-        `<span class="lw-station-index" aria-hidden="true">${idx + 1}</span>` +
-        `<span class="lw-station-copy"><b>${app.esc(item.label)}</b><small>Quiz: ${item.quizProgress.attempted}/${item.quizProgress.total} (${qPct} %) · ${item.quizProgress.due} fällig · ${storyInfo}</small></span>` +
-        `<span class="world-place-crystal ${item.quizProgress.mastered ? 'complete' : item.quizProgress.ratio > 0 ? 'visited' : ''} ${item.storyProgress.completed > 0 ? 'story-complete' : ''}" aria-hidden="true"></span>` +
-      `</button>`;
-    }).join('');
-
-    let stationDetailHtml = '';
-    if (station) {
-      const sq = station.quizProgress;
-      const ss = station.storyProgress;
-      const accuracyText = sq.tries ? `${Math.round(sq.accuracy * 100)} % Trefferquote` : 'Noch nicht geübt';
-      const conceptListHtml = station.concepts.length
-        ? `<details class="lw-explanations"><summary>Mathematische Erklärungen &amp; Lexikon (${station.conceptCount})</summary><div class="lw-concept-list">${station.concepts.map(c => `<button class="item lw-concept-item" data-concept="${app.esc(c.id)}"><b>${app.esc(c.title)}</b><small>${app.esc(c.definition.slice(0, 130))}${c.definition.length > 130 ? '…' : ''}</small></button>`).join('')}</div></details>`
-        : '';
-
-      const storyActionBtn = ss.count
-        ? app.button(ss.hasInProgress ? 'Geschichte fortsetzen' : `Fantasy-Geschichte · ${ss.count}`, 'map-story', 'btn secondary')
-        : app.button('Geschichte importieren', 'map-story', 'btn secondary');
-
-      stationDetailHtml =
-        `<div class="lw-station-detail" data-station-id="${app.esc(station.id)}">` +
-          `<div class="row"><span class="eyebrow">Aktive Station</span><span class="chip">${sq.due} fällig</span></div>` +
-          `<h3>${app.esc(station.label)}</h3>` +
-          `<div class="lw-progress-split">` +
-            `<div class="lw-progress-box" data-progress-kind="quiz">` +
-              `<div class="row"><b>Quiz-Lernfortschritt</b><span>${sq.attempted} / ${sq.total}</span></div>` +
-              `<div class="track"><div style="width:${Math.round(sq.ratio * 100)}%"></div></div>` +
-              `<small>${app.esc(accuracyText)} · ${sq.due} bereit</small>` +
-            `</div>` +
-            `<div class="lw-progress-box" data-progress-kind="story">` +
-              `<div class="row"><b>Story-Fortschritt</b><span>${ss.count ? `${ss.scenesRead} / ${ss.sceneCount} Szenen` : '–'}</span></div>` +
-              `<div class="track lw-story-track"><div style="width:${Math.round(ss.ratio * 100)}%"></div></div>` +
-              `<small>${ss.count ? `${ss.completed} / ${ss.count} abgeschlossen · getrennt vom Lernstand` : 'Noch keine Geschichte importiert'}</small>` +
-            `</div>` +
-          `</div>` +
-          `<div class="lw-station-actions">` +
-            `${sq.total ? app.button('Kapitelquiz starten', 'station-quiz', 'btn') : ''}` +
-            `${sq.due > 0 ? app.button(`Fällige wiederholen (${sq.due})`, 'station-due', 'btn secondary') : ''}` +
-            `${storyActionBtn}` +
-            `${app.button(`Lexikon (${station.conceptCount})`, 'map-lexicon', 'btn secondary')}` +
-          `</div>` +
-          conceptListHtml +
-        `</div>`;
-    }
-
-    const html =
-      `<section class="card lw-dungeon-section" aria-labelledby="lw-dungeon-heading">` +
-        `<div class="lw-dungeon-stage">` +
-          `<div class="lw-dungeon-banner">` +
-            `<div><span class="eyebrow lw-eyebrow-light">1 · Dungeon – Kapitel lernen</span><h2 id="lw-dungeon-heading">${app.esc(dungeon.name)}</h2><p class="lw-stage-sub">${app.esc(dungeonSub)} · ${app.esc(course.label)}</p></div>` +
-            `<span class="world-map-progress">Quiz ${quizPct} %</span>` +
-          `</div>` +
-          `<canvas id="learning-dungeon-canvas" width="320" height="180" aria-label="Pixel-Art-Dungeon ${app.esc(dungeon.name)} in ${app.esc(dungeon.environment)} mit ${dungeon.stations.length} Stationen"></canvas>` +
-          `<div class="lw-dungeon-metrics">` +
-            `<span><b>Quiz-Fortschritt:</b> ${dungeon.quizProgress.attempted}/${dungeon.quizProgress.total} (${quizPct} %)</span>` +
-            `<span><b>Geschichten:</b> ${dungeon.storyProgress.count ? `${storyOverviewNote} · ${dungeon.storyProgress.scenesRead}/${dungeon.storyProgress.sceneCount} Szenen (${storyPct} %)` : storyOverviewNote}</span>` +
-          `</div>` +
-        `</div>` +
-        `<div class="lw-dungeon-body">` +
-          `<div class="lw-course-row">` +
-            `<label for="learning-course">Vorlesung</label>` +
-            `<select id="learning-course" data-learning-select="course">${courses.map(item => `<option value="${app.esc(item.id)}" ${item.id === course.id ? 'selected' : ''}>${app.esc(item.label)}</option>`).join('')}</select>` +
-          `</div>` +
-          `<div class="lw-dungeon-boss-bar">` +
-            `<div><span class="eyebrow">Kapitelboss</span><b>${app.esc(dungeon.boss.name)}</b><small>${app.esc(dungeon.boss.title)} · ${dungeon.quizProgress.total} Fragen</small></div>` +
-            `<button class="smallbtn" data-action="dungeon-boss" ${dungeon.quizProgress.total ? '' : 'disabled'}>Kapitelboss</button>` +
-          `</div>` +
-          storyBanner +
-          `<div class="lw-subhead"><h3>Dungeons (Hauptkapitel)</h3><span class="muted">${course.dungeons.length}</span></div>` +
-          `<div class="lw-dungeon-list">${dungeonTabs}</div>` +
-          `<div class="lw-subhead"><h3>Stationen (Unterkapitel)</h3><span class="muted">${dungeon.stations.length}</span></div>` +
-          `<div class="lw-station-list">${stationRows}</div>` +
-          stationDetailHtml +
-          `<div class="lw-dungeon-footer">` +
-            `${app.button('Weltkarte öffnen', 'world-map', 'btn secondary')}` +
-            `${!model.stories.count ? app.button('Geschichten in Datenverwaltung importieren', 'settings-data', 'btn secondary') : ''}` +
-          `</div>` +
-          `<p class="muted lw-access-note">Alle Kapitel, Stationen, Quizze und Erklärungen sind jederzeit frei zugänglich. Story- und Quiz-Fortschritt werden getrennt gewertet.</p>` +
-        `</div>` +
-      `</section>`;
-
-    return {
-      html,
-      canvasOptions: { scene: 'map', world: dungeon.world, mapNodes, level: app.level || 1, stage: app.stage || 0, animate: app.animations }
-    };
-  }
-
   function renderArenaSection(app, model) {
     const battleCourses = app.battleCourses || [];
     const draft = app.battleDraft;
+    if (!draft) return '';
     if (!battleCourses.some(c => c.label === draft.course)) draft.course = battleCourses[0]?.label || '';
     const courseData = app.battleCourseData(draft.course);
     const chapterValue = draft.chapters === null ? '__all__' : (draft.chapters.length === 1 ? draft.chapters[0] : '__custom__');
@@ -396,7 +237,7 @@ globalThis.AxiomLearningWorld = (() => {
       : `<p class="muted lw-arena-empty">Noch keine abgeschlossenen Kampfergebnisse gespeichert.</p>`;
 
     return `<section class="card lw-arena-section" aria-labelledby="lw-arena-heading">` +
-      `<div class="row"><span class="eyebrow">2 · Bossarena</span><span class="chip">${availableCount} Fragen</span></div>` +
+      `<div class="row"><span class="eyebrow">Bossarena</span><span class="chip">${availableCount} Fragen</span></div>` +
       `<h2 id="lw-arena-heading">Bosskampf</h2>` +
       `<p class="muted">Wähle Vorlesung, Kapitel, Boss und Schwierigkeit. Nach jeder Runde erscheinen alle Antworterklärungen.</p>` +
       (activeBattle ? `<div class="lw-active-banner"><b>Ein Bosskampf ist pausiert.</b>${app.button('Bosskampf fortsetzen', 'battle-open', 'btn')}</div>` : '') +
@@ -414,29 +255,72 @@ globalThis.AxiomLearningWorld = (() => {
     `</section>`;
   }
 
-  function renderTrainingSection(app, model) {
+  function renderQuickSection(app, model) {
     const { totalQuestions, dueAll, dueReviews, weakCount } = model.training;
     const activeQuiz = app.state.activeQuiz;
+    const activeBattle = app.state.battle && app.state.battle.status !== 'complete' ? app.state.battle : null;
+    const resumeStory = model.stories.resume;
     const canRepeat = !activeQuiz && !!app.state.lastQuizSelection;
-    const dueLabel = dueReviews > 0 ? `Fällige Wiederholungen (${dueReviews} fällig · ${dueAll} bereit)` : `Fällige & neue Fragen (${dueAll})`;
+    const dueLabel = dueReviews > 0
+      ? `Fällige Wiederholungen starten (${dueReviews} fällig · ${dueAll} bereit)`
+      : `Fällige Wiederholungen starten (${dueAll})`;
 
-    return `<section class="card lw-training-section" aria-labelledby="lw-training-heading">` +
-      `<div class="row"><span class="eyebrow">3 · Freies Training</span><span class="chip">${totalQuestions} Fragen</span></div>` +
-      `<h2 id="lw-training-heading">Quiz &amp; gezieltes Üben</h2>` +
-      `<p class="muted">Lerne direkt per Quiz – unabhängig von Bosskämpfen oder Geschichten.</p>` +
-      (activeQuiz ? `<div class="lw-active-banner"><b>Ein Quiz ist gespeichert.</b>${app.button('Quiz fortsetzen', 'resume', 'btn')}</div>` : '') +
+    const activeBanners = [
+      activeQuiz
+        ? `<div class="lw-active-banner"><b>Ein Quiz läuft bereits.</b>${app.button('Laufendes Quiz fortsetzen', 'resume', 'btn')}</div>`
+        : '',
+      activeBattle
+        ? `<div class="lw-active-banner"><b>Ein Bosskampf ist pausiert.</b>${app.button('Bosskampf fortsetzen', 'battle-open', 'btn secondary')}</div>`
+        : '',
+      resumeStory
+        ? `<div class="lw-active-banner"><b>Eine Geschichte ist pausiert.</b><button class="btn secondary" data-story-open="${app.esc(resumeStory.id)}">Geschichte fortsetzen · ${app.esc(resumeStory.story.title)}</button></div>`
+        : ''
+    ].filter(Boolean).join('');
+
+    if (!totalQuestions) {
+      return `<section class="card lw-quick-section" aria-labelledby="lw-quick-heading">` +
+        `<div class="row"><span class="eyebrow">Schnellzugriff</span><span class="chip">0 Fragen</span></div>` +
+        `<h2 id="lw-quick-heading">Noch keine Fragen geladen</h2>` +
+        `<p class="muted">Importiere zuerst ein Lernpaket als JSON-Datei, um Wiederholungen oder ein freies Quiz zu starten.</p>` +
+        activeBanners +
+        `${app.button('Lernpaket in Datenverwaltung importieren', 'settings-data', 'btn')}` +
+      `</section>`;
+    }
+
+    const extraActions = [
+      weakCount > 0 ? `<button class="btn secondary" data-action="quick-weak">Falsch beantwortete (${weakCount})</button>` : '',
+      canRepeat ? app.button('Letzte Runde wiederholen', 'repeat', 'btn secondary') : ''
+    ].filter(Boolean).join('');
+
+    return `<section class="card lw-quick-section" aria-labelledby="lw-quick-heading">` +
+      `<div class="row"><span class="eyebrow">Schnellzugriff</span><span class="chip">${dueAll} bereit · ${totalQuestions} gesamt</span></div>` +
+      `<h2 id="lw-quick-heading">Direkt loslernen</h2>` +
+      `<p class="muted">Starte fällige Wiederholungen direkt oder stelle dir ein freies Quiz zusammen.</p>` +
+      activeBanners +
       `<div class="lw-training-shortcuts">` +
         `<button class="btn ${activeQuiz ? 'secondary' : ''}" data-action="quick-due" ${dueAll ? '' : 'disabled'}>${app.esc(dueLabel)}</button>` +
-        `<button class="btn secondary" data-action="quick-weak" ${weakCount ? '' : 'disabled'}>Falsch beantwortete (${weakCount})</button>` +
+        `${app.button('Freies Quiz', 'newquiz', 'btn secondary')}` +
       `</div>` +
-      `<div class="lw-training-actions">` +
-        `${app.button('Neues Quiz', 'newquiz', 'btn secondary')}` +
-        (canRepeat ? app.button('Letzte Runde wiederholen', 'repeat', 'btn secondary') : '') +
-      `</div>` +
-      `<div class="lw-mode-prep" data-training-mode-slot="adventure">` +
-        `<div class="row"><span class="eyebrow">Trainingsmodus</span><span class="chip">Klassisch aktiv</span></div>` +
-        `<div class="lw-mode-list">${model.trainingModes.map(mode => `<div class="lw-mode-pill ${mode.available ? 'is-active' : 'is-planned'}" data-training-mode="${app.esc(mode.id)}"><b>${app.esc(mode.title)}</b><span>${app.esc(mode.status)}</span><small>${app.esc(mode.description)}</small></div>`).join('')}</div>` +
-      `</div>` +
+      (extraActions ? `<div class="lw-training-actions">${extraActions}</div>` : '') +
+    `</section>`;
+  }
+
+  function renderWorldMapEntry(app, model) {
+    const courseCount = model.courses.length;
+    const chapterCount = model.courses.reduce((sum, c) => sum + c.dungeons.reduce((dSum, d) => dSum + d.stations.length, 0), 0);
+    const storyInfo = model.stories.count
+      ? `${model.stories.count} ${model.stories.count === 1 ? 'Geschichte' : 'Geschichten'}`
+      : 'Noch keine Geschichte importiert';
+    const summaryParts = [];
+    if (courseCount) summaryParts.push(`${courseCount} ${courseCount === 1 ? 'Vorlesung' : 'Vorlesungen'}`);
+    if (chapterCount) summaryParts.push(`${chapterCount} Kapitel`);
+    summaryParts.push(storyInfo);
+
+    return `<section class="card world-map-entry lw-world-entry" aria-labelledby="lw-world-heading">` +
+      `<div class="row"><span class="eyebrow">Weltkarte &amp; Spielmodi</span><span class="chip">${app.esc(summaryParts.join(' · '))}</span></div>` +
+      `<h2 id="lw-world-heading">Kapitel, Storys &amp; Bosskämpfe</h2>` +
+      `<p class="muted">Öffne die Weltkarte für Kurs- und Kapitelübersichten, Direktstart einzelner Kapitelquizze, Geschichten und die Bossarena.</p>` +
+      `${app.button('Weltkarte öffnen', 'world-map', 'btn secondary')}` +
     `</section>`;
   }
 
@@ -454,20 +338,11 @@ globalThis.AxiomLearningWorld = (() => {
       bossesMeta: app.bossesMeta
     });
 
-    const dungeon = renderDungeonSection(app, model);
-    const arenaHtml = renderArenaSection(app, model);
-    const trainingHtml = renderTrainingSection(app, model);
-
     app.view.innerHTML =
-      app.title('Zentrale Lernwelt', 'Lernen', 'Kapitel-Dungeons, Bossarena und freies Quiz-Training an einem Ort.') +
+      app.title('Schnellstart', 'Lernen', 'Fällige Wiederholungen, freies Quiz und direkter Zugang zur Weltkarte.') +
       app.alertHtml() +
-      dungeon.html +
-      arenaHtml +
-      trainingHtml;
-
-    if (dungeon.canvasOptions) {
-      app.mount(app.$('#learning-dungeon-canvas'), dungeon.canvasOptions);
-    }
+      renderQuickSection(app, model) +
+      renderWorldMapEntry(app, model);
   }
 
   return {
@@ -480,6 +355,7 @@ globalThis.AxiomLearningWorld = (() => {
     quizStatsForChapters,
     recentBattles,
     buildModel,
+    renderArenaSection,
     renderPage
   };
 })();

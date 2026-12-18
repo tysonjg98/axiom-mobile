@@ -111,6 +111,7 @@ test('character name appears in boss fights and in story dialogue lines for the 
 
   // Boss fight shows custom Hero name in HP bar, arena aria-label and completion summary
   app.click({ tab: 'learn' });
+  app.click({ action: 'world-map' });
   app.click({ action: 'battle-setup' });
   app.click({ action: 'battle-start' });
   const battleMarkup = app.markup();

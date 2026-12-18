@@ -82,9 +82,9 @@ test('navigation, opt-out controls, offline visuals and backup integration are p
   assert.match(html, /Bosskampf konfigurieren/);
   assert.match(html, /battle-arena-canvas/);
   assert.match(html, /clean\.hero=validHero\(b\.hero\)/);
-  assert.match(html, /VERSION 2\.16\.0/);
+  assert.match(html, /VERSION 2\.17\.0/);
   const sw = fs.readFileSync(path.join(__dirname, '..', 'sw.js'), 'utf8');
-  assert.match(sw, /axiom-mobile-2026-12-18-v38/);
+  assert.match(sw, /axiom-mobile-2026-12-18-v39/);
 });
 
 test('Hero page renders the pixel character, XP progress, skills and the former Heute overview', () => {
@@ -100,6 +100,8 @@ test('Hero page renders the pixel character, XP progress, skills and the former 
   assert.doesNotMatch(markup, /audio-test/);
   assert.doesNotMatch(markup, /data-hero-setting/, 'display controls are centralized in Settings');
   app.click({ tab: 'learn' });
+  assert.match(app.markup(), /Weltkarte öffnen/);
+  app.click({ action: 'world-map' });
   assert.match(app.markup(), /Bosskampf/);
   assert.match(app.markup(), /data-action="battle-setup"/);
 });

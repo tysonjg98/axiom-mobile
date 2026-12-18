@@ -41,6 +41,7 @@ function startQuiz(app) {
 
 function startBattle(app) {
   app.click({ tab: 'learn' });
+  app.click({ action: 'world-map' });
   app.click({ action: 'battle-setup' });
   app.click({ action: 'battle-start' });
   app.click({ action: 'battle-round' });
@@ -103,7 +104,7 @@ test('the app opens on Mein Hero and Mein Hero contains every former Heute funct
   assert.ok(app.has({ action: 'start' }), 'Kapitel aus Mein Hero öffnet die Quizkonfiguration');
 });
 
-test('Lernen is a hub for quiz, world map, stories and boss fights, and its back links return to it', () => {
+test('Lernen is a compact quick-access hub and World Map hosts chapters, stories and boss fights with working back links', () => {
   const app = createApp();
   app.click({ tab: 'learn' });
   assert.equal(app.get('tab'), 'learn');
@@ -111,8 +112,7 @@ test('Lernen is a hub for quiz, world map, stories and boss fights, and its back
   assert.deepEqual(app.activeNavTabs(), ['learn']);
   const markup = app.markup();
   assert.match(markup, /<h1>Lernen<\/h1>/);
-  for (const action of ['newquiz', 'world-map', 'battle-setup', 'settings-data']) assert.ok(app.has({ action }), action);
-  assert.match(markup, /Geschichten/);
+  for (const action of ['quick-due', 'newquiz', 'world-map']) assert.ok(app.has({ action }), action);
   assert.match(markup, /Noch keine Geschichte importiert/);
   app.click({ action: 'newquiz' });
   assert.ok(app.has({ action: 'start' }));
@@ -121,8 +121,11 @@ test('Lernen is a hub for quiz, world map, stories and boss fights, and its back
   app.click({ action: 'world-map' });
   assert.equal(app.get('learnView'), 'map');
   assert.deepEqual(app.activeNavTabs(), ['learn'], 'die Weltkarte gehört zum Reiter Lernen');
+  assert.ok(app.has({ action: 'battle-setup' }), 'Bosskampf liegt in der Weltkarte');
+  assert.ok(app.has({ action: 'settings-data' }), 'Story-Import-Hinweis liegt in der Weltkarte');
   app.click({ action: 'map-home' });
   assert.equal(app.get('learnView'), 'hub');
+  app.click({ action: 'world-map' });
   app.click({ action: 'battle-setup' });
   assert.equal(app.get('learnView'), 'setup');
   assert.ok(app.has({ action: 'battle-start' }));
@@ -244,7 +247,7 @@ test('stories pause when leaving Lernen, resume on return and stay reachable fro
   const app = createApp();
   withStory(app);
   app.click({ tab: 'learn' });
-  assert.match(app.markup(), /1 Geschichte importiert/);
+  assert.match(app.markup(), /1 Geschichte/);
   const id = openStoryReader(app);
   assert.equal(app.get('learnView'), 'story');
   assert.equal(app.get(`state.rpg.storyProgress['${id}'].status`), 'reading');

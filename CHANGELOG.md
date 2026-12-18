@@ -2,6 +2,17 @@
 
 Wichtige Änderungen pro veröffentlichter Axiom-Version. Versionsnummern folgen `MAJOR.MINOR.PATCH`.
 
+## 2.17.0 — 18. Dezember 2026
+
+### Kompakter Lernen-Tab, mitscrollendes RPG-Fenster, Weltkarte mit Accordion-Kapiteln & Direktstart
+
+- **Leerer Erststart & `localStorage`-Fallback gehärtet:** Leere, Whitespace- oder literale `"null"`/`"undefined"`-Einträge im `localStorage` starten zuverlässig mit einem sauberen leeren Zustand (ohne Auto-Import des Startpakets und ohne Fehlermeldungsbanner) und zeigen auf `Mein Hero` den direkten Upload-Button **„Lade hier die JSON-Datei hoch“**.
+- **Tab „Lernen“ kompakt ohne Dopplungen (`game/learning-world.js`):** Reduziert den Lernen-Tab auf kompakte Schnellzugriffe (**Fällige Wiederholungen starten**, **Freies Quiz**, ggf. **Laufendes Quiz fortsetzen** / **Bosskampf fortsetzen** / **Geschichte fortsetzen** sowie **Falsch beantwortete**) plus einen klaren Einstieg zur **Weltkarte** – ohne doppelte Dungeon- oder Bossarena-Ansicht.
+- **Mitscrollendes RPG-Fenster im Quiz (`index.html`):** Entfernt `position: sticky` (`.quiz-hero-stage.is-sticky`), sodass die Hero-Szene im Quiz auf dem iPhone natürlich mit dem Seiteninhalt mitscrollt.
+- **Weltkarte als Zentrale für vertiefende & spielerische Modi (`game/world-map.js`):** Verlegt Kurs-/Regionen-/Kapitel-Übersichten, mathematische Erklärungen, Geschichten, Trainingsmodi und die vollständige Bossarena (inkl. Kampfergebnissen) gebündelt in die Weltkarte. Die Kapitel-Orte auf der Weltkarte sind nun barrierefrei ein- und ausklappbar (Accordion/Toggle mit `aria-expanded`/`aria-controls`) und trennen Quiz- und Story-Fortschritt weiterhin strikt.
+- **Direktstart beim Kapitelquiz (`index.html`):** Ein Klick auf **„Kapitelquiz starten“** (oder **„Fällige wiederholen“**) bei einem Kapitel auf der Weltkarte sowie **„Fällige Wiederholungen starten“** im Lernen-Tab startet das Quiz direkt ohne Umweg über den Quiz-Konfigurationsbildschirm (inkl. Vorlesungs-Scoping bei überlappenden Kapitelnummern und Schutzabfrage bei bereits laufendem Quiz).
+- Aktualisiert Tests (`tests/learning-world.test.cjs`, `tests/world-map.test.cjs`, `tests/navigation.test.cjs`, `tests/hero-sprites.test.cjs`, `tests/learning-packages.test.cjs` u. a.), Appversion (`2.17.0`), Service-Worker-Cache (`axiom-mobile-2026-12-18-v39`), `README.md` und `PROJECT_STATUS.md`.
+
 ## 2.16.0 — 18. Dezember 2026
 
 ### Vorkonfigurierter Standard-Cloud-Sync (Supabase)

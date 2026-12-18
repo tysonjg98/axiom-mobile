@@ -43,7 +43,7 @@ test('app JavaScript, starter data and embedded starter stay in sync', () => {
   new vm.Script(appScript);
   const serviceWorker = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
   new vm.Script(serviceWorker);
-  assert.match(serviceWorker, /axiom-mobile-2026-12-18-v38/);
+  assert.match(serviceWorker, /axiom-mobile-2026-12-18-v39/);
   const embedded = JSON.parse(html.match(/<script id="starter" type="application\/json">([\s\S]*?)<\/script>/)[1]);
   assert.equal(embedded.version, starter.version);
   assert.deepEqual(embedded.concepts.map(x => x.id), starter.concepts.map(x => x.id));
@@ -336,4 +336,14 @@ test('empty localStorage starts without auto-importing starter, shows upload CTA
   const afterMarkup = app.markup();
   assert.doesNotMatch(afterMarkup, /Lade hier die JSON-Datei hoch/, 'Upload-Button verschwindet nach erfolgreichem Import');
   assert.match(afterMarkup, /Abenteuer fortsetzen/, 'normaler Lern-Einstieg erscheint nach dem Upload');
+});
+
+test('blank or literal null/undefined localStorage values fall back cleanly to an empty first start without starter auto-import', () => {
+  for (const raw of ['', '   ', 'null', 'undefined']) {
+    const app = createApp({ withStarter: false, settle: false, storage: { 'axiom-mobile-v1': raw } });
+    assert.equal(app.get('allQ().length'), 0);
+    assert.equal(app.get('Object.keys(state.packs).length'), 0);
+    assert.equal(app.get('notice'), '', `kein Fehlermeldungsbanner für localStorage=${JSON.stringify(raw)}`);
+    assert.match(app.markup(), /Lade hier die JSON-Datei hoch/);
+  }
 });

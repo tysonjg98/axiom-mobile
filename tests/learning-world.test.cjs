@@ -23,21 +23,19 @@ function rpgStateApi() {
   return context.AxiomRpgState;
 }
 
-test('Lernen renders the three sections in exact order: Dungeon, Bossarena, Freies Training', () => {
+test('Lernen renders compact quick-access controls without duplicating the World Map or Bossarena', () => {
   const app = createApp();
   app.click({ tab: 'learn' });
   const markup = app.markup();
-  const idxDungeon = markup.indexOf('lw-dungeon-section');
-  const idxArena = markup.indexOf('lw-arena-section');
-  const idxTraining = markup.indexOf('lw-training-section');
-  assert.ok(idxDungeon > 0 && idxArena > idxDungeon && idxTraining > idxArena, 'Reihenfolge: Dungeon → Bossarena → Freies Training');
-  assert.match(markup, /1 · Dungeon – Kapitel lernen/);
-  assert.match(markup, /2 · Bossarena/);
-  assert.match(markup, /3 · Freies Training/);
-  assert.match(markup, /id="learning-dungeon-canvas"/);
-  assert.match(markup, /data-training-mode-slot="adventure"/);
-  assert.match(markup, /Klassisches Quiz/);
-  assert.match(markup, /Adventure Mode/);
+  assert.match(markup, /lw-quick-section/);
+  assert.match(markup, /Fällige Wiederholungen starten/);
+  assert.match(markup, /Freies Quiz/);
+  assert.match(markup, /Weltkarte öffnen/);
+  assert.ok(app.has({ action: 'quick-due' }));
+  assert.ok(app.has({ action: 'newquiz' }));
+  assert.ok(app.has({ action: 'world-map' }));
+  assert.doesNotMatch(markup, /id="learning-dungeon-canvas"/, 'keine doppelte Dungeon-/Weltkarten-Ansicht im Lernen-Tab');
+  assert.doesNotMatch(markup, /lw-arena-section/, 'Bossarena lebt in der Weltkarte, nicht doppelt im Lernen-Tab');
   assert.match(fs.readFileSync(path.join(root, 'sw.js'), 'utf8'), /\.\/game\/learning-world\.js/);
   assert.match(html, /<script src="game\/learning-world\.js"><\/script>/);
 });
@@ -119,52 +117,82 @@ test('story progress and quiz learning progress remain strictly separated (readi
   assert.equal(station.quizProgress.ratio, 0, 'Quiz-Lernfortschritt bleibt 0 % trotz abgeschlossener Geschichte');
   assert.equal(station.quizProgress.mastered, false, 'keine mathematische Beherrschung allein aus Geschichten');
 
-  // Verify the rendered UI also displays separate Quiz and Story progress boxes
+  // Verify the rendered World Map accordion also displays separate Quiz and Story progress boxes
   const app = createApp();
   app.context.__story = storyExample;
   app.run("state.stories=AxiomStorySystem.importDocument(__story,state.stories).stories;AxiomStoryController.visit(state,'algebra-normalteiler-gate-example','gate');AxiomStoryController.complete(state,'algebra-normalteiler-gate-example');save(state,true)");
   app.click({ tab: 'learn' });
+  app.click({ action: 'world-map' });
+  const place = app.buttons().find(button => button.dataset.mapLocation);
+  app.click({ mapLocation: place.dataset.mapLocation });
   const markup = app.markup();
   assert.match(markup, /data-progress-kind="quiz"[\s\S]*?0 \/ 16[\s\S]*?Noch nicht geübt/);
-  assert.match(markup, /data-progress-kind="story"[\s\S]*?1 \/ 1 abgeschlossen/);
+  assert.match(markup, /data-progress-kind="story"[\s\S]*?1 von 1 Geschichten abgeschlossen/);
   assert.match(markup, /getrennt vom Lernstand/);
 });
 
-test('station provides explanations, lexicon, chapter quiz, due reviews, stories and dungeon boss access', () => {
+test('World Map chapters are collapsible accordions and Kapitelquiz starten launches the quiz directly without configurator', () => {
   const app = createApp();
   app.click({ tab: 'learn' });
+  app.click({ action: 'world-map' });
+
+  // Chapter accordion starts collapsed
+  const place = app.buttons().find(button => button.dataset.mapLocation);
+  assert.ok(place, 'Kapitel-Accordion-Button vorhanden');
+  assert.equal(place.attrs['aria-expanded'], 'false', 'Kapitel startet eingeklappt');
+  assert.equal(app.has({ action: 'map-quiz' }), false, 'eingeklapptes Kapitel verbirgt Aktionen');
+
+  // Expand chapter accordion
+  app.click({ mapLocation: place.dataset.mapLocation });
+  const expanded = app.buttons().find(button => button.dataset.mapLocation === place.dataset.mapLocation);
+  assert.equal(expanded.attrs['aria-expanded'], 'true', 'Kapitel lässt sich ausklappen');
   const markup = app.markup();
   assert.match(markup, /Mathematische Erklärungen &amp; Lexikon \(10\)/);
   assert.ok(app.has({ concept: 'normal' }), 'direkter Zugriff auf mathematische Begriffserklärung');
-  assert.ok(app.has({ action: 'station-quiz' }));
+  assert.ok(app.has({ action: 'map-quiz' }));
   assert.ok(app.has({ action: 'station-due' }));
   assert.ok(app.has({ action: 'map-lexicon' }));
   assert.ok(app.has({ action: 'map-story' }));
+  assert.ok(app.has({ action: 'map-boss' }));
   assert.ok(app.has({ action: 'dungeon-boss' }));
 
-  // Open chapter boss directly from Dungeon
+  // Collapse chapter accordion again
+  app.click({ mapLocation: place.dataset.mapLocation });
+  const collapsed = app.buttons().find(button => button.dataset.mapLocation === place.dataset.mapLocation);
+  assert.equal(collapsed.attrs['aria-expanded'], 'false', 'Kapitel lässt sich wieder einklappen');
+  assert.equal(app.has({ action: 'map-quiz' }), false);
+
+  // Re-expand and verify dungeon boss access
+  app.click({ mapLocation: place.dataset.mapLocation });
   app.click({ action: 'dungeon-boss' });
   assert.equal(app.get('tab'), 'learn');
   assert.equal(app.get('learnView'), 'setup');
   assert.equal(app.get('battleDraft.boss'), 'frostwarden');
   assert.deepEqual(Array.from(app.get('battleDraft.chapters')), ['2.4 Normalteiler und Isomorphiesätze']);
 
-  // Open station chapter quiz
+  // Direct start via "Kapitelquiz starten" -> starts quiz immediately, NO quiz configurator
   app.click({ action: 'learn-hub' });
-  app.click({ action: 'station-quiz' });
+  app.click({ action: 'world-map' });
+  app.click({ action: 'map-quiz' });
   assert.equal(app.get('learnView'), 'quiz');
+  assert.equal(app.get('showQuizConfig'), false, 'kein Umweg über den Quiz-Konfigurationsbildschirm');
+  assert.ok(app.get('!!session'), 'Kapitelquiz wurde direkt gestartet');
+  assert.equal(app.get('session.status'), 'active');
   assert.equal(app.get('selection.mode'), 'all');
-  assert.deepEqual(Array.from(app.get('selection.chapters')), ['2.4 Normalteiler und Isomorphiesätze']);
+  assert.match(app.markup(), /data-action="submit"/, 'erste Quizfrage wird direkt angezeigt');
 
-  // Open station due reviews
-  app.click({ action: 'learn-hub' });
+  // End quiz cleanly and test direct start for chapter due reviews
+  app.click({ action: 'pause' });
+  app.run('state.activeQuiz=null;session=null;save();render();');
+  app.click({ action: 'world-map' });
   app.click({ action: 'station-due' });
   assert.equal(app.get('learnView'), 'quiz');
+  assert.equal(app.get('showQuizConfig'), false);
+  assert.ok(app.get('!!session'));
   assert.equal(app.get('selection.mode'), 'due');
-  assert.deepEqual(Array.from(app.get('selection.chapters')), ['2.4 Normalteiler und Isomorphiesätze']);
 });
 
-test('Bossarena selects lecture, chapter, boss and difficulty, records completed battle results and stays backup-compatible', () => {
+test('Bossarena inside World Map selects lecture, chapter, boss and difficulty, records completed battle results and stays backup-compatible', () => {
   const rpg = rpgStateApi();
   const base = rpg.empty(100);
   const b = { id: 'b-1', outcome: 'hero', heroHp: 85, heroMaxHp: 100, bossHp: 0, bossMaxHp: 150, config: { boss: 'mothscribe', difficulty: 'hard', course: 'Algebra', chapters: ['2.4 Normalteiler'] } };
@@ -178,9 +206,10 @@ test('Bossarena selects lecture, chapter, boss and difficulty, records completed
   delete legacy.battleHistory;
   assert.deepEqual(Array.from(rpg.normalize(legacy, 400).battleHistory), []);
 
-  // End-to-end Bossarena interaction in app
+  // End-to-end Bossarena interaction inside World Map
   const app = createApp();
   app.click({ tab: 'learn' });
+  app.click({ action: 'world-map' });
   assert.match(app.markup(), /Noch keine abgeschlossenen Kampfergebnisse/);
   app.change({ arenaSelect: 'boss' }, 'mothscribe');
   app.change({ arenaSelect: 'difficulty' }, 'hard');
@@ -189,7 +218,7 @@ test('Bossarena selects lecture, chapter, boss and difficulty, records completed
   assert.equal(app.get('battleDraft.difficulty'), 'hard');
   assert.deepEqual(Array.from(app.get('battleDraft.chapters')), ['2.4 Normalteiler und Isomorphiesätze']);
 
-  // Start battle from Bossarena, finish it as victory, and verify result appears in Bossarena
+  // Start battle from Bossarena, finish it as victory, and verify result appears in World Map Bossarena
   app.click({ action: 'battle-start' });
   assert.equal(app.get('learnView'), 'battle');
   app.run("state.battle.status='review';state.battle.outcome='hero';state.battle.bossHp=0;render()");
@@ -198,13 +227,14 @@ test('Bossarena selects lecture, chapter, boss and difficulty, records completed
   assert.equal(app.get('state.rpg.battleHistory.length'), 1);
   app.click({ action: 'battle-leave' });
   assert.equal(app.get('learnView'), 'hub');
+  app.click({ action: 'world-map' });
   const arenaMarkup = app.markup();
   assert.match(arenaMarkup, /Bisherige Kampfergebnisse/);
   assert.match(arenaMarkup, /1 Siege · 1 Kämpfe/);
   assert.match(arenaMarkup, /Sieg · Mottenarchivarin/);
 });
 
-test('Freies Training offers quick access to due reviews, weak questions and classic quiz without stories or boss fights', () => {
+test('Lernen quick-actions launch due reviews and weak questions directly and offer Freies Quiz configurator', () => {
   const app = createApp();
   app.run("state.reviews.n01={tries:2,correct:0,streak:0,due:Date.now()-1000};save(state,true)");
   app.click({ tab: 'learn' });
@@ -216,14 +246,17 @@ test('Freies Training offers quick access to due reviews, weak questions and cla
 
   app.click({ action: 'quick-due' });
   assert.equal(app.get('learnView'), 'quiz');
+  assert.equal(app.get('showQuizConfig'), false, 'Fällige Wiederholungen starten direkt');
+  assert.ok(app.get('!!session'));
   assert.equal(app.get('selection.mode'), 'due');
   assert.equal(app.get('selection.chapters'), null);
 
-  app.click({ action: 'learn-hub' });
+  app.click({ action: 'pause' });
+  app.run('state.activeQuiz=null;session=null;save();render();');
   app.click({ action: 'quick-weak' });
   assert.equal(app.get('learnView'), 'quiz');
+  assert.equal(app.get('showQuizConfig'), false);
   assert.equal(app.get('selection.mode'), 'weak');
-  app.click({ action: 'start' });
   assert.equal(app.get('session.ids.length'), 1);
   assert.equal(app.get('session.ids[0]'), 'n01');
 });

@@ -92,19 +92,20 @@ test('map view renders chapter routes and selected place actions from the genera
   app.selection = state.rpg.map;
   world.renderPage(app);
   assert.match(view.innerHTML, /Geschichte fortsetzen/);
-  assert.match(view.innerHTML, /data-action="map-lexicon">Lexikon/);
-  assert.match(view.innerHTML, /data-action="map-quiz">Training/);
-  assert.match(view.innerHTML, /data-action="map-boss">Bosskampf/);
+  assert.match(view.innerHTML, /data-action="map-lexicon"[^>]*>Lexikon/);
+  assert.match(view.innerHTML, /data-action="map-quiz"[^>]*>Kapitelquiz starten/);
+  assert.match(view.innerHTML, /data-action="map-boss"[^>]*>Bosskampf/);
+  assert.match(view.innerHTML, /aria-expanded="true"/);
 });
 
 test('map view exposes actions for the existing learning systems and local assets', () => {
   const learningWorld = fs.readFileSync(path.join(root, 'game', 'learning-world.js'), 'utf8');
   assert.match(learningWorld, /Weltkarte öffnen/);
   assert.match(html, /AxiomWorldMap\.renderPage/);
-  assert.match(html, /openMapLocation\('quiz'\)/);
-  assert.match(html, /openMapLocation\('lexicon'\)/);
-  assert.match(html, /openMapLocation\('boss'\)/);
-  assert.match(html, /openMapLocation\('story'\)/);
+  assert.match(html, /openMapLocation\('quiz'/);
+  assert.match(html, /openMapLocation\('lexicon'/);
+  assert.match(html, /openMapLocation\('boss'/);
+  assert.match(html, /openMapLocation\('story'/);
   assert.match(fs.readFileSync(path.join(root, 'game', 'world-map.js'), 'utf8'), /Alle importierten Lernorte sind frei zugänglich/);
   const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
   for (const asset of ['./game/rpg-state.js', './game/world-map.js', './game/story-system.js', './game/story-ui.js', './game/story-controller.js']) assert.ok(sw.includes(asset));
