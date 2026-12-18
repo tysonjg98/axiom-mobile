@@ -12,7 +12,7 @@ const appHtml = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 function api() {
   const context = {};
   vm.createContext(context);
-  for (const file of ['pixel-assets.js', 'pixel-renderer.js', 'story-system.js', 'story-ui.js']) {
+  for (const file of ['audio-manager.js', 'pixel-assets.js', 'pixel-renderer.js', 'story-system.js', 'story-ui.js']) {
     vm.runInContext(fs.readFileSync(path.join(root, 'game', file), 'utf8'), context, { filename: file });
   }
   return { system: context.AxiomStorySystem, ui: context.AxiomStoryUI, game: context.AxiomPixelGame, assets: context.AxiomPixelAssets };
@@ -28,7 +28,7 @@ test('chapter 1 is a normal-import story-only package assigned to subsections 1.
   assert.match(appHtml, /href="\.\/examples\/algebra-kapitel-1-storypaket\.json"/, 'chapter 1 example story package remains downloadable in Geschichten importieren');
   assert.doesNotMatch(appHtml, /Kapitel-1-Geschichten direkt importieren/, 'verwirrender Direkt-Import-Button im Lernpaket-Bereich entfernt');
   const serviceWorker = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
-  assert.match(serviceWorker, /axiom-mobile-2026-12-18-v47/);
+  assert.match(serviceWorker, /axiom-mobile-2026-12-19-v48/);
   assert.match(serviceWorker, /\.\/game\/file-reader\.js/);
   assert.match(serviceWorker, /\.\/examples\/algebra-kapitel-1-storypaket\.json/);
   assert.equal(system.isStoryDocument(document), true);

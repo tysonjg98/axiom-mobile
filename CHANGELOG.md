@@ -2,6 +2,15 @@
 
 Wichtige Änderungen pro veröffentlichter Axiom-Version. Versionsnummern folgen `MAJOR.MINOR.PATCH`.
 
+## 2.25.0 — 19. Dezember 2026
+
+### Magische Fantasy-Überarbeitung: Algebra Kapitel 1 (Storypaket v1.1.0)
+
+- **Durchgehender Fantasy-Handlungsbogen (`examples/algebra-kapitel-1-storypaket.json`):** Überarbeitet alle drei Kapitel-1-Geschichten (`1.1 Konstruierbarkeit mit Zirkel und Lineal`, `1.2 Algebraische Körpererweiterungen`, `1.3 Einfache Körpererweiterungen`, 24 Szenen, 11 Verständnisfragen) mit magischen Artefakten (Silberzirkel von Solis, Makelloses Lineal von Vael, Schale der Stille), wiederkehrender Gegenspielerin (**Vexira, die Mottenarchivarin**), dem **Kupferkoloss** am Schmelztiegel, dem tragischen **Würfelwächter** und spürbarer Heldenentwicklung von den Ruinen von Aurelia bis zum Pass ins Kristallgebirge.
+- **Saubere Trennung von Abenteuer und Grimoire:** Atmosphärische, spannungsgeladene `narratorText`- und `dialogues`-Texte ohne Vorlesungssprache bei vollständig erhaltenen klausurrelevanten Inhalten in `mathematicalExplanation`, `formulas`, `application`, `source`, `lexiconRefs` und `quizRefs` – ergänzt um kuratierte `grimoireEntries` für zentrale Sätze (u. a. Quadratwurzeltürme, Gradformel/Zweierpotenzen, Minimalpolynom, Quadratur des Kreises, `K[X]/(f)`, Irreduzibilität, Kronecker, Unmöglichkeit der Würfelverdopplung) sowie lokale Szenen-`audio`-Cues.
+- **Abwärtskompatible Versionierung & Updates:** Erhöht Paket- und Story-Versionen auf `1.1.0` bei unveränderten stabilen Story-, Szenen- und Fragen-IDs, sodass bestehende Spielstände und Fortschritte nahtlos erhalten bleiben.
+- Aktualisiert Tests (`tests/chapter1-story-package.test.cjs` u. a.), Appversion (`2.25.0`), Service-Worker-Cache (`axiom-mobile-2026-12-19-v48`), `README.md` und `PROJECT_STATUS.md`.
+
 ## 2.24.0 — 19. Dezember 2026
 
 ### Grimoire (Buch der mathematischen Magie) & Story-Verknüpfung
