@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
+const { createApp } = require('./support/app-harness.cjs');
 
 const root = path.resolve(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
@@ -42,7 +43,7 @@ test('app JavaScript, starter data and embedded starter stay in sync', () => {
   new vm.Script(appScript);
   const serviceWorker = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
   new vm.Script(serviceWorker);
-  assert.match(serviceWorker, /axiom-mobile-2026-12-18-v35/);
+  assert.match(serviceWorker, /axiom-mobile-2026-12-18-v36/);
   const embedded = JSON.parse(html.match(/<script id="starter" type="application\/json">([\s\S]*?)<\/script>/)[1]);
   assert.equal(embedded.version, starter.version);
   assert.deepEqual(embedded.concepts.map(x => x.id), starter.concepts.map(x => x.id));
@@ -307,4 +308,32 @@ test('active boss fight snapshots pause on restore and keep its answer and revie
   assert.equal(restored.battle.heroHp, 88);
   assert.equal(restored.battle.bossHp, 132);
   assert.equal(restored.battle.reviewSnapshots.qa.tries, 2);
+});
+
+test('empty localStorage starts without auto-importing starter, shows upload CTA on Mein Hero, and switches to normal learning entry after JSON upload', async () => {
+  const app = createApp({ withStarter: false, settle: false });
+  assert.equal(app.get('allQ().length'), 0, 'keine Fragen beim leeren Erststart');
+  assert.equal(app.get('Object.keys(state.packs).length'), 0, 'kein Startpaket automatisch importiert');
+
+  const initialMarkup = app.markup();
+  assert.match(initialMarkup, /Lade hier die JSON-Datei hoch/, 'Import-Button auf Mein Hero sichtbar');
+  assert.equal(app.has({ action: 'hero-import' }), true);
+  assert.doesNotMatch(initialMarkup, /Abenteuer fortsetzen/);
+
+  // Clicking the upload CTA directly opens the JSON file picker
+  app.click({ action: 'hero-import' });
+  assert.equal(app.fileInput.clicks, 1);
+
+  // Simulating uploading a JSON learning package via #file.onchange
+  const samplePack = pack('upload-pack', '1.0.0', [concept('term-u1', '1.1 Einführung')], [question('qu1', 'term-u1', 'Was ist ein Körper?', '1.1 Einführung')]);
+  const fakeFile = { size: 512, text: async () => JSON.stringify(samplePack) };
+  await app.fileInput.onchange({ target: { files: [fakeFile], value: 'upload.json' } });
+
+  assert.equal(app.get('allQ().length'), 1, 'Frage aus hochgeladener JSON-Datei wurde importiert');
+  assert.equal(app.get('settingsOpen'), false, 'nach Direkt-Upload bleibt man auf Mein Hero');
+  assert.equal(app.visibleTab(), 'hero');
+
+  const afterMarkup = app.markup();
+  assert.doesNotMatch(afterMarkup, /Lade hier die JSON-Datei hoch/, 'Upload-Button verschwindet nach erfolgreichem Import');
+  assert.match(afterMarkup, /Abenteuer fortsetzen/, 'normaler Lern-Einstieg erscheint nach dem Upload');
 });

@@ -201,10 +201,11 @@ test('Abenteuer fortsetzen resumes an in-progress story, due repetitions, or the
   assert.equal(mastered.stats.accuracy, 100);
   assert.equal(mastered.stats.dueReviews, 0);
 
-  // 5. Empty state -> import prompt
+  // 5. Empty state -> direct JSON upload prompt
   const empty = api.resolveAdventure({ reviews: {}, rpg: {}, stories: {} }, { questions: [], concepts: [], chapters: [] });
   assert.equal(empty.adventure.kind, 'empty');
-  assert.equal(empty.adventure.action, 'settings-data');
+  assert.equal(empty.adventure.action, 'hero-import');
+  assert.equal(empty.adventure.ctaLabel, 'Lade hier die JSON-Datei hoch');
 });
 
 test('pixel renderer supports future external sprite sheets and falls back cleanly to built-in hero art', () => {

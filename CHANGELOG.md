@@ -2,6 +2,14 @@
 
 Wichtige Änderungen pro veröffentlichter Axiom-Version. Versionsnummern folgen `MAJOR.MINOR.PATCH`.
 
+## 2.15.3 — 18. Dezember 2026
+
+### Leerer Erststart ohne Auto-Startpaket & direkter JSON-Upload-Button
+
+- Startet bei leerem `localStorage` nun ohne automatischen Import des eingebetteten Startpakets (`questions.length === 0`).
+- Zeigt im leeren Zustand auf dem Startscreen (`Mein Hero`, `game/hero-home.js`) den prominenten Button **„Lade hier die JSON-Datei hoch“** (`data-action="hero-import"`), der direkt den Datei-Dialog für den JSON-Import öffnet. Nach dem Hochladen eines Lernpakets mit Fragen bleibt die Ansicht direkt auf `Mein Hero`, der Upload-Button verschwindet und der reguläre Lern-Einstieg (**„Abenteuer fortsetzen“**) erscheint.
+- Aktualisiert den Service-Worker-Cache (`sw.js`) auf `axiom-mobile-2026-12-18-v36`, damit bestehende Installationen das geänderte `index.html` und `game/hero-home.js` zuverlässig neu laden, ergänzt einen automatisierten Test in `tests/learning-packages.test.cjs` und hebt die Appversion auf `2.15.3`.
+
 ## 2.15.2 — 18. Dezember 2026
 
 ### Bugfix: Vorlesungen im Quiz-Konfigurator sauber getrennt

@@ -26,7 +26,7 @@ function parseButtons(markup) {
   return buttons;
 }
 
-function createApp({ confirmAnswer = true, storage = {}, settle = true } = {}) {
+function createApp({ confirmAnswer = true, storage = {}, settle = true, withStarter = true } = {}) {
   const chrome = html.slice(html.indexOf('<header>'), html.indexOf('<input id="file"'));
   const view = { innerHTML: '' };
   const listeners = {};
@@ -81,9 +81,13 @@ function createApp({ confirmAnswer = true, storage = {}, settle = true } = {}) {
   }
   vm.runInContext(html.match(/<script>\s*([\s\S]*?)<\/script>/)[1], context, { filename: 'index.html' });
 
-  // Der allererste Start speichert das Startpaket aktuell vor der Initialisierung von HERO_STAGE_LEVELS (siehe PROJECT_STATUS.md).
-  // Für Navigationstests wird der normale, bereits gespeicherte Zustand hergestellt.
-  if (settle) vm.runInContext('save(state,true);render()', context);
+  // Bestehende Navigationstests erwarten ein geladenes Beispielpaket, sofern kein leerer Start (withStarter: false)
+  // oder ein eigener localStorage-Stand übergeben wurde.
+  if (withStarter && !('axiom-mobile-v1' in store)) {
+    vm.runInContext('if(!own(state.packs,starter.id))save(importPack(starter).next,true,{skipSync:true});render()', context);
+  } else if (settle) {
+    vm.runInContext('save(state,true);render()', context);
+  }
 
   const app = {
     context, view, navButtons, store, files, fileInput,

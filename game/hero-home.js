@@ -179,12 +179,12 @@ globalThis.AxiomHeroHome = (() => {
     } else {
       adventure = {
         kind: 'empty',
-        action: 'settings-data',
-        ctaLabel: 'Lernpaket importieren',
+        action: 'hero-import',
+        ctaLabel: 'Lade hier die JSON-Datei hoch',
         eyebrow: 'Aktuelles Lernziel · Einstieg',
         title: 'Noch keine Fragen geladen',
-        detail: 'Importiere ein Lernpaket unter Einstellungen › Datenverwaltung.',
-        goalLabel: 'Lernpaket importieren'
+        detail: 'Lade eine JSON-Lernpaketdatei hoch, um direkt mit Fragen, Kapiteln und Lexikon zu starten.',
+        goalLabel: 'JSON-Lernpaket hochladen'
       };
     }
 
