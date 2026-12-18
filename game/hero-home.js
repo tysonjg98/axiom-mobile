@@ -244,9 +244,12 @@ globalThis.AxiomHeroHome = (() => {
       `</section>`;
     };
 
+    const coinBadgeHtml = api?.COIN_ASSET
+      ? `<img class="hero-coin-img" src="${app.esc(api.COIN_ASSET)}" width="16" height="16" alt="" aria-hidden="true" decoding="async">`
+      : '🪙 ';
     app.view.innerHTML =
       app.button('← Zurück zu Mein Hero', 'hero-shop-close', 'smallbtn') +
-      `<div style="margin-top:20px" class="row"><div><div class="eyebrow">Mein Hero</div><h1>Abenteurer-Shop</h1></div><span class="chip hero-gold-chip" data-gold="${gold}">🪙 ${gold} Münzen</span></div>` +
+      `<div style="margin-top:20px" class="row"><div><div class="eyebrow">Mein Hero</div><h1>Abenteurer-Shop</h1></div><span class="chip hero-gold-chip" data-gold="${gold}">${coinBadgeHtml}${gold} Münzen</span></div>` +
       `<p class="muted">Verdiene Münzen über Tages-Quests und schalte Waffen-Skins, Titel oder Bosskampf-Tränke frei. Lerninhalte bleiben immer frei zugänglich.</p>` +
       app.alertHtml() +
       renderGroup('weapon', 'Waffen-Skins', 'Wechsle das Aussehen deiner Klinge direkt auf Mein Hero.') +
@@ -317,9 +320,13 @@ globalThis.AxiomHeroHome = (() => {
         `</div>`
       : '';
 
+    const coinImgHtml = rpgApi?.COIN_ASSET
+      ? `<img class="hero-coin-img" src="${app.esc(rpgApi.COIN_ASSET)}" width="16" height="16" alt="" aria-hidden="true" decoding="async">`
+      : '🪙 ';
+
     const questsHtml = rpgApi
       ? `<section class="card hero-compact-card hero-quests-card" aria-labelledby="hero-quests-heading">` +
-          `<div class="row"><h2 id="hero-quests-heading">Tages-Quests</h2><span class="chip hero-gold-chip" data-gold="${gold}">🪙 ${gold} Münzen</span></div>` +
+          `<div class="row"><h2 id="hero-quests-heading">Tages-Quests</h2><span class="chip hero-gold-chip" data-gold="${gold}">${coinImgHtml}${gold} Münzen</span></div>` +
           `<div class="hero-quest-list">${daily.quests.map(q => {
             const rightAction = q.claimable
               ? `<button class="smallbtn hero-quest-claim" data-claim-quest="${app.esc(q.id)}">+${q.rewardGold} 🪙 einsammeln</button>`
@@ -336,7 +343,7 @@ globalThis.AxiomHeroHome = (() => {
 
     const shopEntryHtml = rpgApi
       ? `<section class="card hero-compact-card hero-shop-entry" aria-labelledby="hero-shop-heading">` +
-          `<div class="row"><h2 id="hero-shop-heading">Abenteurer-Shop</h2><span class="chip hero-gold-chip">🪙 ${gold} Münzen</span></div>` +
+          `<div class="row"><h2 id="hero-shop-heading">Abenteurer-Shop</h2><span class="chip hero-gold-chip">${coinImgHtml}${gold} Münzen</span></div>` +
           `<p class="muted hero-section-sub">Waffen-Skins, Titel und Bosskampf-Tränke für deine gesammelten Münzen.</p>` +
           `<button class="btn secondary" data-action="hero-shop-open">Shop öffnen (${weapons.length} ${weapons.length === 1 ? 'Skin' : 'Skins'} freigeschaltet)</button>` +
         `</section>`
@@ -347,8 +354,12 @@ globalThis.AxiomHeroHome = (() => {
         `<div class="row"><h2 id="hero-trophies-heading">Trophäen-Regal</h2><span class="chip">${unlockedCount} / ${achievements.length}</span></div>` +
         `<div class="hero-trophy-grid">${achievements.map(item => {
           const icon = rpgApi ? rpgApi.trophyIcon(item.id) : (item.unlocked ? '✦' : '◇');
+          const asset = rpgApi && typeof rpgApi.trophyAsset === 'function' ? rpgApi.trophyAsset(item.id) : '';
+          const visual = asset
+            ? `<img class="hero-trophy-img" src="${app.esc(asset)}" width="32" height="32" alt="" decoding="async">`
+            : app.esc(icon);
           return `<div class="hero-trophy-item ${item.unlocked ? 'unlocked' : ''}" data-trophy-id="${app.esc(item.id)}">` +
-            `<span class="hero-trophy-icon" aria-hidden="true">${app.esc(icon)}</span>` +
+            `<span class="hero-trophy-icon" aria-hidden="true">${visual}</span>` +
             `<b>${app.esc(item.title)}</b>` +
             `<small>${item.unlocked ? 'Freigeschaltet' : app.esc(item.goal)}</small>` +
           `</div>`;
@@ -405,6 +416,9 @@ globalThis.AxiomHeroHome = (() => {
         `<div class="hero-skills">${skills.map(([id, label]) => `<div class="hero-skill"><div class="row"><span>${app.esc(label)}</span><b>${h.skills[id]} XP</b></div><div class="hero-skill-track"><span style="width:${Math.min(100, h.skills[id] % 100)}%"></span></div></div>`).join('')}</div>` +
       `</section>`;
 
+    if (globalThis.AxiomHeroSprites?.preloadHomeIdle) {
+      globalThis.AxiomHeroSprites.preloadHomeIdle();
+    }
     app.mount(app.$('#hero-pixel-canvas'), {
       scene: 'hero',
       world,

@@ -385,3 +385,36 @@ test('optional RPG module registry allows future phases to plug into Quests, Ski
   assert.equal(api.registerModule({ id: 'quests', icon: '✦', title: 'Quests', status: '1 aktiv', detail: 'Bearbeite 3 fällige Fragen.' }), true);
   assert.equal(api.modules().find(m => m.id === 'quests').status, '1 aktiv');
 });
+
+test('trophy shelf renders pixel-art PNG icons, darkens locked trophies via CSS silhouette filter, and precaches all trophy assets in sw.js', () => {
+  const trophiesManifest = JSON.parse(fs.readFileSync(path.join(root, 'assets', 'trophies', 'trophies-manifest.json'), 'utf8'));
+  const swText = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
+  const assetsList = JSON.parse(swText.match(/const ASSETS=(\[[\s\S]*?\]);/)[1]);
+  assert.ok(assetsList.includes('./assets/trophies/trophies-manifest.json'), 'trophies-manifest.json in sw.js');
+  assert.ok(assetsList.includes('./assets/trophies/coin.png'), 'coin.png in sw.js');
+  assert.ok(fs.existsSync(path.join(root, trophiesManifest.coin)), 'coin.png existiert auf der Festplatte');
+
+  const app = createApp();
+  const achievements = app.get('AxiomRpgState.achievements(state.rpg)');
+  assert.equal(achievements.length, 11);
+
+  const markupLocked = app.markup();
+  assert.match(html, /\.hero-trophy-item:not\(\.unlocked\)\s+\.hero-trophy-img\{filter:brightness\(0\)\s+opacity\(0\.25\)\}/, 'unverdiente Trophäen werden per CSS-Filter als Silhouette abgedunkelt');
+  assert.match(html, /\.hero-trophy-img\{[^}]*image-rendering:pixelated/, 'Trophäen-Icons bleiben pixel-scharf');
+  assert.match(markupLocked, /<img class="hero-coin-img" src="\.\/assets\/trophies\/coin\.png"/, 'Pixel-Münz-Icon in den Münz-Chips eingebunden');
+
+  for (const item of achievements) {
+    const entry = trophiesManifest.trophies[item.id];
+    assert.ok(entry, `Manifest-Eintrag für Trophäe ${item.id}`);
+    const rel = './' + entry.file.replace(/^\.\//, '');
+    assert.ok(fs.existsSync(path.join(root, entry.file)), `Trophäen-PNG fehlt: ${entry.file}`);
+    assert.ok(assetsList.includes(rel), `Trophäen-PNG fehlt in sw.js: ${rel}`);
+    assert.match(markupLocked, new RegExp(`data-trophy-id="${item.id}"[\\s\\S]*?<img class="hero-trophy-img" src="\\./assets/trophies/${item.id}\\.png"`));
+  }
+
+  // Unlock a trophy -> tile receives .unlocked class so full pixel-art color is shown
+  app.run('state.hero.totalCorrect=1;save(state,true);render()');
+  assert.match(app.markup(), /class="hero-trophy-item unlocked" data-trophy-id="first-answer"/);
+  const buildScript = fs.readFileSync(path.join(root, 'scripts', 'build_public_site.py'), 'utf8');
+  assert.match(buildScript, /trophies-manifest\.json/);
+});

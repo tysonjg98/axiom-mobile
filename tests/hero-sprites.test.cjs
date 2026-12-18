@@ -9,6 +9,8 @@ const { createApp, html, root } = require('./support/app-harness.cjs');
 const manifest = JSON.parse(fs.readFileSync(path.join(root, 'assets', 'sprites', 'hero', 'spritesheet-manifest.json'), 'utf8'));
 const catalog = JSON.parse(fs.readFileSync(path.join(root, 'assets', 'hero', 'animation-catalog.json'), 'utf8'));
 const bossesManifest = JSON.parse(fs.readFileSync(path.join(root, 'assets', 'bosses', 'bosses-manifest.json'), 'utf8'));
+const weaponEffectsManifest = JSON.parse(fs.readFileSync(path.join(root, 'assets', 'effects', 'weapons', 'weapon-effects-manifest.json'), 'utf8'));
+const homeIdleManifest = JSON.parse(fs.readFileSync(path.join(root, 'assets', 'hero', 'home-idle', 'home-idle-manifest.json'), 'utf8'));
 
 function spriteEnv() {
   const context = {};
@@ -49,7 +51,7 @@ test('manifest and catalog reference existing PNG files and every sw.js asset ex
       assert.ok(assetsList.includes(rel), `${tierId}/${animId} PNG fehlt in sw.js: ${rel}`);
     }
   }
-  assert.equal(tierPngCount, 27, 'alle 27 Evolutionstufen-PNGs (lv1–lv10) sind im Manifest und in sw.js');
+  assert.equal(tierPngCount, 31, 'alle 31 Evolutionstufen-PNGs (lv1–lv10 inkl. walk) sind im Manifest und in sw.js');
   assert.ok(assetsList.includes('./assets/bosses/bosses-manifest.json'), 'bosses-manifest.json in sw.js');
   let bossPngCount = 0;
   for (const [bossId, boss] of Object.entries(bossesManifest.bosses)) {
@@ -61,9 +63,29 @@ test('manifest and catalog reference existing PNG files and every sw.js asset ex
     }
   }
   assert.equal(bossPngCount, 18, 'alle 18 Boss-PNGs (3 Bosse × 6 Animationen) sind vorhanden und in sw.js');
+  assert.ok(assetsList.includes('./assets/effects/weapons/weapon-effects-manifest.json'), 'weapon-effects-manifest.json in sw.js');
+  let weaponEffectCount = 0;
+  for (const [effectId, entry] of Object.entries(weaponEffectsManifest.effects || {})) {
+    weaponEffectCount++;
+    const rel = './' + entry.file.replace(/^\.\//, '');
+    assert.ok(fs.existsSync(path.join(root, entry.file)), `Waffen-Effekt-PNG fehlt: ${effectId}`);
+    assert.ok(assetsList.includes(rel), `Waffen-Effekt-PNG fehlt in sw.js: ${rel}`);
+  }
+  assert.equal(weaponEffectCount, 5, 'alle 5 Waffen-Spezialangriff-PNGs (4 Waffen + Fallback) sind vorhanden und in sw.js');
+  assert.ok(assetsList.includes('./assets/hero/home-idle/home-idle-manifest.json'), 'home-idle-manifest.json in sw.js');
+  let homeIdleCount = 0;
+  for (const [animId, entry] of Object.entries(homeIdleManifest.animations || {})) {
+    homeIdleCount++;
+    const rel = './' + entry.file.replace(/^\.\//, '');
+    assert.ok(fs.existsSync(path.join(root, entry.file)), `Home-Idle-PNG fehlt: ${animId}`);
+    assert.ok(assetsList.includes(rel), `Home-Idle-PNG fehlt in sw.js: ${rel}`);
+  }
+  assert.equal(homeIdleCount, 5, 'alle 5 Hero-Home-Idle-PNGs sind vorhanden und in sw.js');
   const buildScript = fs.readFileSync(path.join(root, 'scripts', 'build_public_site.py'), 'utf8');
   assert.match(buildScript, /APP_DIRECTORIES = \("game", "examples", "schemas", "assets"\)/);
   assert.match(buildScript, /bosses-manifest\.json/);
+  assert.match(buildScript, /weapon-effects-manifest\.json/);
+  assert.match(buildScript, /home-idle-manifest\.json/);
   assert.match(html, /<script src="game\/hero-sprites\.js"><\/script>/);
 });
 
@@ -106,7 +128,7 @@ test('level tiers and fallback chains resolve lv1..lv10 cleanly without errors',
 
   // Level 7 Hero keeps lv7 tier sprites throughout Quiz (start, correct, wrong, results) with repeatCounts intact
   assert.equal(sprites.resolveAnimation('from-idle', { level: 7 }).src, './assets/sprites/hero/lv7/idle.png');
-  assert.equal(sprites.resolveAnimation('walk', { level: 7 }).src, './assets/sprites/hero/lv7/idle.png');
+  assert.equal(sprites.resolveAnimation('walk', { level: 7 }).src, './assets/sprites/hero/lv7/walk.png');
   const slashLv7 = sprites.resolveAnimation('correct-sword-slash', { level: 7 });
   assert.equal(slashLv7.tier, 'lv7');
   assert.equal(slashLv7.src, './assets/sprites/hero/lv7/attack.png');
@@ -468,5 +490,213 @@ test('boss sprite loader, combat choreography, defeat hold and procedural fallba
     assert.equal(drawnImages.length, 2);
   } finally {
     delete fresh.context.Image;
+  }
+});
+
+test('weapon-specific special attack VFX resolve for every shop weapon, render in arena strike phase, and fall back safely', () => {
+  const rpgCtx = {};
+  vm.createContext(rpgCtx);
+  vm.runInContext(fs.readFileSync(path.join(root, 'game', 'hero-rpg.js'), 'utf8'), rpgCtx);
+  const weapons = rpgCtx.AxiomHeroRpg.itemsByCategory('weapon');
+  assert.deepEqual(Array.from(weapons, w => w.id), ['blade-standard', 'blade-crystal', 'blade-ember', 'blade-astral']);
+
+  const { context, sprites, renderer } = spriteEnv();
+  sprites.loadData(manifest, catalog, bossesManifest, weaponEffectsManifest);
+  assert.equal(sprites.state().hasWeaponEffectsManifest, true);
+
+  for (const w of weapons) {
+    const spec = sprites.resolveWeaponEffect(w.id);
+    assert.ok(spec, `Effekt für ${w.id} auflösbar`);
+    assert.equal(spec.id, w.id);
+    assert.equal(spec.src, `./assets/effects/weapons/${w.id}.png`);
+    assert.equal(spec.frameWidth, 96);
+    assert.equal(spec.frameHeight, 72);
+    assert.equal(spec.frameCount, 6);
+  }
+
+  // Unknown weapon cleanly falls back to default effect sprite
+  const unknownSpec = sprites.resolveWeaponEffect('blade-future-unlisted');
+  assert.equal(unknownSpec.id, 'default');
+  assert.equal(unknownSpec.src, './assets/effects/weapons/default.png');
+
+  // Failed weapon PNG falls back to default PNG
+  class FailingEmberImage {
+    set src(value) {
+      this._src = value;
+      if (value.endsWith('/blade-ember.png')) {
+        this.complete = true; this.naturalWidth = 0; this.onerror?.();
+      } else {
+        this.complete = true; this.naturalWidth = 576; this.onload?.();
+      }
+    }
+    get src() { return this._src; }
+  }
+  const recovered = sprites.resolveWeaponEffect('blade-ember', { requireLoaded: true, ImageCtor: FailingEmberImage });
+  assert.equal(recovered.id, 'default', 'defektes Waffen-VFX fällt auf default.png zurück');
+
+  // Arena renders equipped weapon special VFX on hero special strike & falls back cleanly offline
+  const drawnImages = [];
+  const ctx = {
+    clearRect() {}, fillRect() {},
+    drawImage(img) { drawnImages.push(img.src); },
+    save() {}, restore() {}, translate() {}, scale() {},
+    globalAlpha: 1, fillStyle: '', imageSmoothingEnabled: true
+  };
+  const canvas = { width: 320, height: 180, style: {}, getContext: () => ctx, hasAttribute: () => true, setAttribute() {} };
+
+  // Offline / no Image constructor -> procedural fallback without crash
+  const offlineEnv = spriteEnv();
+  offlineEnv.sprites.loadData(manifest, catalog, bossesManifest, weaponEffectsManifest);
+  offlineEnv.renderer.draw(canvas, { scene: 'arena', world: 'frostpeak', boss: 'frostwarden', level: 5, stage: 1, weaponId: 'blade-crystal', action: { side: 'hero', kind: 'special', weaponId: 'blade-crystal', at: Date.now() - 500 }, animate: true }, 50);
+  assert.equal(drawnImages.length, 0);
+
+  class ReadyAllImages {
+    set src(value) { this._src = value; this.complete = true; this.naturalWidth = 576; this.onload?.(); }
+    get src() { return this._src; }
+  }
+  const fresh = spriteEnv();
+  fresh.sprites.loadData(manifest, catalog, bossesManifest, weaponEffectsManifest);
+  fresh.context.Image = ReadyAllImages;
+  try {
+    for (const [weaponId, expectedFile] of [
+      ['blade-standard', '/assets/effects/weapons/blade-standard.png'],
+      ['blade-crystal', '/assets/effects/weapons/blade-crystal.png'],
+      ['blade-ember', '/assets/effects/weapons/blade-ember.png'],
+      ['blade-astral', '/assets/effects/weapons/blade-astral.png'],
+      ['blade-unknown', '/assets/effects/weapons/default.png']
+    ]) {
+      drawnImages.length = 0;
+      fresh.renderer.draw(canvas, {
+        scene: 'arena', world: 'emberfoundry', boss: 'ironmonger', level: 10, stage: 2,
+        weaponId,
+        action: { side: 'hero', kind: 'special', weaponId, at: Date.now() - 500 },
+        animate: true
+      }, 50);
+      assert.equal(drawnImages.length, 3, `Hero + Boss + Waffen-Spezial-VFX für ${weaponId}`);
+      assert.ok(drawnImages.some(s => s.endsWith(expectedFile)), `erwartetes Effekt-Asset ${expectedFile} gezeichnet`);
+    }
+  } finally {
+    delete fresh.context.Image;
+  }
+
+  // Live app integration: equipping blade-crystal and firing Special records weaponId on the battle action
+  const app = createApp();
+  app.run("state.rpg.inventory=[{id:'blade-crystal',qty:1}];state.rpg.loadout={weapon:'blade-crystal',title:''};save();");
+  app.click({ tab: 'learn' });
+  app.click({ action: 'world-map' });
+  app.click({ action: 'battle-setup' });
+  app.click({ action: 'battle-start' });
+  app.run('state.battle.questions=state.battle.questions.filter(q=>q.correct.length===1).slice(0,2);state.battle.bossHp=200;state.battle.bossMaxHp=200;state.battle.special=100;save();render()');
+  app.click({ action: 'battle-round' });
+  app.click({ action: 'battle-special' });
+  const q = app.get('state.battle.questions[0]');
+  app.click({ battleAnswer: String(q.correct[0]) });
+  assert.equal(app.get('state.battle.lastAction.kind'), 'special');
+  assert.equal(app.get('state.battle.lastAction.weaponId'), 'blade-crystal');
+});
+
+test('Hero home-idle sprite sheets, randomized choreography, smooth return to base idle and animations:false guard work cleanly', () => {
+  const { context, sprites, renderer } = spriteEnv();
+  sprites.loadData(manifest, catalog, bossesManifest, weaponEffectsManifest, homeIdleManifest);
+  assert.equal(sprites.state().hasHomeIdleManifest, true);
+
+  for (const animId of sprites.HOME_IDLE_ANIMATIONS) {
+    const spec = sprites.resolveHomeIdleAnimation(animId);
+    assert.ok(spec, `Home-Idle-Animation ${animId} auflösbar`);
+    assert.equal(spec.src, `./assets/hero/home-idle/${animId}.png`);
+    assert.equal(spec.frameWidth, 96);
+    assert.equal(spec.frameHeight, 96);
+    assert.equal(spec.anchorX, 48);
+    assert.equal(spec.anchorY, 84);
+  }
+
+  // Random picker never immediately repeats the last behavior
+  for (const prev of renderer.HERO_HOME_BEHAVIORS) {
+    for (let r = 0; r < 1; r += 0.17) {
+      const next = renderer.pickNextHeroHomeBehavior(prev, () => r);
+      assert.ok(renderer.HERO_HOME_BEHAVIORS.includes(next));
+      assert.notEqual(next, prev, `keine direkte Wiederholung nach ${prev}`);
+    }
+  }
+
+  // Walk-left moves smoothly left, pauses, walks back right, then settles cleanly at center
+  const wOut = renderer.resolveHeroHomeChoreography({ behavior: 'walk-left', elapsedMs: 450, animate: true, sceneEffect: 'idle', time: 450 });
+  assert.equal(wOut.homeAnimId, 'home-walk');
+  assert.ok(wOut.offsetX < 0, 'walk-left bewegt Hero nach links');
+  assert.equal(wOut.faceRight, false);
+  assert.equal(wOut.finished, false);
+  const wBack = renderer.resolveHeroHomeChoreography({ behavior: 'walk-left', elapsedMs: 1850, animate: true, sceneEffect: 'idle', time: 1850 });
+  assert.equal(wBack.homeAnimId, 'home-walk');
+  assert.equal(wBack.faceRight, true, 'auf dem Rückweg blickt Hero nach rechts');
+  const wDone = renderer.resolveHeroHomeChoreography({ behavior: 'walk-left', elapsedMs: 3000, animate: true, sceneEffect: 'idle', time: 3000 });
+  assert.equal(wDone.kind, 'idle');
+  assert.equal(wDone.offsetX, 0);
+  assert.equal(wDone.finished, true);
+
+  // All 4 remaining behaviors resolve their dedicated home-idle sprite and return cleanly to idle
+  for (const [behavior, expectedHomeAnim] of [
+    ['sit-jump', 'home-sit-jump'],
+    ['weapon-check', 'home-weapon-check'],
+    ['look-around', 'home-look-around'],
+    ['ready-pose', 'home-ready-pose']
+  ]) {
+    const mid = renderer.resolveHeroHomeChoreography({ behavior, elapsedMs: 450, animate: true, sceneEffect: 'idle', time: 450 });
+    assert.equal(mid.homeAnimId, expectedHomeAnim);
+    assert.equal(mid.finished, false);
+    const done = renderer.resolveHeroHomeChoreography({ behavior, elapsedMs: 4000, animate: true, sceneEffect: 'idle', time: 4000 });
+    assert.equal(done.kind, 'idle');
+    assert.equal(done.finished, true);
+  }
+
+  // animations: false strictly keeps the Hero still in calm base idle
+  const disabled = renderer.resolveHeroHomeChoreography({ behavior: 'walk-right', elapsedMs: 450, animate: false, sceneEffect: 'idle', time: 450 });
+  assert.equal(disabled.kind, 'idle');
+  assert.equal(disabled.homeAnimId, null);
+  assert.equal(disabled.offsetX, 0);
+  assert.equal(disabled.finished, true);
+
+  // Canvas draws the dedicated home-idle sprite for lv1 when active, and falls back to base idle when animate:false
+  const drawnImages = [];
+  const ctx = {
+    clearRect() {}, fillRect() {},
+    drawImage(img) { drawnImages.push(img.src); },
+    save() {}, restore() {}, translate() {}, scale() {},
+    globalAlpha: 1, fillStyle: '', imageSmoothingEnabled: true
+  };
+  const canvas = { width: 320, height: 180, style: {}, getContext: () => ctx, hasAttribute: () => true, setAttribute() {} };
+
+  class ReadyHomeImage {
+    set src(value) { this._src = value; this.complete = true; this.naturalWidth = 768; this.onload?.(); }
+    get src() { return this._src; }
+  }
+  context.Image = ReadyHomeImage;
+  try {
+    sprites.preloadHomeIdle();
+    for (const [behavior, expectedFile] of [
+      ['walk-right', '/assets/hero/home-idle/home-walk.png'],
+      ['sit-jump', '/assets/hero/home-idle/home-sit-jump.png'],
+      ['weapon-check', '/assets/hero/home-idle/home-weapon-check.png'],
+      ['look-around', '/assets/hero/home-idle/home-look-around.png'],
+      ['ready-pose', '/assets/hero/home-idle/home-ready-pose.png']
+    ]) {
+      drawnImages.length = 0;
+      renderer.draw(canvas, {
+        scene: 'hero', world: 'frostpeak', level: 1, stage: 0, sceneEffect: 'idle',
+        animate: true, now: 500, homeBehavior: { kind: behavior, startedAt: 100 }
+      }, 500);
+      assert.equal(drawnImages.length, 1);
+      assert.ok(drawnImages[0].endsWith(expectedFile), `Home-Idle ${behavior} zeichnet ${expectedFile}`);
+    }
+
+    // animate: false draws base idle instead of home-idle animation
+    drawnImages.length = 0;
+    renderer.draw(canvas, {
+      scene: 'hero', world: 'frostpeak', level: 1, stage: 0, sceneEffect: 'idle',
+      animate: false, now: 500, homeBehavior: { kind: 'sit-jump', startedAt: 100 }
+    }, 500);
+    assert.equal(drawnImages.length, 1);
+    assert.ok(drawnImages[0].endsWith('/lv1/idle.png'), 'bei animate:false bleibt Basis-Idle aktiv');
+  } finally {
+    delete context.Image;
   }
 });
