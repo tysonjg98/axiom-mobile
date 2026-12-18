@@ -2,6 +2,14 @@
 
 Wichtige Änderungen pro veröffentlichter Axiom-Version. Versionsnummern folgen `MAJOR.MINOR.PATCH`.
 
+## 2.28.1 — 19. Dezember 2026
+
+### Fix: Hero-Home-Idle auf allen Level-Stufen (`lv3`–`lv10`) & nach Antippen
+
+- **Alle Level-Stufen lebendig animiert (`game/pixel-renderer.js`):** Behebt das Problem, dass Helden ab Level 3 (`lv3`, `lv5`, `lv7`, `lv10`) auf „Mein Hero“ im Idle fast nur stillstanden. Beim Spazieren (`walk-left`, `walk-right`) und Umschauen (`look-around`) wird jetzt die echte Stufen-Laufanimation (`walk.png`) mit deutlicherer Laufstrecke (`38 px`) genutzt; `sit-jump` spielt `special` (2×), `weapon-check` spielt `attack` (2×) und `ready-pose` spielt `victory` (2×).
+- **Automatisches Zurückkehren nach Tap-/Quiz-Pose:** Nach dem Antippen des Heroes (`hero-tap`) oder nach einem Quiz-Übergang wird `sceneEffect` nun ab Frame 0 abgespielt und nach 1,4 s automatisch auf `idle` zurückgesetzt, statt die Idle-Schleife dauerhaft zu blockieren. Außerdem startet die erste Idle-Aktion nun bereits nach ~1,1 s statt erst nach 3,2–5,6 s.
+- **Offline-Cache & Tests (`sw.js`, `tests/hero-sprites.test.cjs`):** Aktualisiert den Service-Worker-Cache auf `axiom-mobile-2026-12-19-v52` und ergänzt automatisierte Tests für Level-7-Home-Idle-Animationen sowie die Erholung nach einer Tap-Pose.
+
 ## 2.28.0 — 19. Dezember 2026
 
 ### Pixel-Art-Trophäen & Münz-Icon im Trophäen-Regal (`Mein Hero`)
