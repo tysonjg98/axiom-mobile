@@ -1,9 +1,9 @@
 # Axiom Mobile – Projektstatus & Technische Bestandsaufnahme
 
 **Stand:** 18. Dezember 2026  
-**Aktuelle App-Version:** `2.13.0`  
-**Service-Worker-Cache:** `axiom-mobile-2026-12-18-v29` (`sw.js`)  
-**Geprüfter Git-Stand:** `main` (Vollständige Hero-Sprite-Assets LV1–LV10 & Quiz-/Boss-/Map-Animationen auf `feat/hero-assets-complete` → `main`)  
+**Aktuelle App-Version:** `2.14.0`  
+**Service-Worker-Cache:** `axiom-mobile-2026-12-18-v30` (`sw.js`)  
+**Geprüfter Git-Stand:** `main` (Erweiterung Phase 1: Optionaler Account & Offline-First Cloud-Sync auf `feat/account-cloud-sync` → `main`)  
 **Zweck dieser Datei:** Lebende technische Referenz für die nahtlose Zusammenarbeit zwischen OpenAI Codex, Antigravity und manueller Entwicklung. Diese Datei soll nach jeder größeren Änderung bzw. jedem Release aktualisiert werden.
 
 ---
@@ -16,7 +16,7 @@ Axiom Mobile ist eine offlinefähige, mobile-first Progressive Web App (PWA) fü
 
 - **Laufzeitarchitektur:** Reine Browser-Anwendung (HTML, CSS, Vanilla JavaScript, HTML5 Canvas `320×180` mit `imageSmoothingEnabled = false` und `image-rendering: pixelated`). Keine Frameworks, keine Bundler, keine externen CDNs.
 - **Lerninhalte:** Extern erstellt (z. B. aus Vorlesungsskripten) und lokal als JSON (`axiom-pack-v1`, `axiom-story-v1`) importiert. Ein eingebettetes Startpaket (`algebra-2-4-v1`, 10 Begriffe, 16 Fragen) ist für den sofortigen Einstieg enthalten.
-- **Persistenz:** Ausschließlich lokal im Browser (`localStorage`) sowie manuell portabel über JSON-Backups (`axiom-backup-v1`). Keine Cloud-Synchronisierung, keine Nutzerkonten.
+- **Persistenz:** Primär lokal im Browser (`localStorage`) sowie manuell portabel über JSON-Backups (`axiom-backup-v1`). Optionaler Offline-First Cloud-Sync über ein nutzereigenes Supabase-Projekt (`game/cloud-sync.js`, Auth + Postgres + RLS `auth.uid() = user_id`; Einrichtung siehe `CLOUD_SYNC_SETUP.md`). Keine geheimen Keys oder Nutzerdaten im Repository.
 - **Deployment:** Automatisierter GitHub-Actions-Workflow (`.github/workflows/publish-pages.yml`), der über `scripts/build_public_site.py` ausschließlich freigegebene App-Dateien, öffentliche Beispielpakete, das Story-Schema und gerenderte Projektdokumente unter `/project-context/` nach GitHub Pages veröffentlicht.
 
 ### Dateistruktur (verifiziert am Quellcode)
@@ -24,7 +24,7 @@ Axiom Mobile ist eine offlinefähige, mobile-first Progressive Web App (PWA) fü
 | Bereich | Dateien | Aufgabe |
 | --- | --- | --- |
 | **App-Kern & UI** | `index.html` (~152 KB) | Gesamte UI (3 Hauptreiter: Mein Hero als Fantasy-RPG-Startseite, Lernen als Zentrale Lernwelt, Lexikon + eigenständige Einstellungen über ⚙ mit Charakter, Audio, Lernen, Datenverwaltung), Styles, eingebettetes Startpaket, Quiz-, Spaced-Repetition-, Lexikon-, Import-/Backup- und Bosskampf-Steuerung |
-| **PWA & Assets** | `sw.js`, `manifest.webmanifest`, `icon-192.png`, `icon-512.png`, `starter.json`, `assets/hero/**`, `assets/sprites/hero/**` | Offline-Caching (`v29` inkl. Audio-MP3s, aller 43 Hero-Sprite-PNGs für `lv1`–`lv10` und Quiz-Animationen, beide Manifeste und `hero-sprites.js`), Web-App-Manifest, App-Icons und externes Startpaket-JSON |
+| **PWA & Assets** | `sw.js`, `manifest.webmanifest`, `icon-192.png`, `icon-512.png`, `starter.json`, `assets/hero/**`, `assets/sprites/hero/**` | Offline-Caching (`v30` inkl. Audio-MP3s, aller 43 Hero-Sprite-PNGs für `lv1`–`lv10` und Quiz-Animationen, beide Manifeste, `hero-sprites.js` und `cloud-sync.js`), Web-App-Manifest, App-Icons und externes Startpaket-JSON |
 | **RPG- & Spielmodule** | `game/rpg-state.js` | Versioniertes RPG-Datenmodell (`version: 1`), Antwortverlauf (max. 500 Einträge), Begriffs-/Kapitelfortschritt, 6 Errungenschaften, Migration älterer Spielstände |
 | | `game/world-map.js` | Datengetriebene Weltkarte (Vorlesung → Hauptkapitel → Orte) inkl. Story- und Fortschrittsprojektion |
 | | `game/pixel-assets.js` | Eigenständige Pixel-Art-Sprites (Hero-Fallback, 4 Story-Figuren, 3 Bosse), 4 Biomes, 24 Story-Schauplätze |
@@ -39,9 +39,10 @@ Axiom Mobile ist eine offlinefähige, mobile-first Progressive Web App (PWA) fü
 | | `game/navigation.js` | Reine Navigationsdaten und -helfer (3 Hauptreiter, Lernen-Ansichten, 4 Einstellungskategorien, Legacy-Aliase) |
 | | `game/hero-home.js` | Immersive Hero-Startseite: Charaktername, zustandsabhängiges „Abenteuer fortsetzen“, echte Lernstatistiken, erweiterbare RPG-Slots (`Quests`, `Skill Tree`, `Ausrüstung`) |
 | | `game/learning-world.js` | Zentrale Lernwelt: 1. Dungeon – Kapitel lernen (Vorlesung → Dungeon → Station mit getrenntem Quiz-/Story-Fortschritt), 2. Bossarena inkl. Kampfhistorie, 3. Freies Training inkl. Schnellzugängen & Adventure-Mode-Slot |
+| | `game/cloud-sync.js` | Optionales Offline-First Cloud-Sync-Modul (Supabase Auth + PostgREST per `fetch()`, deterministischer Merge, Konflikterkennung, Offline-Queue, `service_role`-Key-Blocker) |
 | **Beispiele & Schemas** | `examples/axiom-story-example.json`, `examples/algebra-kapitel-1-storypaket.json`, `schemas/axiom-story-v1.schema.json` | Formatbeispiel (1 Story), Kapitel-1-Storypaket (3 Stories, 24 Szenen, 11 Fragen) und JSON-Schema |
-| **Deployment & Doku** | `.github/workflows/publish-pages.yml`, `scripts/build_public_site.py`, `AGENTS.md`, `README.md`, `ROADMAP.md`, `RPG_ROADMAP.md`, `LEARNING_PACKAGE_SCHEMA.md`, `CHANGELOG.md`, `PROJECT_STATUS.md` | GitHub-Pages-Build inkl. statischer Doku-Generierung und Projektdokumentation |
-| **Tests** | `tests/*.test.cjs` (16 Dateien) | Abhängigkeitsfreie automatisierte Tests mit `node --test` |
+| **Deployment & Doku** | `.github/workflows/publish-pages.yml`, `scripts/build_public_site.py`, `AGENTS.md`, `README.md`, `ROADMAP.md`, `RPG_ROADMAP.md`, `LEARNING_PACKAGE_SCHEMA.md`, `CLOUD_SYNC_SETUP.md`, `CHANGELOG.md`, `PROJECT_STATUS.md` | GitHub-Pages-Build inkl. statischer Doku-Generierung und Projektdokumentation |
+| **Tests** | `tests/*.test.cjs` (17 Dateien) | Abhängigkeitsfreie automatisierte Tests mit `node --test` |
 
 ---
 

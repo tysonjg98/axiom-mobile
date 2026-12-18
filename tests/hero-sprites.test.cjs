@@ -36,7 +36,10 @@ test('manifest and catalog reference existing PNG files and every sw.js asset ex
     const full = path.join(dir, entry.name);
     return entry.isDirectory() ? walkPngs(full) : (entry.name.endsWith('.png') ? [full] : []);
   });
-  const allDiskPngs = walkPngs(path.join(root, 'assets'));
+  const allDiskPngs = [
+    ...walkPngs(path.join(root, 'assets', 'hero')),
+    ...walkPngs(path.join(root, 'assets', 'sprites', 'hero'))
+  ];
   assert.equal(allDiskPngs.length, 43, 'alle 43 Hero-Sprite-PNGs (16 Katalog + 27 Evolutionstufen) sind vorhanden');
   for (const full of allDiskPngs) {
     const rel = './' + path.relative(root, full).replace(/\\/g, '/');

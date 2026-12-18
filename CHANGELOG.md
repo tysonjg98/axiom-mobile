@@ -2,6 +2,17 @@
 
 Wichtige Änderungen pro veröffentlichter Axiom-Version. Versionsnummern folgen `MAJOR.MINOR.PATCH`.
 
+## 2.14.0 — 18. Dezember 2026
+
+### Optionaler Account & Offline-First Cloud-Sync (Erweiterung Phase 1)
+
+- Ergänzt das optionale, abhängigkeitsfreie Sync-Modul `game/cloud-sync.js` (`AxiomCloudSync`) auf Basis der Supabase Auth REST API (`/auth/v1/*`) und PostgREST (`/rest/v1/axiom_saves`) mit strikter Row Level Security (`auth.uid() = user_id`). Ohne Account bleibt Axiom weiterhin zu 100 % lokal und offline nutzbar.
+- Fügt einen kompakten Bereich **Account & Cloud-Sync** in **Einstellungen (⚙) → Datenverwaltung** hinzu: lokale Konfiguration von Supabase-URL und öffentlichem `anon`/publishable-Key (geheime `service_role`-/`sb_secret_`-Keys werden aktiv abgewiesen), Anmeldung/Registrierung per E-Mail + Passwort oder Magic-Link, Statusanzeige, Offline-Warteschlange und Abmelden ohne Verlust lokaler Daten.
+- Implementiert deterministische, verlustfreie Merge- und Konfliktregeln (`mergeStates`, `mergeReview`, `mergeStoryProgressEntry`, `detectConflict`): beim ersten Login mit bestehendem Spielstand oder bei konkurrierenden Offline-Änderungen wird nichts stillschweigend überschrieben; stattdessen stehen **Zusammenführen (Empfohlen)**, **Lokal behalten & hochladen** und **Cloud-Stand übernehmen** samt Vorschau zur Auswahl.
+- Bereitet Gold (`rpg.economy.gold`) und Inventar (`rpg.inventory`) im versionierten RPG-Zustand (`game/rpg-state.js`) vor, sodass sie nahtlos mitgespeichert, im Backup enthalten und in der Cloud synchronisiert werden.
+- Dokumentiert Architektur-, Sicherheits- & Kostenprüfung sowie das vollständige Supabase-SQL- & RLS-Setup in `CLOUD_SYNC_SETUP.md` (automatisch im GitHub-Pages-Dokumentationsbuild über `scripts/build_public_site.py` enthalten).
+- Ergänzt umfassende automatisierte Unit-Tests in `tests/cloud-sync.test.cjs`, hebt die Appversion auf `2.14.0` und den Service-Worker-Cache (`sw.js`) auf `axiom-mobile-2026-12-18-v30` (inkl. `./game/cloud-sync.js`).
+
 ## 2.13.0 — 18. Dezember 2026
 
 ### Vollständige Hero-Sprite-Assets (LV1–LV10 & alle Quiz-Animationen)

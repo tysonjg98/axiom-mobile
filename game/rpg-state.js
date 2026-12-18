@@ -17,6 +17,8 @@ globalThis.AxiomRpgState = (() => {
       battleHistory: [],
       storyProgress: {},
       storySettings: { typewriter: false },
+      economy: { gold: 0 },
+      inventory: [],
       unlocks: { courses: [], regions: [], locations: [] },
       achievements: {},
       saves: { activeId: 'local', slots: { local: { id: 'local', name: 'Lokaler Spielstand', createdAt: now, updatedAt: now } } },
@@ -66,6 +68,11 @@ globalThis.AxiomRpgState = (() => {
       };
     }
     let storySettings = isObject(raw.storySettings) ? raw.storySettings : {};
+    let economy = isObject(raw.economy) ? { gold: count(raw.economy.gold) } : { gold: 0 };
+    let inventory = Array.isArray(raw.inventory) ? raw.inventory.filter(isObject).slice(0, 200).map(item => {
+      let id = cleanId(item.id);
+      return id ? { id, qty: Math.max(1, count(item.qty) || 1), acquiredAt: Number.isFinite(item.acquiredAt) ? item.acquiredAt : now } : null;
+    }).filter(Boolean) : [];
     let battleHistory = Array.isArray(raw.battleHistory) ? raw.battleHistory.filter(isObject).slice(-BATTLE_HISTORY_LIMIT).map((entry, index) => ({
       id: cleanId(entry.id) || `battle-${index}`,
       boss: cleanId(entry.boss) || 'frostwarden',
@@ -91,6 +98,8 @@ globalThis.AxiomRpgState = (() => {
       battleHistory,
       storyProgress,
       storySettings: { typewriter: storySettings.typewriter === true },
+      economy,
+      inventory,
       unlocks: Object.fromEntries(['courses', 'regions', 'locations'].map(key => [key, Array.isArray(lists[key]) ? [...new Set(lists[key].map(cleanId).filter(Boolean))] : []])),
       achievements,
       saves: { activeId: cleanId(raw.saves?.activeId) && normalizedSlots[raw.saves.activeId] ? raw.saves.activeId : 'local', slots: normalizedSlots },

@@ -22,6 +22,7 @@ DOCUMENTS = (
     "AGENTS.md",
     "PROJECT_STATUS.md",
     "RPG_ROADMAP.md",
+    "CLOUD_SYNC_SETUP.md",
     "CHANGELOG.md",
     "README.md",
 )
