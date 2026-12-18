@@ -388,7 +388,7 @@ test('settings page is separate from Hero; all versioned tracks are cached for o
   const { manager } = audioApi();
   const serviceWorker = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
   const app = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-  assert.match(serviceWorker, /axiom-mobile-2026-12-19-v48/);
+  assert.match(serviceWorker, /axiom-mobile-2026-12-19-v49/);
   assert.match(app, /APP_VERSION='2\.25\.0'/);
   assert.match(app, /data-tab="settings"/);
   assert.match(app, /function settingsPage\(\)/);

@@ -2,6 +2,14 @@
 
 Wichtige Änderungen pro veröffentlichter Axiom-Version. Versionsnummern folgen `MAJOR.MINOR.PATCH`.
 
+## 2.26.0 — 19. Dezember 2026
+
+### Waffenspezifische Spezialangriff-Effekte im Bosskampf
+
+- **Pixel-Art-Effekt-Assets (`assets/effects/weapons/`):** Ergänzt 5 transparente 16-Bit-Effekt-Spritesheets (`576×72`, je 6 Frames à `96×72`) samt [`weapon-effects-manifest.json`](assets/effects/weapons/weapon-effects-manifest.json) für alle ausgerüstbaren Shop-Waffen: **Klinge der Ruinen** (`blade-standard`: smaragd-türkiser Runen-Energiehieb), **Kristallklinge** (`blade-crystal`: eisblaue Kristall-Frostsalve), **Glutklinge** (`blade-ember`: lodernde Feuer-Glutwelle), **Astralklinge** (`blade-astral`: violett-goldener Sternenstrahl & Kosmos-Blitz) sowie einen universellen **Fallback-Effekt** (`default`).
+- **Bosskampf-Integration (`game/hero-sprites.js`, `game/pixel-renderer.js`, `index.html`):** Übergibt die aktuell ausgerüstete Waffe (`AxiomHeroRpg.equippedWeapon`) an die Bossarena, lädt das zugehörige Effekt-Spritesheet vor und spielt beim Auslösen von **„Spezialangriff“** automatisch die passende Pixel-Art-Effektanimation am Boss-Trefferpunkt ab (inkl. sicherem Fallback auf `default.png` bzw. prozedurale Funken im Offline- oder Reduced-Motion-Modus).
+- **Offline-Caching & Tests (`sw.js`, `scripts/build_public_site.py`, `tests/hero-sprites.test.cjs`):** Cacht alle neuen Waffen-Effekt-Assets offline über den Service Worker (`axiom-mobile-2026-12-19-v49`), ergänzt die Pages-Whitelist und sichert Auflösung, Rendering und Fallbacks automatisiert per Test ab.
+
 ## 2.25.0 — 19. Dezember 2026
 
 ### Magische Fantasy-Überarbeitung: Algebra Kapitel 1 (Storypaket v1.1.0)

@@ -84,7 +84,7 @@ test('navigation, opt-out controls, offline visuals and backup integration are p
   assert.match(html, /clean\.hero=validHero\(b\.hero\)/);
   assert.match(html, /APP_VERSION='2\.25\.0'/);
   const sw = fs.readFileSync(path.join(__dirname, '..', 'sw.js'), 'utf8');
-  assert.match(sw, /axiom-mobile-2026-12-19-v48/);
+  assert.match(sw, /axiom-mobile-2026-12-19-v49/);
 });
 
 test('Hero page renders the pixel character, XP progress, skills and the former Heute overview', () => {
