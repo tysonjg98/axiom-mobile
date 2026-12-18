@@ -2,6 +2,13 @@
 
 Wichtige Änderungen pro veröffentlichter Axiom-Version. Versionsnummern folgen `MAJOR.MINOR.PATCH`.
 
+## 2.12.2 — 18. Dezember 2026
+
+### Quiz-Ergebnis-Animation 5× abspielen
+
+- Spielt alle Quiz-Ergebnis-Animationen (`result-legendary-victory`, `result-heroic-victory`, `result-rise-again`) in `game/hero-sprites.js` und `index.html` nun 5× hintereinander ab (`RESULT_REPEAT_COUNT = 5`), bevor der Hero in `idle` übergeht. Reduzierte Animationen / `prefers-reduced-motion` zeigen weiterhin eine ruhige statische Pose.
+- Aktualisiert Tests (`tests/hero-sprites.test.cjs`), Appversion (`2.12.2`), Service-Worker-Cache (`axiom-mobile-2026-12-18-v27`) und `PROJECT_STATUS.md`.
+
 ## 2.12.1 — 18. Dezember 2026
 
 ### Quiz-Hero-Szene: 3× Reaktions-Loop & Sticky-Ansicht

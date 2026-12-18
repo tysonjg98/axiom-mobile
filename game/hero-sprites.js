@@ -25,7 +25,9 @@ globalThis.AxiomHeroSprites = (() => {
     rise: 'result-rise-again'
   });
   const REACTION_REPEAT_COUNT = 3;
+  const RESULT_REPEAT_COUNT = 5;
   const isReactionId = id => /^(correct-|wrong-)/.test(text(id));
+  const isResultId = id => /^result-/.test(text(id));
   const ANIM_ALIASES = Object.freeze({
     'from-idle': 'fromIdle',
     levelup: 'victory',
@@ -110,7 +112,7 @@ globalThis.AxiomHeroSprites = (() => {
       anchorY,
       scale: 1,
       loop: entry.loop === true,
-      repeatCount: entry.loop === true ? 1 : (isReactionId(entry.id) ? REACTION_REPEAT_COUNT : 1),
+      repeatCount: entry.loop === true ? 1 : (isReactionId(entry.id) ? REACTION_REPEAT_COUNT : isResultId(entry.id) ? RESULT_REPEAT_COUNT : 1),
       returnTo: entry.returnTo || null,
       durationMs: Number.isFinite(entry.durationMs) ? entry.durationMs : Math.round((frameOrder.length / fps) * 1000),
       facing: catalogMeta?.facing || 'left',
@@ -418,6 +420,7 @@ globalThis.AxiomHeroSprites = (() => {
     WRONG_ANIMATIONS,
     RESULT_ANIMATIONS,
     REACTION_REPEAT_COUNT,
+    RESULT_REPEAT_COUNT,
     tierForLevel,
     tierChain,
     resolveCandidates,

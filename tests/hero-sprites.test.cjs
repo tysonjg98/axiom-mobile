@@ -133,6 +133,16 @@ test('multi-row walk grid, custom frameOrder, one-shot transitions and reduced m
   assert.equal(wrongStumble.repeatCount, 3, 'auch falsche Reaktionen laufen 3× durch');
   assert.equal(sprites.sampleFrame(wrongStumble, wrongStumble.durationMs * 2, true).finished, false);
   assert.equal(sprites.sampleFrame(wrongStumble, wrongStumble.durationMs * 3 + 50, true).finished, true);
+
+  for (const resultId of Object.values(sprites.RESULT_ANIMATIONS)) {
+    const resSpec = sprites.resolveAnimation(resultId, { level: 1 });
+    assert.equal(resSpec.repeatCount, 5, `${resultId} läuft standardmäßig 5× durch`);
+    assert.equal(sprites.sampleFrame(resSpec, resSpec.durationMs * 4, true).finished, false, `${resultId} läuft im 5. Durchlauf noch`);
+    const resDone = sprites.sampleFrame(resSpec, resSpec.durationMs * 5 + 100, true);
+    assert.equal(resDone.finished, true, `${resultId} endet nach 5 vollständigen Durchläufen`);
+    assert.equal(resDone.returnTo, 'idle');
+    assert.equal(sprites.sampleFrame(resSpec, resSpec.durationMs * 2, false).finished, false, `${resultId} bleibt bei reduzierter Bewegung statisch`);
+  }
 });
 
 test('quiz reaction and result selectors cover correct, wrong and score bands deterministically', () => {
