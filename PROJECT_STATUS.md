@@ -1,9 +1,9 @@
 # Axiom Mobile – Projektstatus & Technische Bestandsaufnahme
 
 **Stand:** 18. Dezember 2026  
-**Aktuelle App-Version:** `2.12.3`  
-**Service-Worker-Cache:** `axiom-mobile-2026-12-18-v28` (`sw.js`)  
-**Geprüfter Git-Stand:** `main` (Animierter Hero im Abenteuer-/Lernreiter auf `feat/learning-world-hero-animation` → `main`)  
+**Aktuelle App-Version:** `2.13.0`  
+**Service-Worker-Cache:** `axiom-mobile-2026-12-18-v29` (`sw.js`)  
+**Geprüfter Git-Stand:** `main` (Vollständige Hero-Sprite-Assets LV1–LV10 & Quiz-/Boss-/Map-Animationen auf `feat/hero-assets-complete` → `main`)  
 **Zweck dieser Datei:** Lebende technische Referenz für die nahtlose Zusammenarbeit zwischen OpenAI Codex, Antigravity und manueller Entwicklung. Diese Datei soll nach jeder größeren Änderung bzw. jedem Release aktualisiert werden.
 
 ---
@@ -24,7 +24,7 @@ Axiom Mobile ist eine offlinefähige, mobile-first Progressive Web App (PWA) fü
 | Bereich | Dateien | Aufgabe |
 | --- | --- | --- |
 | **App-Kern & UI** | `index.html` (~152 KB) | Gesamte UI (3 Hauptreiter: Mein Hero als Fantasy-RPG-Startseite, Lernen als Zentrale Lernwelt, Lexikon + eigenständige Einstellungen über ⚙ mit Charakter, Audio, Lernen, Datenverwaltung), Styles, eingebettetes Startpaket, Quiz-, Spaced-Repetition-, Lexikon-, Import-/Backup- und Bosskampf-Steuerung |
-| **PWA & Assets** | `sw.js`, `manifest.webmanifest`, `icon-192.png`, `icon-512.png`, `starter.json`, `assets/hero/**`, `assets/sprites/hero/**` | Offline-Caching (`v28` inkl. Audio-MP3s, Hero-Sprite-Sheets, Manifeste und `hero-sprites.js`), Web-App-Manifest, App-Icons und externes Startpaket-JSON |
+| **PWA & Assets** | `sw.js`, `manifest.webmanifest`, `icon-192.png`, `icon-512.png`, `starter.json`, `assets/hero/**`, `assets/sprites/hero/**` | Offline-Caching (`v29` inkl. Audio-MP3s, aller 43 Hero-Sprite-PNGs für `lv1`–`lv10` und Quiz-Animationen, beide Manifeste und `hero-sprites.js`), Web-App-Manifest, App-Icons und externes Startpaket-JSON |
 | **RPG- & Spielmodule** | `game/rpg-state.js` | Versioniertes RPG-Datenmodell (`version: 1`), Antwortverlauf (max. 500 Einträge), Begriffs-/Kapitelfortschritt, 6 Errungenschaften, Migration älterer Spielstände |
 | | `game/world-map.js` | Datengetriebene Weltkarte (Vorlesung → Hauptkapitel → Orte) inkl. Story- und Fortschrittsprojektion |
 | | `game/pixel-assets.js` | Eigenständige Pixel-Art-Sprites (Hero-Fallback, 4 Story-Figuren, 3 Bosse), 4 Biomes, 24 Story-Schauplätze |

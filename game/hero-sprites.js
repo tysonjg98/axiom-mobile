@@ -376,11 +376,25 @@ globalThis.AxiomHeroSprites = (() => {
     return fallbacks[animId] || 'Bereit';
   }
 
-  function preloadForLevel(level = 1) {
+  function preloadQuizAnimations() {
+    for (const animId of [...CORRECT_ANIMATIONS, ...WRONG_ANIMATIONS, ...Object.values(RESULT_ANIMATIONS)]) {
+      const spec = resolveAnimation(animId, { level: 1, requireLoaded: false });
+      if (spec) getImageRecord(spec.src);
+    }
+  }
+
+  function preloadForLevel(level = 1, { includeQuiz = false } = {}) {
     for (const animId of ['idle', 'walk', 'from-idle', 'attack', 'special', 'hit', 'victory']) {
       const spec = resolveAnimation(animId, { level, requireLoaded: false });
       if (spec) getImageRecord(spec.src);
     }
+    if (includeQuiz) preloadQuizAnimations();
+  }
+
+  function tierMeta(level = 1, activeManifest = manifest) {
+    const id = tierForLevel(level, activeManifest);
+    const entry = activeManifest?.tiers?.[id] || null;
+    return entry ? { id, minLevel: entry.minLevel, title: text(entry.title), status: text(entry.status) } : { id, minLevel: 1, title: '', status: '' };
   }
 
   function loadData(nextManifest, nextCatalog) {
@@ -423,6 +437,7 @@ globalThis.AxiomHeroSprites = (() => {
     RESULT_REPEAT_COUNT,
     tierForLevel,
     tierChain,
+    tierMeta,
     resolveCandidates,
     resolveAnimation,
     sampleFrame,
@@ -430,6 +445,7 @@ globalThis.AxiomHeroSprites = (() => {
     pickQuizResult,
     reactionLabel,
     preloadForLevel,
+    preloadQuizAnimations,
     loadData,
     init,
     onUpdate,

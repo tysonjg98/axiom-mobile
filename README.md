@@ -1,4 +1,4 @@
-# Axiom Mobile 2.12.0
+# Axiom Mobile 2.13.0
 
 Eine eigenständige, mobil optimierte Progressive Web App (PWA) ohne API, Ollama, Python-Backend, Datenbankserver oder externe Bibliotheken. Das Startpaket enthält 16 Fragen und 10 Begriffe zu Abschnitt 2.4 des Algebra-Skripts von Christoph Schweigert (Stand 21.10.2026), gedruckte Seiten 35–37. Das Skript selbst ist nicht Bestandteil der App.
 

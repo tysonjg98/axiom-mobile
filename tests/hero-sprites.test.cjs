@@ -25,9 +25,22 @@ test('manifest and catalog reference existing PNG files and every sw.js asset ex
   assert.ok(assetsList.includes('./assets/hero/animation-catalog.json'));
   assert.ok(assetsList.includes('./assets/sprites/hero/spritesheet-manifest.json'));
 
+  assert.equal(manifest.complete, true, 'spritesheet-manifest.json ist vollständig');
+  assert.equal(catalog.generationStatus?.complete, true, 'animation-catalog.json ist vollständig');
   for (const rel of assetsList) {
     const full = path.join(root, rel.replace(/^\.\//, ''));
     assert.ok(fs.existsSync(full), `Service-Worker-Asset fehlt auf der Festplatte: ${rel}`);
+  }
+  // Ensure every single PNG under assets/hero and assets/sprites/hero is precached in sw.js
+  const walkPngs = dir => fs.readdirSync(dir, { withFileTypes: true }).flatMap(entry => {
+    const full = path.join(dir, entry.name);
+    return entry.isDirectory() ? walkPngs(full) : (entry.name.endsWith('.png') ? [full] : []);
+  });
+  const allDiskPngs = walkPngs(path.join(root, 'assets'));
+  assert.equal(allDiskPngs.length, 43, 'alle 43 Hero-Sprite-PNGs (16 Katalog + 27 Evolutionstufen) sind vorhanden');
+  for (const full of allDiskPngs) {
+    const rel = './' + path.relative(root, full).replace(/\\/g, '/');
+    assert.ok(assetsList.includes(rel), `Disk-PNG fehlt im Service-Worker-Cache (sw.js): ${rel}`);
   }
   for (const entry of catalog.animations) {
     const rel = './' + entry.file.replace(/^\.\//, '');
@@ -57,13 +70,16 @@ test('level tiers and fallback chains resolve lv1..lv10 cleanly without errors',
   assert.equal(sprites.tierForLevel(10), 'lv10');
   assert.equal(sprites.tierForLevel(25), 'lv10');
 
-  // lv10 has idle & attack directly, but special/hit/victory fall back to lv7, and walk falls back to lv1
-  assert.equal(sprites.resolveAnimation('idle', { level: 10 }).tier, 'lv10');
-  assert.equal(sprites.resolveAnimation('attack', { level: 10 }).tier, 'lv10');
-  assert.equal(sprites.resolveAnimation('special', { level: 10 }).tier, 'lv7');
-  assert.equal(sprites.resolveAnimation('hit', { level: 10 }).tier, 'lv7');
-  assert.equal(sprites.resolveAnimation('victory', { level: 10 }).tier, 'lv7');
-  assert.equal(sprites.resolveAnimation('walk', { level: 10 }).tier, 'lv1');
+  // All 5 tiers (lv1, lv3, lv5, lv7, lv10) resolve idle, attack, special, hit and victory directly; walk & from-idle fall back to lv1
+  for (const [lvl, expectedTier] of [[1, 'lv1'], [3, 'lv3'], [5, 'lv5'], [7, 'lv7'], [10, 'lv10'], [20, 'lv10']]) {
+    for (const animId of ['idle', 'attack', 'special', 'hit', 'victory']) {
+      const spec = sprites.resolveAnimation(animId, { level: lvl });
+      assert.equal(spec.tier, expectedTier, `Level ${lvl} ${animId} nutzt ${expectedTier}`);
+    }
+    assert.equal(sprites.resolveAnimation('walk', { level: lvl }).tier, 'lv1');
+    assert.equal(sprites.resolveAnimation('from-idle', { level: lvl }).src, './assets/hero/walk/from-idle.png');
+  }
+  assert.equal(sprites.tierMeta(10).title, 'Axiom-Souveränin');
 
   // Catalog reactions and results resolve to assets/hero/*
   const slash = sprites.resolveAnimation('correct-sword-slash', { level: 5 });
@@ -190,10 +206,14 @@ test('pixel renderer draws loaded hero sprites with pixel-sharp anchor flipping 
   }
   context.Image = ReadyImage;
   try {
+    sprites.preloadQuizAnimations();
+    assert.ok(sprites.state().cachedImages >= 13, 'preloadQuizAnimations lädt alle 13 Quiz-Reaktionen und Ergebnisse vor');
     for (const sceneOpts of [
       { scene: 'hero', world: 'ruins', level: 7, stage: 2, sceneEffect: 'idle', animate: true },
       { scene: 'quiz', world: 'frostpeak', level: 3, stage: 0, quizAnim: { id: 'correct-magic-cast', startedAt: Date.now() }, animate: true },
       { scene: 'arena', world: 'moonarchive', boss: 'mothscribe', level: 10, stage: 2, action: { side: 'hero', kind: 'special', at: Date.now() }, animate: true },
+      { scene: 'arena', world: 'moonarchive', boss: 'mothscribe', level: 10, stage: 2, action: { side: 'boss', kind: 'attack', at: Date.now() }, animate: true },
+      { scene: 'arena', world: 'moonarchive', boss: 'mothscribe', level: 10, stage: 2, outcome: 'hero', animate: true },
       { scene: 'map', world: 'emberfoundry', level: 5, stage: 1, mapNodes: [{ progress: 0.5, complete: false, active: true }], animate: true }
     ]) {
       calls.length = 0;

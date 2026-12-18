@@ -2,6 +2,17 @@
 
 Wichtige Änderungen pro veröffentlichter Axiom-Version. Versionsnummern folgen `MAJOR.MINOR.PATCH`.
 
+## 2.13.0 — 18. Dezember 2026
+
+### Vollständige Hero-Sprite-Assets (LV1–LV10 & alle Quiz-Animationen)
+
+- Integriert die nun vollständig vorhandenen Hero-Sprite-Sheets der Stufe `lv10` (`lv10/special.png`, `lv10/hit.png`, `lv10/victory.png` zusätzlich zu `lv10/idle.png` und `lv10/attack.png`) sowie das aktualisierte `assets/sprites/hero/spritesheet-manifest.json` (`complete: true`). Alle 5 Evolutionstufen (`lv1`, `lv3`, `lv5`, `lv7`, `lv10` — 27 PNGs) und alle 16 Katalog-Animationen (`idle`, `walk`, `from-idle`, 5× `correct-*`, 5× `wrong-*`, 3× `result-*`) sind vollständig angebunden, ohne Dateien unter `assets/` zu verändern.
+- Ergänzt `preloadQuizAnimations()` und `tierMeta()` in `game/hero-sprites.js`, sodass Quiz-Reaktionen/-Ergebnisse und die jeweils aktuelle Evolutionstufe vorab geladen werden und ohne Flackern starten.
+- Verbessert die Bosskampf-Animationen in `game/pixel-renderer.js`: Bei Boss-Treffern spielt der Hero nun automatisch `hit` seiner Stufe ab, und beim Sieg läuft `victory` sauber 3× durch, bevor der Hero in `idle` ruht.
+- Behält die 3×-Wiederholung bei Quiz-Reaktionen, 5×-Wiederholung bei Quiz-Ergebnissen, die kompakte sticky Hero-Darstellung im Quiz, den animierten Hero im Abenteuer-/Lernreiter, die saubere Fallback-Kette (`lv10 → lv7 → lv5 → lv3 → lv1 → prozedural`) sowie die Respektierung von `prefers-reduced-motion` vollständig bei.
+- Nimmt alle 43 Hero-Sprite-PNGs und beide Manifest-JSONs vollständig in den Service-Worker-Cache (`axiom-mobile-2026-12-18-v29`) und den GitHub-Pages-Build (`scripts/build_public_site.py`) auf.
+- Aktualisiert Tests (`tests/hero-sprites.test.cjs` prüft nun alle 43 PNGs auf Festplatte und in `sw.js` sowie sämtliche Stufen `lv1`–`lv10`), Appversion (`2.13.0`), `README.md` und `PROJECT_STATUS.md`.
+
 ## 2.12.3 — 18. Dezember 2026
 
 ### Animierter Hero im Abenteuer-/Lernreiter

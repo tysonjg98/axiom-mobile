@@ -9,6 +9,7 @@
     "recommendedScale": 1
   },
   "levelThresholds": [1, 3, 5, 7, 10],
+  "complete": true,
   "tiers": {
     "lv1": {
       "minLevel": 1,
@@ -66,12 +67,14 @@
     "lv10": {
       "minLevel": 10,
       "title": "Axiom-Souveränin",
-      "status": "partial",
+      "status": "complete",
       "fallbackTier": "lv7",
-      "pendingAnimations": ["special", "hit", "victory"],
       "animations": {
-        "idle":   { "file": "lv10/idle.png",   "frames": 4, "cols": 4, "rows": 1, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 7,  "loop": true },
-        "attack": { "file": "lv10/attack.png", "frames": 4, "cols": 4, "rows": 1, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 10, "loop": false }
+        "idle":    { "file": "lv10/idle.png",    "frames": 4, "cols": 4, "rows": 1, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 7,  "loop": true },
+        "attack":  { "file": "lv10/attack.png",  "frames": 4, "cols": 4, "rows": 1, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 10, "loop": false },
+        "special": { "file": "lv10/special.png", "frames": 4, "cols": 4, "rows": 1, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 9,  "loop": false },
+        "hit":     { "file": "lv10/hit.png",     "frames": 4, "cols": 4, "rows": 1, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 10, "loop": false },
+        "victory": { "file": "lv10/victory.png", "frames": 4, "cols": 4, "rows": 1, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 8,  "loop": false }
       }
     }
   }
