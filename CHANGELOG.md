@@ -2,6 +2,15 @@
 
 Wichtige Änderungen pro veröffentlichter Axiom-Version. Versionsnummern folgen `MAJOR.MINOR.PATCH`.
 
+## 2.15.4 — 18. Dezember 2026
+
+### Bugfix: Korrektes Hero-Level-Tier im Quiz (lv3–lv10)
+
+- Behebt in `game/hero-sprites.js` (`resolveCandidates`), dass Quiz-spezifische Animations-IDs (`from-idle`, `correct-*`, `wrong-*`, `result-*`) bei höherstufigen Helden (`lv3`, `lv5`, `lv7`, `lv10`) immer auf die Level-1-Sprites aus `animation-catalog.json` zurückgefallen sind.
+- Entwickelte Heldenstufen behalten nun im gesamten Quiz (Fragenstart, richtige/falsche Antwort mit 3× Loop und Ergebnis mit 5× Loop) sowie in Story und Arena konsistent ihre jeweilige Evolutionsstufe (`lv3`–`lv10`), während Level-1–2-Helden weiterhin alle 16 Basis-/Katalog-Animationen nutzen und Offline-Fallbacks erhalten bleiben.
+- Übergibt das aktuelle Hero-Level an `preloadQuizAnimations(level)` in `game/hero-sprites.js` und `index.html`, damit die passenden Tier-Assets sofort vorgeladen werden.
+- Ergänzt Level-7-Quiz-Verifikationstests in `tests/hero-sprites.test.cjs`, hebt die Appversion auf `2.15.4` und den Service-Worker-Cache (`sw.js`) auf `axiom-mobile-2026-12-18-v37`.
+
 ## 2.15.3 — 18. Dezember 2026
 
 ### Leerer Erststart ohne Auto-Startpaket & direkter JSON-Upload-Button

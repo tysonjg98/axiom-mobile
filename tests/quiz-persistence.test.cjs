@@ -50,7 +50,7 @@ test('dashboard offers resume and the service worker cache is versioned', () => 
   assert.match(heroHome, /data-action="resume"/);
   assert.match(heroHome, /activeQuiz\s*\?\s*`<div class="hero-terminate-inline"><button class="quiz-end-button" data-action="terminate">/);
   const sw = fs.readFileSync(path.join(__dirname, '..', 'sw.js'), 'utf8');
-  assert.match(sw, /axiom-mobile-2026-12-18-v36/);
+  assert.match(sw, /axiom-mobile-2026-12-18-v37/);
 });
 
 test('pause saves the round and keeps reviews and Hero XP intact', () => {

@@ -50,7 +50,7 @@ globalThis.AxiomHeroSprites = (() => {
     'wrong-stumble': 'hit',
     'wrong-failed-magic': 'hit',
     'wrong-exhausted': 'hit',
-    'wrong-determination': 'idle',
+    'wrong-determination': 'hit',
     'result-legendary-victory': 'victory',
     'result-heroic-victory': 'victory',
     'result-rise-again': 'idle',
@@ -313,19 +313,59 @@ globalThis.AxiomHeroSprites = (() => {
     const catalogAnims = Array.isArray(activeCatalog?.animations) ? activeCatalog.animations : [];
     const catalogMatch = catalogAnims.find(item => item.id === rawId && item.status !== 'pending');
 
-    // Catalog-specific reactions, results and base transitions have highest priority for exact IDs.
     const isCatalogSpecific = /^(correct-|wrong-|result-|from-idle$)/.test(rawId);
+    const coreId = isCatalogSpecific ? (CATALOG_FALLBACK_CORE[rawId] || 'idle') : (ANIM_ALIASES[rawId] || rawId);
+    const startTier = tierForLevel(level, activeManifest);
+    const chain = tierChain(startTier, activeManifest);
+    const isHigherTier = startTier !== 'lv1' && own(activeManifest?.tiers, startTier);
+    const repeatOverride = isReactionId(rawId) ? REACTION_REPEAT_COUNT : isResultId(rawId) ? RESULT_REPEAT_COUNT : null;
+    const withOverrides = spec => (spec && repeatOverride && !spec.loop ? { ...spec, repeatCount: repeatOverride } : spec);
+
+    if (isHigherTier) {
+      // Evolved tiers (lv3, lv5, lv7, lv10) keep their tier appearance in Quiz, Story & Arena
+      // instead of downgrading to lv1 catalog sprites.
+      const higherChain = chain.filter(tierId => tierId !== 'lv1');
+      for (const tierId of higherChain) {
+        const anims = activeManifest?.tiers?.[tierId]?.animations;
+        if (anims && own(anims, coreId)) {
+          push(withOverrides(normalizeTierEntry(tierId, coreId, anims[coreId], activeManifest)));
+        }
+      }
+      if (coreId !== 'idle') {
+        for (const tierId of higherChain) {
+          const anims = activeManifest?.tiers?.[tierId]?.animations;
+          if (anims && own(anims, 'idle')) {
+            push(normalizeTierEntry(tierId, 'idle', anims.idle, activeManifest));
+          }
+        }
+      }
+      // Fallbacks if higher-tier PNGs fail to load offline
+      if (isCatalogSpecific && catalogMatch) {
+        push(normalizeCatalogEntry(catalogMatch, activeCatalog));
+      }
+      const lv1Anims = activeManifest?.tiers?.lv1?.animations;
+      if (lv1Anims && own(lv1Anims, coreId)) {
+        push(withOverrides(normalizeTierEntry('lv1', coreId, lv1Anims[coreId], activeManifest)));
+      }
+      if (!isCatalogSpecific && catalogMatch) {
+        push(normalizeCatalogEntry(catalogMatch, activeCatalog));
+      }
+      if (coreId !== 'idle' && lv1Anims && own(lv1Anims, 'idle')) {
+        push(normalizeTierEntry('lv1', 'idle', lv1Anims.idle, activeManifest));
+      }
+      return candidates;
+    }
+
+    // Level 1–2 (lv1): catalog reactions, results and transitions match the lv1 hero sprite directly.
     if (isCatalogSpecific && catalogMatch) {
       push(normalizeCatalogEntry(catalogMatch, activeCatalog));
     }
 
     // Core tier animations walk from the hero's level tier down the fallbackTier chain.
-    const coreId = isCatalogSpecific ? (CATALOG_FALLBACK_CORE[rawId] || 'idle') : (ANIM_ALIASES[rawId] || rawId);
-    const startTier = tierForLevel(level, activeManifest);
-    for (const tierId of tierChain(startTier, activeManifest)) {
+    for (const tierId of chain) {
       const anims = activeManifest?.tiers?.[tierId]?.animations;
       if (anims && own(anims, coreId)) {
-        push(normalizeTierEntry(tierId, coreId, anims[coreId], activeManifest));
+        push(withOverrides(normalizeTierEntry(tierId, coreId, anims[coreId], activeManifest)));
       }
     }
 
@@ -336,7 +376,7 @@ globalThis.AxiomHeroSprites = (() => {
 
     // Last-resort idle fallback down the tier chain before procedural renderer fallback.
     if (coreId !== 'idle') {
-      for (const tierId of tierChain(startTier, activeManifest)) {
+      for (const tierId of chain) {
         const anims = activeManifest?.tiers?.[tierId]?.animations;
         if (anims && own(anims, 'idle')) {
           push(normalizeTierEntry(tierId, 'idle', anims.idle, activeManifest));
@@ -467,9 +507,9 @@ globalThis.AxiomHeroSprites = (() => {
     return fallbacks[animId] || 'Bereit';
   }
 
-  function preloadQuizAnimations() {
-    for (const animId of [...CORRECT_ANIMATIONS, ...WRONG_ANIMATIONS, ...Object.values(RESULT_ANIMATIONS)]) {
-      const spec = resolveAnimation(animId, { level: 1, requireLoaded: false });
+  function preloadQuizAnimations(level = 1) {
+    for (const animId of ['from-idle', ...CORRECT_ANIMATIONS, ...WRONG_ANIMATIONS, ...Object.values(RESULT_ANIMATIONS)]) {
+      const spec = resolveAnimation(animId, { level, requireLoaded: false });
       if (spec) getImageRecord(spec.src);
     }
   }
@@ -479,7 +519,7 @@ globalThis.AxiomHeroSprites = (() => {
       const spec = resolveAnimation(animId, { level, requireLoaded: false });
       if (spec) getImageRecord(spec.src);
     }
-    if (includeQuiz) preloadQuizAnimations();
+    if (includeQuiz) preloadQuizAnimations(level);
   }
 
   function tierMeta(level = 1, activeManifest = manifest) {

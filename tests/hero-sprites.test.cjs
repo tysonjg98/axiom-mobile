@@ -78,26 +78,53 @@ test('level tiers and fallback chains resolve lv1..lv10 cleanly without errors',
   assert.equal(sprites.tierForLevel(10), 'lv10');
   assert.equal(sprites.tierForLevel(25), 'lv10');
 
-  // All 5 tiers (lv1, lv3, lv5, lv7, lv10) resolve idle, attack, special, hit and victory directly; walk & from-idle fall back to lv1
+  // All 5 tiers (lv1, lv3, lv5, lv7, lv10) resolve idle, attack, special, hit and victory directly.
+  // Level 1 uses lv1 walk/from-idle & catalog animations; evolved tiers (lv3–lv10) stay in their own tier instead of downgrading to lv1.
   for (const [lvl, expectedTier] of [[1, 'lv1'], [3, 'lv3'], [5, 'lv5'], [7, 'lv7'], [10, 'lv10'], [20, 'lv10']]) {
     for (const animId of ['idle', 'attack', 'special', 'hit', 'victory']) {
       const spec = sprites.resolveAnimation(animId, { level: lvl });
       assert.equal(spec.tier, expectedTier, `Level ${lvl} ${animId} nutzt ${expectedTier}`);
     }
-    assert.equal(sprites.resolveAnimation('walk', { level: lvl }).tier, 'lv1');
-    assert.equal(sprites.resolveAnimation('from-idle', { level: lvl }).src, './assets/hero/walk/from-idle.png');
+    assert.equal(sprites.resolveAnimation('walk', { level: lvl }).tier, expectedTier);
+    if (expectedTier === 'lv1') {
+      assert.equal(sprites.resolveAnimation('from-idle', { level: lvl }).src, './assets/hero/walk/from-idle.png');
+    } else {
+      assert.equal(sprites.resolveAnimation('from-idle', { level: lvl }).tier, expectedTier);
+    }
   }
   assert.equal(sprites.tierMeta(10).title, 'Axiom-Souveränin');
 
-  // Catalog reactions and results resolve to assets/hero/*
-  const slash = sprites.resolveAnimation('correct-sword-slash', { level: 5 });
-  assert.equal(slash.src, './assets/hero/correct/correct-sword-slash.png');
-  assert.equal(slash.anchorX, 52);
-  assert.equal(slash.anchorY, 76);
+  // Level 1 catalog reactions and results resolve to assets/hero/*
+  const slashLv1 = sprites.resolveAnimation('correct-sword-slash', { level: 1 });
+  assert.equal(slashLv1.src, './assets/hero/correct/correct-sword-slash.png');
+  assert.equal(slashLv1.anchorX, 52);
+  assert.equal(slashLv1.anchorY, 76);
 
   const rise = sprites.resolveAnimation('result-rise-again', { level: 1 });
   assert.equal(rise.src, './assets/hero/results/result-rise-again.png');
   assert.equal(rise.returnTo, 'idle');
+
+  // Level 7 Hero keeps lv7 tier sprites throughout Quiz (start, correct, wrong, results) with repeatCounts intact
+  assert.equal(sprites.resolveAnimation('from-idle', { level: 7 }).src, './assets/sprites/hero/lv7/idle.png');
+  assert.equal(sprites.resolveAnimation('walk', { level: 7 }).src, './assets/sprites/hero/lv7/idle.png');
+  const slashLv7 = sprites.resolveAnimation('correct-sword-slash', { level: 7 });
+  assert.equal(slashLv7.tier, 'lv7');
+  assert.equal(slashLv7.src, './assets/sprites/hero/lv7/attack.png');
+  assert.equal(slashLv7.repeatCount, 3);
+  const magicLv7 = sprites.resolveAnimation('correct-magic-cast', { level: 7 });
+  assert.equal(magicLv7.src, './assets/sprites/hero/lv7/special.png');
+  assert.equal(magicLv7.repeatCount, 3);
+  for (const wrongId of sprites.WRONG_ANIMATIONS) {
+    const wSpec = sprites.resolveAnimation(wrongId, { level: 7 });
+    assert.equal(wSpec.tier, 'lv7', `Level 7 ${wrongId} bleibt auf lv7`);
+    assert.equal(wSpec.src, './assets/sprites/hero/lv7/hit.png');
+    assert.equal(wSpec.repeatCount, 3);
+  }
+  const winLv7 = sprites.resolveAnimation('result-legendary-victory', { level: 7 });
+  assert.equal(winLv7.tier, 'lv7');
+  assert.equal(winLv7.src, './assets/sprites/hero/lv7/victory.png');
+  assert.equal(winLv7.repeatCount, 5);
+  assert.equal(sprites.resolveAnimation('result-rise-again', { level: 7 }).src, './assets/sprites/hero/lv7/idle.png');
 
   // Failed image automatically falls back to lower tier, and then to null (procedural fallback)
   class FailingTopTierImage {
@@ -232,6 +259,27 @@ test('pixel renderer draws loaded hero sprites with pixel-sharp anchor flipping 
       assert.equal(calls.filter(c => c[0] === 'image').length, 1, `scene ${sceneOpts.scene} draws sprite sheet`);
       assert.ok(calls.some(c => c[0] === 'scale' && c[1] === -1 && c[2] === 1), 'left-facing PNG is horizontally flipped to face right');
       assert.equal(ctx.imageSmoothingEnabled, false);
+    }
+    // Level 7 Quiz renders lv7 tier sprites across start, correct, wrong and result states
+    const quizDrawn = [];
+    const quizCtx = {
+      clearRect() {}, fillRect() {},
+      drawImage(img) { quizDrawn.push(img.src); },
+      save() {}, restore() {}, translate() {}, scale() {},
+      globalAlpha: 1, fillStyle: '', imageSmoothingEnabled: true
+    };
+    const quizCanvas = { width: 320, height: 180, style: {}, getContext: () => quizCtx, hasAttribute: () => true, setAttribute() {} };
+    sprites.preloadQuizAnimations(7);
+    for (const [animId, expectedPart] of [
+      ['from-idle', '/lv7/idle.png'],
+      ['correct-sword-slash', '/lv7/attack.png'],
+      ['wrong-confused', '/lv7/hit.png'],
+      ['result-heroic-victory', '/lv7/victory.png']
+    ]) {
+      quizDrawn.length = 0;
+      renderer.draw(quizCanvas, { scene: 'quiz', world: 'frostpeak', level: 7, stage: 1, quizAnim: { id: animId, startedAt: Date.now() }, animate: true }, 100);
+      assert.equal(quizDrawn.length, 1);
+      assert.ok(quizDrawn[0].includes(expectedPart), `Level-7-Quiz (${animId}) zeichnet ${expectedPart}, nicht ${quizDrawn[0]}`);
     }
   } finally {
     delete context.Image;
