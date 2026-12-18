@@ -1,0 +1,255 @@
+{
+  "version": 1,
+  "facing": "left",
+  "canvasTarget": {
+    "width": 320,
+    "height": 180,
+    "recommendedScale": 1
+  },
+  "frameWidth": 128,
+  "frameHeight": 112,
+  "anchorX": 72,
+  "footY": 104,
+  "bosses": {
+    "frostwarden": {
+      "id": "frostwarden",
+      "name": "Frostwächter",
+      "title": "Hüter des Firnpasses",
+      "world": "frostpeak",
+      "animations": {
+        "idle": {
+          "file": "assets/bosses/frostwarden/idle.png",
+          "frames": 4,
+          "cols": 4,
+          "rows": 1,
+          "frameWidth": 128,
+          "frameHeight": 112,
+          "anchorX": 72,
+          "footY": 104,
+          "fps": 6,
+          "loop": true
+        },
+        "attack": {
+          "file": "assets/bosses/frostwarden/attack.png",
+          "frames": 4,
+          "cols": 4,
+          "rows": 1,
+          "frameWidth": 128,
+          "frameHeight": 112,
+          "anchorX": 72,
+          "footY": 104,
+          "fps": 8,
+          "loop": false
+        },
+        "special": {
+          "file": "assets/bosses/frostwarden/special.png",
+          "frames": 4,
+          "cols": 4,
+          "rows": 1,
+          "frameWidth": 128,
+          "frameHeight": 112,
+          "anchorX": 72,
+          "footY": 104,
+          "fps": 7,
+          "loop": false
+        },
+        "dodge": {
+          "file": "assets/bosses/frostwarden/dodge.png",
+          "frames": 4,
+          "cols": 4,
+          "rows": 1,
+          "frameWidth": 128,
+          "frameHeight": 112,
+          "anchorX": 72,
+          "footY": 104,
+          "fps": 8,
+          "loop": false
+        },
+        "hit": {
+          "file": "assets/bosses/frostwarden/hit.png",
+          "frames": 4,
+          "cols": 4,
+          "rows": 1,
+          "frameWidth": 128,
+          "frameHeight": 112,
+          "anchorX": 72,
+          "footY": 104,
+          "fps": 9,
+          "loop": false
+        },
+        "defeat": {
+          "file": "assets/bosses/frostwarden/defeat.png",
+          "frames": 4,
+          "cols": 4,
+          "rows": 1,
+          "frameWidth": 128,
+          "frameHeight": 112,
+          "anchorX": 72,
+          "footY": 104,
+          "fps": 5,
+          "loop": false
+        }
+      }
+    },
+    "mothscribe": {
+      "id": "mothscribe",
+      "name": "Mottenarchivarin",
+      "title": "Archiv der stillen Beweise",
+      "world": "moonarchive",
+      "animations": {
+        "idle": {
+          "file": "assets/bosses/mothscribe/idle.png",
+          "frames": 4,
+          "cols": 4,
+          "rows": 1,
+          "frameWidth": 128,
+          "frameHeight": 112,
+          "anchorX": 72,
+          "footY": 104,
+          "fps": 6,
+          "loop": true
+        },
+        "attack": {
+          "file": "assets/bosses/mothscribe/attack.png",
+          "frames": 4,
+          "cols": 4,
+          "rows": 1,
+          "frameWidth": 128,
+          "frameHeight": 112,
+          "anchorX": 72,
+          "footY": 104,
+          "fps": 8,
+          "loop": false
+        },
+        "special": {
+          "file": "assets/bosses/mothscribe/special.png",
+          "frames": 4,
+          "cols": 4,
+          "rows": 1,
+          "frameWidth": 128,
+          "frameHeight": 112,
+          "anchorX": 72,
+          "footY": 104,
+          "fps": 7,
+          "loop": false
+        },
+        "dodge": {
+          "file": "assets/bosses/mothscribe/dodge.png",
+          "frames": 4,
+          "cols": 4,
+          "rows": 1,
+          "frameWidth": 128,
+          "frameHeight": 112,
+          "anchorX": 72,
+          "footY": 104,
+          "fps": 8,
+          "loop": false
+        },
+        "hit": {
+          "file": "assets/bosses/mothscribe/hit.png",
+          "frames": 4,
+          "cols": 4,
+          "rows": 1,
+          "frameWidth": 128,
+          "frameHeight": 112,
+          "anchorX": 72,
+          "footY": 104,
+          "fps": 9,
+          "loop": false
+        },
+        "defeat": {
+          "file": "assets/bosses/mothscribe/defeat.png",
+          "frames": 4,
+          "cols": 4,
+          "rows": 1,
+          "frameWidth": 128,
+          "frameHeight": 112,
+          "anchorX": 72,
+          "footY": 104,
+          "fps": 5,
+          "loop": false
+        }
+      }
+    },
+    "ironmonger": {
+      "id": "ironmonger",
+      "name": "Kupferkoloss",
+      "title": "Maschine der letzten Reihe",
+      "world": "emberfoundry",
+      "animations": {
+        "idle": {
+          "file": "assets/bosses/ironmonger/idle.png",
+          "frames": 4,
+          "cols": 4,
+          "rows": 1,
+          "frameWidth": 128,
+          "frameHeight": 112,
+          "anchorX": 72,
+          "footY": 104,
+          "fps": 6,
+          "loop": true
+        },
+        "attack": {
+          "file": "assets/bosses/ironmonger/attack.png",
+          "frames": 4,
+          "cols": 4,
+          "rows": 1,
+          "frameWidth": 128,
+          "frameHeight": 112,
+          "anchorX": 72,
+          "footY": 104,
+          "fps": 8,
+          "loop": false
+        },
+        "special": {
+          "file": "assets/bosses/ironmonger/special.png",
+          "frames": 4,
+          "cols": 4,
+          "rows": 1,
+          "frameWidth": 128,
+          "frameHeight": 112,
+          "anchorX": 72,
+          "footY": 104,
+          "fps": 7,
+          "loop": false
+        },
+        "dodge": {
+          "file": "assets/bosses/ironmonger/dodge.png",
+          "frames": 4,
+          "cols": 4,
+          "rows": 1,
+          "frameWidth": 128,
+          "frameHeight": 112,
+          "anchorX": 72,
+          "footY": 104,
+          "fps": 8,
+          "loop": false
+        },
+        "hit": {
+          "file": "assets/bosses/ironmonger/hit.png",
+          "frames": 4,
+          "cols": 4,
+          "rows": 1,
+          "frameWidth": 128,
+          "frameHeight": 112,
+          "anchorX": 72,
+          "footY": 104,
+          "fps": 9,
+          "loop": false
+        },
+        "defeat": {
+          "file": "assets/bosses/ironmonger/defeat.png",
+          "frames": 4,
+          "cols": 4,
+          "rows": 1,
+          "frameWidth": 128,
+          "frameHeight": 112,
+          "anchorX": 72,
+          "footY": 104,
+          "fps": 5,
+          "loop": false
+        }
+      }
+    }
+  }
+}

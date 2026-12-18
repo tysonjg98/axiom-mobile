@@ -8,6 +8,7 @@ const { createApp, html, root } = require('./support/app-harness.cjs');
 
 const manifest = JSON.parse(fs.readFileSync(path.join(root, 'assets', 'sprites', 'hero', 'spritesheet-manifest.json'), 'utf8'));
 const catalog = JSON.parse(fs.readFileSync(path.join(root, 'assets', 'hero', 'animation-catalog.json'), 'utf8'));
+const bossesManifest = JSON.parse(fs.readFileSync(path.join(root, 'assets', 'bosses', 'bosses-manifest.json'), 'utf8'));
 
 function spriteEnv() {
   const context = {};
@@ -49,8 +50,20 @@ test('manifest and catalog reference existing PNG files and every sw.js asset ex
     }
   }
   assert.equal(tierPngCount, 27, 'alle 27 Evolutionstufen-PNGs (lv1–lv10) sind im Manifest und in sw.js');
+  assert.ok(assetsList.includes('./assets/bosses/bosses-manifest.json'), 'bosses-manifest.json in sw.js');
+  let bossPngCount = 0;
+  for (const [bossId, boss] of Object.entries(bossesManifest.bosses)) {
+    for (const [animId, entry] of Object.entries(boss.animations || {})) {
+      bossPngCount++;
+      const rel = './' + entry.file.replace(/^\.\//, '');
+      assert.ok(fs.existsSync(path.join(root, entry.file)), `Boss-PNG fehlt: ${bossId}/${animId}`);
+      assert.ok(assetsList.includes(rel), `Boss-PNG fehlt in sw.js: ${rel}`);
+    }
+  }
+  assert.equal(bossPngCount, 18, 'alle 18 Boss-PNGs (3 Bosse × 6 Animationen) sind vorhanden und in sw.js');
   const buildScript = fs.readFileSync(path.join(root, 'scripts', 'build_public_site.py'), 'utf8');
   assert.match(buildScript, /APP_DIRECTORIES = \("game", "examples", "schemas", "assets"\)/);
+  assert.match(buildScript, /bosses-manifest\.json/);
   assert.match(html, /<script src="game\/hero-sprites\.js"><\/script>/);
 });
 
@@ -304,4 +317,108 @@ test('story reader animates Hero on scene transitions (walk), comprehension answ
   app.click({ action: 'story-complete' });
   assert.equal(app.get('storyAnim.id'), 'result-heroic-victory');
   assert.match(app.markup(), /data-story-anim="result-heroic-victory"/);
+});
+
+test('boss sprite loader, combat choreography, defeat hold and procedural fallback work for all 3 bosses', () => {
+  const { context, sprites, renderer } = spriteEnv();
+  sprites.loadData(manifest, catalog, bossesManifest);
+
+  for (const bossId of ['frostwarden', 'mothscribe', 'ironmonger']) {
+    for (const animId of sprites.BOSS_ANIMATIONS) {
+      const spec = sprites.resolveBossAnimation(bossId, animId);
+      assert.ok(spec, `${bossId}/${animId} auflösbar`);
+      assert.equal(spec.src, `./assets/bosses/${bossId}/${animId}.png`);
+      assert.equal(spec.frameWidth, 128);
+      assert.equal(spec.frameHeight, 112);
+      assert.equal(spec.anchorX, 72);
+      assert.equal(spec.anchorY, 104);
+    }
+    const defeatSpec = sprites.resolveBossAnimation(bossId, 'defeat');
+    assert.equal(defeatSpec.returnTo, null, 'defeat hält die Endpose statt zurück in idle zu springen');
+    const defeatDone = sprites.sampleFrame(defeatSpec, 2000, true);
+    assert.equal(defeatDone.finished, true);
+    assert.equal(defeatDone.step, defeatSpec.frameCount - 1);
+    assert.equal(defeatDone.returnTo, null);
+  }
+
+  // Failed boss attack PNG cleanly falls back to boss idle PNG
+  class FailingBossAttackImage {
+    set src(value) {
+      this._src = value;
+      if (value.endsWith('/attack.png')) {
+        this.complete = true;
+        this.naturalWidth = 0;
+        this.onerror?.();
+      } else {
+        this.complete = true;
+        this.naturalWidth = 512;
+        this.onload?.();
+      }
+    }
+    get src() { return this._src; }
+  }
+  const bossFallback = sprites.resolveBossAnimation('frostwarden', 'attack', { requireLoaded: true, ImageCtor: FailingBossAttackImage });
+  assert.equal(bossFallback.id, 'idle', 'defekte Boss-Angriffsgrafik fällt auf Boss-Idle zurück');
+
+  // Arena renders BOTH Hero (flipped right) and Boss (facing left) with combat choreography & offline fallback
+  const drawnImages = [];
+  const ctx = {
+    clearRect() {},
+    fillRect() {},
+    drawImage(img) { drawnImages.push(img.src); },
+    save() {}, restore() {}, translate() {}, scale() {},
+    globalAlpha: 1, fillStyle: '', imageSmoothingEnabled: true
+  };
+  const canvas = { width: 320, height: 180, style: {}, getContext: () => ctx, hasAttribute: () => true, setAttribute() {} };
+
+  // Offline / no Image constructor on a fresh environment -> procedural fallback without crash
+  const offlineEnv = spriteEnv();
+  offlineEnv.sprites.loadData(manifest, catalog, bossesManifest);
+  offlineEnv.renderer.draw(canvas, { scene: 'arena', world: 'frostpeak', boss: 'frostwarden', level: 5, stage: 1, action: { side: 'boss', kind: 'special', at: Date.now() }, animate: false }, 0);
+  assert.equal(drawnImages.length, 0);
+
+  class ReadyBossAndHeroImage {
+    set src(value) { this._src = value; this.complete = true; this.naturalWidth = 512; this.onload?.(); }
+    get src() { return this._src; }
+  }
+  const fresh = spriteEnv();
+  fresh.sprites.loadData(manifest, catalog, bossesManifest);
+  fresh.context.Image = ReadyBossAndHeroImage;
+  try {
+    fresh.sprites.preloadBoss('ironmonger');
+    // 1. Hero attacks -> Hero plays attack, Boss reacts with hit
+    drawnImages.length = 0;
+    fresh.renderer.draw(canvas, { scene: 'arena', world: 'emberfoundry', boss: 'ironmonger', level: 10, stage: 2, action: { side: 'hero', kind: 'attack', at: Date.now() }, animate: true }, 50);
+    assert.equal(drawnImages.length, 2);
+    assert.ok(drawnImages.some(s => s.includes('/lv10/attack.png')));
+    assert.ok(drawnImages.some(s => s.includes('/ironmonger/hit.png')));
+
+    // 2. Boss special attacks -> Boss plays special, Hero reacts with hit
+    drawnImages.length = 0;
+    fresh.renderer.draw(canvas, { scene: 'arena', world: 'emberfoundry', boss: 'ironmonger', level: 10, stage: 2, action: { side: 'boss', kind: 'special', at: Date.now() }, animate: true }, 50);
+    assert.equal(drawnImages.length, 2);
+    assert.ok(drawnImages.some(s => s.includes('/lv10/hit.png')));
+    assert.ok(drawnImages.some(s => s.includes('/ironmonger/special.png')));
+
+    // 3. Hero wrong answer (hero hit) -> Boss strikes with attack, Hero plays hit
+    drawnImages.length = 0;
+    fresh.renderer.draw(canvas, { scene: 'arena', world: 'emberfoundry', boss: 'ironmonger', level: 10, stage: 2, action: { side: 'hero', kind: 'hit', at: Date.now() }, animate: true }, 50);
+    assert.equal(drawnImages.length, 2);
+    assert.ok(drawnImages.some(s => s.includes('/lv10/hit.png')));
+    assert.ok(drawnImages.some(s => s.includes('/ironmonger/attack.png')));
+
+    // 4. Hero wins -> Hero plays victory, Boss plays defeat
+    drawnImages.length = 0;
+    fresh.renderer.draw(canvas, { scene: 'arena', world: 'emberfoundry', boss: 'ironmonger', level: 10, stage: 2, outcome: 'hero', animate: true }, 50);
+    assert.equal(drawnImages.length, 2);
+    assert.ok(drawnImages.some(s => s.includes('/lv10/victory.png')));
+    assert.ok(drawnImages.some(s => s.includes('/ironmonger/defeat.png')));
+
+    // 5. Reduced motion -> static poses rendered cleanly without crash
+    drawnImages.length = 0;
+    fresh.renderer.draw(canvas, { scene: 'arena', world: 'emberfoundry', boss: 'ironmonger', level: 10, stage: 2, outcome: 'hero', animate: false }, 0);
+    assert.equal(drawnImages.length, 2);
+  } finally {
+    delete fresh.context.Image;
+  }
 });

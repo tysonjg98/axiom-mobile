@@ -2,6 +2,19 @@
 
 Wichtige Änderungen pro veröffentlichter Axiom-Version. Versionsnummern folgen `MAJOR.MINOR.PATCH`.
 
+## 2.15.0 — 18. Dezember 2026
+
+### Boss-Sprite-Assets & Kampfanimationen in der Arena
+
+- Integriert über `game/hero-sprites.js` und `game/pixel-renderer.js` das Boss-Manifest (`assets/bosses/bosses-manifest.json`) sowie alle 18 Pixel-Art-Sprite-Sheets der drei Bosse (`frostwarden`, `mothscribe`, `ironmonger`, jeweils mit `idle`, `attack`, `special`, `dodge`, `hit`, `defeat`), ohne Dateien unter `assets/` zu verändern.
+- Ergänzt lebendige, aufeinander abgestimmte Kampfanimationen in der Bossarena:
+  - Bei richtiger Antwort greift der Hero an (`attack` / `special`) und der Boss reagiert mit `hit` (bzw. `defeat` bei Sieg, bleibt auf der Niederlage-Pose liegen).
+  - Bei falscher Antwort oder Boss-Treffer spielt der Boss `attack` bzw. `special` ab und der Hero reagiert mit `hit`; bei Boss-Fehlschlag zeigt der Boss `dodge`.
+  - Im Wartezustand nutzen beide `idle`, am Kampfende `victory` / `defeat` (Hero) bzw. `defeat` / `special` (Boss).
+  - Fällt bei noch nicht geladenen oder offline fehlenden Boss-Bildern nahtlos auf die prozeduralen Boss-Sprites zurück und respektiert `prefers-reduced-motion` sowie die App-Animationseinstellung.
+- Nimmt `assets/bosses/bosses-manifest.json` und alle 18 Boss-PNGs vollständig in den Service-Worker-Cache (`axiom-mobile-2026-12-18-v33`) und den GitHub-Pages-Build (`scripts/build_public_site.py`) auf.
+- Ergänzt automatisierte Boss-Sprite- & Kampfanimations-Tests in `tests/hero-sprites.test.cjs`, hebt die Appversion auf `2.15.0` und aktualisiert `README.md` sowie `PROJECT_STATUS.md`.
+
 ## 2.14.2 — 18. Dezember 2026
 
 ### Story-Reader: Sticky-Szene beim Scrollen

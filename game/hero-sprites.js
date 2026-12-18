@@ -4,7 +4,10 @@
 globalThis.AxiomHeroSprites = (() => {
   const MANIFEST_URL = './assets/sprites/hero/spritesheet-manifest.json';
   const CATALOG_URL = './assets/hero/animation-catalog.json';
+  const BOSSES_MANIFEST_URL = './assets/bosses/bosses-manifest.json';
   const SPRITES_BASE = './assets/sprites/hero/';
+  const BOSS_ANIMATIONS = Object.freeze(['idle', 'attack', 'special', 'dodge', 'hit', 'defeat']);
+  const BOSS_ALIASES = Object.freeze({ victory: 'special', miss: 'dodge' });
   const CORRECT_ANIMATIONS = Object.freeze([
     'correct-sword-slash',
     'correct-magic-cast',
@@ -59,6 +62,7 @@ globalThis.AxiomHeroSprites = (() => {
 
   let manifest = null;
   let catalog = null;
+  let bossesManifest = null;
   let initPromise = null;
   const imageCache = new Map();
   const listeners = new Set();
@@ -153,6 +157,93 @@ globalThis.AxiomHeroSprites = (() => {
       facing: manifestMeta?.facing || 'left',
       flipForRight: manifestMeta?.flipHorizontallyForRightFacing !== false
     };
+  }
+
+  function normalizeBossEntry(bossId, animId, entry, manifestMeta) {
+    if (!entry || !entry.file) return null;
+    const cols = Math.max(1, Number(entry.cols) || Number(entry.frames) || 1);
+    const rows = Math.max(1, Number(entry.rows) || 1);
+    const frameCount = Math.max(1, Number(entry.frames) || cols * rows);
+    const frameWidth = Math.max(1, Number(entry.frameWidth) || Number(manifestMeta?.frameWidth) || 128);
+    const frameHeight = Math.max(1, Number(entry.frameHeight) || Number(manifestMeta?.frameHeight) || 112);
+    const anchorX = Number.isFinite(entry.anchorX) ? entry.anchorX : (Number.isFinite(manifestMeta?.anchorX) ? manifestMeta.anchorX : Math.round(frameWidth / 2));
+    const anchorY = Number.isFinite(entry.footY) ? entry.footY : (Number.isFinite(manifestMeta?.footY) ? manifestMeta.footY : frameHeight);
+    const fps = Math.max(1, Number(entry.fps) || 6);
+    const facing = manifestMeta?.facing || 'left';
+    return {
+      id: animId,
+      bossId,
+      label: `${bossId}:${animId}`,
+      category: 'boss',
+      tier: bossId,
+      src: normalizePath(entry.file, './'),
+      frameWidth,
+      frameHeight,
+      cols,
+      rows,
+      frameCount,
+      frameOrder: Array.from({ length: frameCount }, (_, i) => i),
+      fps,
+      anchorX,
+      anchorY,
+      scale: Number(manifestMeta?.canvasTarget?.recommendedScale) || 1,
+      loop: entry.loop === true,
+      repeatCount: 1,
+      returnTo: animId === 'defeat' ? null : (entry.loop ? null : 'idle'),
+      durationMs: Math.round((frameCount / fps) * 1000),
+      facing,
+      flipForRight: facing === 'left'
+    };
+  }
+
+  function resolveBossCandidates(bossId, animId, { activeBossesManifest = bossesManifest } = {}) {
+    const boss = activeBossesManifest?.bosses?.[bossId];
+    if (!boss || !boss.animations) return [];
+    const candidates = [];
+    const seenSrc = new Set();
+    const push = spec => {
+      if (!spec || !spec.src || seenSrc.has(spec.src)) return;
+      seenSrc.add(spec.src);
+      candidates.push(spec);
+    };
+    const rawId = text(animId) || 'idle';
+    const mappedId = BOSS_ALIASES[rawId] || rawId;
+    if (own(boss.animations, mappedId)) {
+      push(normalizeBossEntry(bossId, mappedId, boss.animations[mappedId], activeBossesManifest));
+    }
+    if (mappedId !== 'idle' && own(boss.animations, 'idle')) {
+      push(normalizeBossEntry(bossId, 'idle', boss.animations.idle, activeBossesManifest));
+    }
+    return candidates;
+  }
+
+  function resolveBossAnimation(bossId, animId = 'idle', options = {}) {
+    const { requireLoaded = false, activeBossesManifest = bossesManifest, ImageCtor = globalThis.Image } = options;
+    const candidates = resolveBossCandidates(bossId, animId, { activeBossesManifest });
+    if (!candidates.length) return null;
+    if (!requireLoaded) {
+      for (const spec of candidates) {
+        const rec = imageCache.get(spec.src);
+        if (rec?.status === 'error') continue;
+        return spec;
+      }
+      return null;
+    }
+    for (const spec of candidates) {
+      const rec = getImageRecord(spec.src, ImageCtor);
+      if (rec?.status === 'ready' && rec.image && rec.image.complete && rec.image.naturalWidth > 0) {
+        return { ...spec, image: rec.image };
+      }
+    }
+    return null;
+  }
+
+  function preloadBoss(bossId) {
+    if (!bossId) return;
+    for (const animId of BOSS_ANIMATIONS) {
+      const spec = resolveBossAnimation(bossId, animId, { requireLoaded: false });
+      if (spec) getImageRecord(spec.src);
+    }
   }
 
   function tierForLevel(level = 1, activeManifest = manifest) {
@@ -327,7 +418,7 @@ globalThis.AxiomHeroSprites = (() => {
       sw: spec.frameWidth,
       sh: spec.frameHeight,
       finished,
-      returnTo: finished ? (spec.returnTo || 'idle') : null
+      returnTo: finished ? (spec.returnTo === undefined ? 'idle' : spec.returnTo) : null
     };
   }
 
@@ -397,20 +488,29 @@ globalThis.AxiomHeroSprites = (() => {
     return entry ? { id, minLevel: entry.minLevel, title: text(entry.title), status: text(entry.status) } : { id, minLevel: 1, title: '', status: '' };
   }
 
-  function loadData(nextManifest, nextCatalog) {
+  function loadData(nextManifest, nextCatalog, nextBossesManifest) {
     if (nextManifest && typeof nextManifest === 'object') manifest = nextManifest;
     if (nextCatalog && typeof nextCatalog === 'object') catalog = nextCatalog;
+    if (nextBossesManifest && typeof nextBossesManifest === 'object') bossesManifest = nextBossesManifest;
     notify();
+  }
+
+  function loadBossesData(nextBossesManifest) {
+    if (nextBossesManifest && typeof nextBossesManifest === 'object') {
+      bossesManifest = nextBossesManifest;
+      notify();
+    }
   }
 
   function init(fetchImpl = globalThis.fetch) {
     if (initPromise) return initPromise;
     if (typeof fetchImpl !== 'function') return Promise.resolve(false);
     const loadJson = url => fetchImpl(url).then(res => (res && res.ok ? res.json() : null)).catch(() => null);
-    initPromise = Promise.all([loadJson(MANIFEST_URL), loadJson(CATALOG_URL)]).then(([m, c]) => {
+    initPromise = Promise.all([loadJson(MANIFEST_URL), loadJson(CATALOG_URL), loadJson(BOSSES_MANIFEST_URL)]).then(([m, c, b]) => {
       if (m) manifest = m;
       if (c) catalog = c;
-      if (manifest || catalog) {
+      if (b) bossesManifest = b;
+      if (manifest || catalog || bossesManifest) {
         preloadForLevel(1);
         notify();
         return true;
@@ -423,6 +523,7 @@ globalThis.AxiomHeroSprites = (() => {
   function reset() {
     manifest = null;
     catalog = null;
+    bossesManifest = null;
     initPromise = null;
     imageCache.clear();
   }
@@ -430,9 +531,11 @@ globalThis.AxiomHeroSprites = (() => {
   return {
     MANIFEST_URL,
     CATALOG_URL,
+    BOSSES_MANIFEST_URL,
     CORRECT_ANIMATIONS,
     WRONG_ANIMATIONS,
     RESULT_ANIMATIONS,
+    BOSS_ANIMATIONS,
     REACTION_REPEAT_COUNT,
     RESULT_REPEAT_COUNT,
     tierForLevel,
@@ -440,16 +543,20 @@ globalThis.AxiomHeroSprites = (() => {
     tierMeta,
     resolveCandidates,
     resolveAnimation,
+    resolveBossCandidates,
+    resolveBossAnimation,
     sampleFrame,
     pickQuizReaction,
     pickQuizResult,
     reactionLabel,
     preloadForLevel,
     preloadQuizAnimations,
+    preloadBoss,
     loadData,
+    loadBossesData,
     init,
     onUpdate,
     reset,
-    state: () => ({ hasManifest: !!manifest, hasCatalog: !!catalog, cachedImages: imageCache.size })
+    state: () => ({ hasManifest: !!manifest, hasCatalog: !!catalog, hasBossesManifest: !!bossesManifest, cachedImages: imageCache.size })
   };
 })();

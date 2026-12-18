@@ -82,9 +82,9 @@ test('navigation, opt-out controls, offline visuals and backup integration are p
   assert.match(html, /Bosskampf konfigurieren/);
   assert.match(html, /battle-arena-canvas/);
   assert.match(html, /clean\.hero=validHero\(b\.hero\)/);
-  assert.match(html, /VERSION 2\.14\.2/);
+  assert.match(html, /VERSION 2\.15\.0/);
   const sw = fs.readFileSync(path.join(__dirname, '..', 'sw.js'), 'utf8');
-  assert.match(sw, /axiom-mobile-2026-12-18-v32/);
+  assert.match(sw, /axiom-mobile-2026-12-18-v33/);
 });
 
 test('Hero page renders the pixel character, XP progress, skills and the former Heute overview', () => {

@@ -170,7 +170,7 @@ def copy_whitelisted_app(output: Path) -> None:
                 continue
             if directory == "assets" and not (
                 source.suffix == ".png"
-                or source.name in {"animation-catalog.json", "spritesheet-manifest.json"}
+                or source.name in {"animation-catalog.json", "spritesheet-manifest.json", "bosses-manifest.json"}
             ):
                 continue
             target = destination_dir / relative
