@@ -1,9 +1,9 @@
 # Axiom Mobile – Projektstatus & Technische Bestandsaufnahme
 
 **Stand:** 18. Dezember 2026  
-**Aktuelle App-Version:** `2.21.0`  
-**Service-Worker-Cache:** `axiom-mobile-2026-12-18-v44` (`sw.js`)  
-**Geprüfter Git-Stand:** `main` (Schlanker Brand-Header & Versionsanzeige in Einstellungen auf `feat/slim-header-version-in-settings` → `main`)  
+**Aktuelle App-Version:** `2.22.0`  
+**Service-Worker-Cache:** `axiom-mobile-2026-12-18-v45` (`sw.js`)  
+**Geprüfter Git-Stand:** `main` (Mein Hero Überarbeitung: Hero-Interaktion, Look-Schnellauswahl, Tages-Quests, Abenteurer-Shop & Trophäen-Regal auf `feat/hero-home-rpg-overhaul` → `main`)  
 **Zweck dieser Datei:** Lebende technische Referenz für die nahtlose Zusammenarbeit zwischen OpenAI Codex, Antigravity und manueller Entwicklung. Diese Datei soll nach jeder größeren Änderung bzw. jedem Release aktualisiert werden.
 
 ---
@@ -24,7 +24,7 @@ Axiom Mobile ist eine offlinefähige, mobile-first Progressive Web App (PWA) fü
 | Bereich | Dateien | Aufgabe |
 | --- | --- | --- |
 | **App-Kern & UI** | `index.html` (~152 KB) | Gesamte UI (3 Hauptreiter unten: Mein Hero als Fantasy-RPG-Startseite, Lernen inkl. Lexikon-Schnellzugriff, Einstellungen mit Charakter, Audio, Lernen, Datenverwaltung-Untermenüs), Styles, eingebettetes Startpaket, Quiz-, Spaced-Repetition-, Lexikon-, Import-/Backup- und Bosskampf-Steuerung |
-| **PWA & Assets** | `sw.js`, `manifest.webmanifest`, `icon-192.png`, `icon-512.png`, `starter.json`, `assets/hero/**`, `assets/sprites/hero/**`, `assets/bosses/**` | Offline-Caching (`v44` inkl. Audio-MP3s, aller 43 Hero-Sprite-PNGs für `lv1`–`lv10` & Quiz-Animationen, aller 18 Boss-Sprite-PNGs für 3 Bosse, aller 3 Manifeste, `hero-sprites.js`, `boss-ui.js` und `cloud-sync.js`), Web-App-Manifest, App-Icons und externes Startpaket-JSON |
+| **PWA & Assets** | `sw.js`, `manifest.webmanifest`, `icon-192.png`, `icon-512.png`, `starter.json`, `assets/hero/**`, `assets/sprites/hero/**`, `assets/bosses/**` | Offline-Caching (`v45` inkl. Audio-MP3s, aller 43 Hero-Sprite-PNGs für `lv1`–`lv10` & Quiz-Animationen, aller 18 Boss-Sprite-PNGs für 3 Bosse, aller 3 Manifeste, `hero-sprites.js`, `boss-ui.js`, `hero-rpg.js` und `cloud-sync.js`), Web-App-Manifest, App-Icons und externes Startpaket-JSON |
 | **RPG- & Spielmodule** | `game/rpg-state.js` | Versioniertes RPG-Datenmodell (`version: 1`), Antwortverlauf (max. 500 Einträge), Begriffs-/Kapitelfortschritt, 6 Errungenschaften, Migration älterer Spielstände |
 | | `game/world-map.js` | Datengetriebene Weltkarte (Vorlesung → Hauptkapitel → ein-/ausklappbare Kapitel-Accordions) inkl. Direktstart-Kapitelquiz, Story-Zugang, Erklärungen, Trainingsmodi und eingebetteter Bossarena |
 | | `game/pixel-assets.js` | Eigenständige Pixel-Art-Sprites (Hero-Fallback, 4 Story-Figuren, 3 Bosse), 4 Biomes, 24 Story-Schauplätze |
@@ -38,7 +38,8 @@ Axiom Mobile ist eine offlinefähige, mobile-first Progressive Web App (PWA) fü
 | | `game/file-reader.js` | Robuster Dateileser mit `FileReader`-Fallback und iOS-/Dateien-App-Hinweis |
 | | `game/audio-manager.js`, `game/audio/*.mp3` | Offline-AudioManager (Web-Audio-`GainNode`-Kanäle für Musik/Effekte/Dialoge auch auf iOS, iOS-Kontext-Wiederherstellung, `MediaElementAudioSourceNode`-/`muted`-Fallback, 3 Wiedergabemodi) |
 | | `game/navigation.js` | Reine Navigationsdaten und -helfer (3 Hauptreiter, Lernen-Ansichten, 4 Einstellungskategorien, Legacy-Aliase) |
-| | `game/hero-home.js` | Immersive Hero-Startseite: Charaktername, zustandsabhängiges „Abenteuer fortsetzen“, echte Lernstatistiken, erweiterbare RPG-Slots (`Quests`, `Skill Tree`, `Ausrüstung`) |
+| | `game/hero-home.js` | Immersive Hero-Startseite: antippbarer Hero mit Sprechblase, Charaktername, Look-Schnellauswahl, zustandsabhängiges „Abenteuer fortsetzen“, Tages-Quests, Abenteurer-Shop, Trophäen-Regal und echte Lernstatistiken |
+| | `game/hero-rpg.js` | Reine RPG-Logik für Tages-Quests (echter Tagesfortschritt & Münz-Belohnungen), Abenteurer-Shop (Waffen-Skins, Titel, Bosskampf-Tränke), Ausrüstungs-Loadout und Hero-Interaktionen |
 | | `game/learning-world.js` | Kompakter Lernen-Hub (Schnellzugriffe für fällige Wiederholungen, Freies Quiz, pausierte Sitzungen und Zugang zur Weltkarte) sowie reine Projektions- & Bossarena-Helfer |
 | | `game/cloud-sync.js` | Optionales Offline-First Cloud-Sync-Modul (Supabase Auth + PostgREST per `fetch()`, deterministischer Merge, Konflikterkennung, Offline-Queue, `service_role`-Key-Blocker) |
 | **Beispiele & Schemas** | `examples/axiom-story-example.json`, `examples/algebra-kapitel-1-storypaket.json`, `schemas/axiom-story-v1.schema.json` | Formatbeispiel (1 Story), Kapitel-1-Storypaket (3 Stories, 24 Szenen, 11 Fragen) und JSON-Schema |

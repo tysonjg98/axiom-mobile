@@ -36,16 +36,19 @@ test('character name sanitization, defaults, length cap and HTML safety', () => 
   assert.equal(api.hasCustomName({ name: 'Noether' }), true);
 });
 
-test('Hero start page renders prominent hero stage, real stats, optional RPG slots and Lernen access', () => {
+test('Hero start page renders prominent interactive hero stage, daily quests, shop access, trophy shelf and removes duplicate chapter list', () => {
   const app = createApp();
   assert.equal(app.get('tab'), 'hero');
   const markup = app.markup();
   assert.match(markup, /class="card hero-stage-card"/);
   assert.match(markup, /id="hero-pixel-canvas"/);
+  assert.match(markup, /data-action="hero-tap"/, 'Hero-Szene ist antippbar');
   assert.match(markup, /LVL 1/);
   assert.match(markup, /Novize der Axiome/);
   assert.match(markup, /<h1>Mein Hero<\/h1>/);
   assert.match(markup, /data-action="hero-name-edit"/);
+  assert.match(markup, /class="hero-look-bar"/, 'Waffen-/Look-Schnellauswahl direkt beim Hero');
+  assert.match(markup, /data-equip-weapon="blade-standard"/);
   assert.match(markup, /role="progressbar"/);
   assert.match(markup, /0 XP/);
   assert.match(markup, /100 XP bis Level 2/);
@@ -54,14 +57,75 @@ test('Hero start page renders prominent hero stage, real stats, optional RPG slo
   assert.match(markup, /data-action="hero-continue"/);
   assert.match(markup, /data-action="learn-hub"/);
   assert.match(markup, /data-action="newquiz"/);
+  assert.match(markup, /Tages-Quests/);
+  assert.match(markup, /5 Fragen richtig beantworten/);
+  assert.match(markup, /5er-Combo erreichen/);
+  assert.match(markup, /1 Boss besiegen/);
+  assert.match(markup, /Abenteurer-Shop/);
+  assert.match(markup, /data-action="hero-shop-open"/);
+  assert.match(markup, /Trophäen-Regal/);
+  assert.match(markup, /class="hero-trophy-grid"/);
   assert.match(markup, /Fähigkeiten/);
-  assert.match(markup, /Errungenschaften/);
-  for (const slot of ['quests', 'skill-tree', 'equipment']) {
-    assert.match(markup, new RegExp(`data-rpg-slot="${slot}"`));
-  }
+  assert.doesNotMatch(markup, /hero-chapter-list/, 'doppelte Kapitel-Liste wurde von Mein Hero entfernt');
+  assert.doesNotMatch(markup, /Deine Lernbereiche/, 'keine doppelte Lernbereiche-Liste mehr auf Mein Hero');
   assert.ok(app.markup().indexOf('id="hero-pixel-canvas"') < app.markup().indexOf('Fähigkeiten'), 'animierter Hero steht prominent oben');
-  assert.match(fs.readFileSync(path.join(root, 'sw.js'), 'utf8'), /\.\/game\/hero-home\.js/);
+  const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
+  assert.match(sw, /\.\/game\/hero-home\.js/);
+  assert.match(sw, /\.\/game\/hero-rpg\.js/);
   assert.match(html, /<script src="game\/hero-home\.js"><\/script>/);
+  assert.match(html, /<script src="game\/hero-rpg\.js"><\/script>/);
+});
+
+test('tapping the Hero triggers speech bubble & pose, daily quests award coins, and Shop unlocks/equips weapon skins, titles & potions', () => {
+  const app = createApp();
+  // 1. Tap Hero -> speech bubble appears and cycles contextual RPG quotes
+  app.click({ action: 'hero-tap' });
+  let markup = app.markup();
+  assert.match(markup, /class="hero-speech-bubble"/);
+  assert.match(markup, /100 XP bis Level 2/);
+  app.click({ action: 'hero-tap' });
+  assert.match(app.markup(), /Bossarena/);
+
+  // 2. Complete today's 5-correct & 5-combo & 1-boss quests from real history and claim rewards
+  app.run(`
+    const now = Date.now();
+    for (let i = 0; i < 5; i++) state.rpg.answerHistory.push({ id: 'ev-' + i, questionId: 'n01', conceptId: 'normal', chapter: '2.4', category: 'Definition', source: 'quiz', correct: true, selected: [0], solution: [0], xp: 10, at: now });
+    state.rpg.battleHistory.push({ id: 'win-today', boss: 'frostwarden', difficulty: 'normal', course: 'Algebra', chapters: null, outcome: 'hero', heroHp: 80, heroMaxHp: 100, bossHp: 0, bossMaxHp: 150, at: now });
+    save(state, false);
+    render();
+  `);
+  assert.ok(app.has({ claimQuest: 'daily-5-correct' }));
+  assert.ok(app.has({ claimQuest: 'daily-combo-5' }));
+  assert.ok(app.has({ claimQuest: 'daily-boss-win' }));
+
+  app.click({ claimQuest: 'daily-5-correct' });
+  app.click({ claimQuest: 'daily-combo-5' });
+  app.click({ claimQuest: 'daily-boss-win' });
+  assert.equal(app.get('state.rpg.economy.gold'), 105, '25 + 35 + 45 = 105 Münzen eingesammelt');
+  assert.equal(app.has({ claimQuest: 'daily-5-correct' }), false, 'Quest kann nicht doppelt eingesammelt werden');
+  assert.match(app.markup(), /✓ Eingesammelt/);
+
+  // 3. Open Abenteurer-Shop, buy weapon skin, title & boss potion, return to Mein Hero & quick-switch look
+  app.click({ action: 'hero-shop-open' });
+  assert.equal(app.get('heroShopOpen'), true);
+  assert.match(app.markup(), /<h1>Abenteurer-Shop<\/h1>/);
+  assert.match(app.markup(), /Waffen-Skins/);
+  assert.match(app.markup(), /Bosskampf-Tränke/);
+
+  app.click({ shopBuy: 'blade-crystal' }); // 40 gold -> 65 left
+  app.click({ shopBuy: 'title-pioneer' }); // 30 gold -> 35 left
+  app.click({ shopBuy: 'potion-heal' });   // 25 gold -> 10 left
+  assert.equal(app.get('state.rpg.economy.gold'), 10);
+  assert.equal(app.get('state.rpg.loadout.weapon'), 'blade-crystal');
+  assert.equal(app.get('state.rpg.loadout.title'), 'title-pioneer');
+
+  app.click({ action: 'hero-shop-close' });
+  assert.equal(app.get('heroShopOpen'), false);
+  markup = app.markup();
+  assert.match(markup, /Beweis-Pionier/, 'ausgerüsteter Titel erscheint über dem Charakternamen');
+  assert.ok(app.has({ equipWeapon: 'blade-crystal' }), 'freigeschaltete Kristallklinge in Schnellauswahl');
+  app.click({ equipWeapon: 'blade-standard' });
+  assert.equal(app.get('state.rpg.loadout.weapon'), 'blade-standard');
 });
 
 test('character name can be edited on Mein Hero and in Settings, persists locally and survives backup/restore', () => {

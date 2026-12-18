@@ -206,13 +206,70 @@ globalThis.AxiomHeroHome = (() => {
     };
   }
 
+  function renderShopPage(app) {
+    const rpg = app.state.rpg || {};
+    const api = globalThis.AxiomHeroRpg;
+    const gold = Math.max(0, Number(rpg.economy?.gold) || 0);
+    const activeWeapon = api ? api.equippedWeapon(rpg) : null;
+    const activeTitle = api ? api.equippedTitle(rpg) : null;
+
+    const renderGroup = (category, heading, sub) => {
+      const items = api ? api.itemsByCategory(category) : [];
+      return `<section class="card hero-compact-card hero-shop-group" data-shop-category="${app.esc(category)}">` +
+        `<div class="row"><h2>${app.esc(heading)}</h2><span class="muted">${items.length}</span></div>` +
+        `<p class="muted hero-section-sub">${app.esc(sub)}</p>` +
+        `<div class="hero-shop-list">${items.map(item => {
+          const qty = api.inventoryQty(rpg, item.id);
+          const owned = qty > 0;
+          const canAfford = gold >= item.price;
+          let actionHtml = '';
+          if (item.consumable) {
+            actionHtml = `<button class="smallbtn hero-shop-buy" data-shop-buy="${app.esc(item.id)}" ${canAfford ? '' : 'disabled'}>Kaufen · ${item.price} 🪙</button>`;
+          } else if (owned) {
+            const isEquipped = (item.category === 'weapon' && activeWeapon?.id === item.id) || (item.category === 'title' && activeTitle?.id === item.id);
+            const attr = item.category === 'weapon' ? `data-equip-weapon="${app.esc(item.id)}"` : `data-equip-title="${app.esc(item.id)}"`;
+            actionHtml = isEquipped
+              ? `<span class="chip hero-equipped-chip">Aktiv</span>`
+              : `<button class="smallbtn" ${attr}>Auswählen</button>`;
+          } else {
+            actionHtml = `<button class="smallbtn hero-shop-buy" data-shop-buy="${app.esc(item.id)}" ${canAfford ? '' : 'disabled'}>${item.price} 🪙</button>`;
+          }
+          const badge = item.consumable && qty > 0 ? ` · Bestand ×${qty}` : '';
+          return `<div class="hero-shop-item ${owned && !item.consumable ? 'is-owned' : ''}" data-shop-item="${app.esc(item.id)}">` +
+            `<span class="hero-shop-icon" style="${item.accent ? `border-color:${item.accent};color:${item.accent}` : ''}" aria-hidden="true">${app.esc(item.icon)}</span>` +
+            `<div class="hero-shop-copy"><b>${app.esc(item.name)}${badge}</b><small>${app.esc(item.description)}</small></div>` +
+            `<div class="hero-shop-cta">${actionHtml}</div>` +
+          `</div>`;
+        }).join('')}</div>` +
+      `</section>`;
+    };
+
+    app.view.innerHTML =
+      app.button('← Zurück zu Mein Hero', 'hero-shop-close', 'smallbtn') +
+      `<div style="margin-top:20px" class="row"><div><div class="eyebrow">Mein Hero</div><h1>Abenteurer-Shop</h1></div><span class="chip hero-gold-chip" data-gold="${gold}">🪙 ${gold} Münzen</span></div>` +
+      `<p class="muted">Verdiene Münzen über Tages-Quests und schalte Waffen-Skins, Titel oder Bosskampf-Tränke frei. Lerninhalte bleiben immer frei zugänglich.</p>` +
+      app.alertHtml() +
+      renderGroup('weapon', 'Waffen-Skins', 'Wechsle das Aussehen deiner Klinge direkt auf Mein Hero.') +
+      renderGroup('title', 'Titel', 'Persönliche Ehrentitel über deinem Charakternamen.') +
+      renderGroup('potion', 'Bosskampf-Tränke', 'Praktische Verbrauchsgegenstände für schwere Bosskämpfe.');
+  }
+
   function renderPage(app) {
+    if (app.shopOpen && globalThis.AxiomHeroRpg) {
+      renderShopPage(app);
+      return;
+    }
+
     const h = app.state.hero;
+    const rpg = app.state.rpg || {};
+    const rpgApi = globalThis.AxiomHeroRpg;
     const level = app.heroLevel(h.xp);
     const stage = app.heroStage(level);
     const name = displayName(h);
     const rawName = sanitizeName(h.name);
-    const rank = rankForStage(stage);
+    const equippedWeapon = rpgApi ? rpgApi.equippedWeapon(rpg) : null;
+    const equippedTitle = rpgApi ? rpgApi.equippedTitle(rpg) : null;
+    const rank = equippedTitle ? equippedTitle.name : rankForStage(stage);
     const nextLevel = (level * 100) - h.xp;
     const progress = h.xp % 100;
     const nextStage = app.stageLevels[stage + 1];
@@ -223,14 +280,18 @@ globalThis.AxiomHeroHome = (() => {
       chapters: app.chapters,
       now: app.now
     });
-    const { adventure, activeQuiz, activeBattle, stats, chapterStats } = summary;
+    const { adventure, activeQuiz, activeBattle, stats } = summary;
     const skills = Object.entries(app.skills);
     const achievements = app.achievements || [];
     const unlockedCount = achievements.filter(item => item.unlocked).length;
-    const optionalModules = modules();
     const editing = !!app.editingName;
     const dueLabel = stats.dueReviews > 0 ? `${stats.dueReviews} fällig` : `${stats.dueAll} bereit`;
     const dueSub = stats.dueReviews > 0 ? 'Wiederholungen' : 'Fragen bereit';
+    const gold = Math.max(0, Number(rpg.economy?.gold) || 0);
+    const daily = rpgApi ? rpgApi.resolveDailyQuests(app.state, app.now) : { quests: [], claimableCount: 0 };
+    const weapons = rpgApi ? rpgApi.unlockedWeapons(rpg) : [];
+    const titles = rpgApi ? rpgApi.unlockedTitles(rpg) : [];
+    const interaction = app.interaction && (app.now - (app.interaction.at || 0) < 6000) ? app.interaction : null;
 
     const nameBlock = editing
       ? `<form class="hero-name-form" data-hero-name-form><label class="sr-only" for="hero-name-input">Charaktername</label><input id="hero-name-input" type="text" maxlength="${MAX_NAME_LENGTH}" value="${app.esc(rawName)}" placeholder="${app.esc(DEFAULT_NAME)}" autocomplete="nickname"><div class="hero-name-actions"><button type="submit" class="smallbtn hero-name-save">Speichern</button><button type="button" class="smallbtn hero-name-cancel" data-action="hero-name-cancel">Abbrechen</button></div></form>`
@@ -240,20 +301,76 @@ globalThis.AxiomHeroHome = (() => {
       ? `<button class="btn hero-adventure-cta" data-action="resume">${app.esc(adventure.ctaLabel)}</button>`
       : `<button class="btn hero-adventure-cta" data-action="${app.esc(adventure.action)}">${app.esc(adventure.ctaLabel)}</button>`;
 
-    const chaptersMarkup = chapterStats.length
-      ? chapterStats.map(item => `<button class="item hero-chapter-item" data-chapter="${app.esc(item.chapter)}"><b>${app.esc(item.chapter)}</b><small>${item.done} / ${item.total} bearbeitet · ${item.due} bereit</small><div class="track" style="margin:6px 0 0"><div style="width:${item.total ? item.done / item.total * 100 : 0}%"></div></div></button>`).join('')
-      : '<p class="muted">Noch keine Lernbereiche importiert.</p>';
+    const lookBarHtml = rpgApi
+      ? `<div class="hero-look-bar" role="group" aria-label="Waffen- und Look-Schnellauswahl">` +
+          weapons.map(item => {
+            const active = equippedWeapon?.id === item.id;
+            return `<button type="button" class="hero-look-pill ${active ? 'is-active' : ''}" data-equip-weapon="${app.esc(item.id)}" aria-pressed="${active}" style="${active && item.accent ? `border-color:${item.accent}` : ''}"><span aria-hidden="true">${app.esc(item.icon)}</span>${app.esc(item.name)}</button>`;
+          }).join('') +
+          titles.map(item => {
+            const active = equippedTitle?.id === item.id;
+            return `<button type="button" class="hero-look-pill is-title ${active ? 'is-active' : ''}" data-equip-title="${app.esc(item.id)}" aria-pressed="${active}"><span aria-hidden="true">${app.esc(item.icon)}</span>${app.esc(item.name)}</button>`;
+          }).join('') +
+          `<button type="button" class="hero-look-pill is-shop" data-action="hero-shop-open">+ Shop</button>` +
+        `</div>`
+      : '';
+
+    const questsHtml = rpgApi
+      ? `<section class="card hero-compact-card hero-quests-card" aria-labelledby="hero-quests-heading">` +
+          `<div class="row"><h2 id="hero-quests-heading">Tages-Quests</h2><span class="chip hero-gold-chip" data-gold="${gold}">🪙 ${gold} Münzen</span></div>` +
+          `<div class="hero-quest-list">${daily.quests.map(q => {
+            const rightAction = q.claimable
+              ? `<button class="smallbtn hero-quest-claim" data-claim-quest="${app.esc(q.id)}">+${q.rewardGold} 🪙 einsammeln</button>`
+              : q.claimed
+                ? `<span class="chip hero-quest-done">✓ Eingesammelt</span>`
+                : `<span class="hero-quest-reward">+${q.rewardGold} 🪙</span>`;
+            return `<div class="hero-quest-row ${q.claimable ? 'is-claimable' : q.claimed ? 'is-claimed' : ''}" data-quest-id="${app.esc(q.id)}">` +
+              `<div class="hero-quest-top"><span class="hero-quest-title"><span aria-hidden="true">${app.esc(q.icon)}</span> <b>${app.esc(q.title)}</b></span>${rightAction}</div>` +
+              `<div class="hero-quest-bar"><div class="track" role="progressbar" aria-label="${app.esc(q.title)}" aria-valuemin="0" aria-valuemax="${q.target}" aria-valuenow="${q.current}"><div style="width:${q.progressPct}%"></div></div><small class="mono">${q.current} / ${q.target}</small></div>` +
+            `</div>`;
+          }).join('')}</div>` +
+        `</section>`
+      : '';
+
+    const shopEntryHtml = rpgApi
+      ? `<section class="card hero-compact-card hero-shop-entry" aria-labelledby="hero-shop-heading">` +
+          `<div class="row"><h2 id="hero-shop-heading">Abenteurer-Shop</h2><span class="chip hero-gold-chip">🪙 ${gold} Münzen</span></div>` +
+          `<p class="muted hero-section-sub">Waffen-Skins, Titel und Bosskampf-Tränke für deine gesammelten Münzen.</p>` +
+          `<button class="btn secondary" data-action="hero-shop-open">Shop öffnen (${weapons.length} ${weapons.length === 1 ? 'Skin' : 'Skins'} freigeschaltet)</button>` +
+        `</section>`
+      : '';
+
+    const trophyShelfHtml =
+      `<section class="card hero-compact-card hero-trophy-shelf" aria-labelledby="hero-trophies-heading">` +
+        `<div class="row"><h2 id="hero-trophies-heading">Trophäen-Regal</h2><span class="chip">${unlockedCount} / ${achievements.length}</span></div>` +
+        `<div class="hero-trophy-grid">${achievements.map(item => {
+          const icon = rpgApi ? rpgApi.trophyIcon(item.id) : (item.unlocked ? '✦' : '◇');
+          return `<div class="hero-trophy-item ${item.unlocked ? 'unlocked' : ''}" data-trophy-id="${app.esc(item.id)}">` +
+            `<span class="hero-trophy-icon" aria-hidden="true">${app.esc(icon)}</span>` +
+            `<b>${app.esc(item.title)}</b>` +
+            `<small>${item.unlocked ? 'Freigeschaltet' : app.esc(item.goal)}</small>` +
+          `</div>`;
+        }).join('')}</div>` +
+      `</section>`;
+
+    const speechBubbleHtml = interaction
+      ? `<div class="hero-speech-bubble" role="status" data-interaction-seq="${interaction.seq}">${app.esc(interaction.text)}</div>`
+      : `<span class="hero-tap-hint" aria-hidden="true">Antippen</span>`;
 
     app.view.innerHTML = app.alertHtml() +
       `<section class="card hero-stage-card">` +
         `<div class="hero-scene hero-stage-frame ${h.settings.animations ? 'is-animated' : ''}" data-stage="${stage}" data-world="${app.esc(world)}">` +
-          `<canvas id="hero-pixel-canvas" class="hero-pixel-canvas" width="320" height="180" aria-label="${app.esc(name)}, Level ${level}, Stufe ${stage + 1} in ${app.esc(worldLabel(world))}"></canvas>` +
-          `<span class="hero-level-pill">LVL ${level}</span>` +
-          `<span class="hero-biome-tag">${app.esc(worldLabel(world))}</span>` +
-          `<span class="hero-stage-tag">STUFE ${stage + 1} · ${app.esc(stageTag(stage))}</span>` +
+          `<button type="button" class="hero-stage-tap" data-action="hero-tap" aria-label="Mit ${app.esc(name)} interagieren">` +
+            `<canvas id="hero-pixel-canvas" class="hero-pixel-canvas" width="320" height="180" aria-label="${app.esc(name)}, Level ${level}, Stufe ${stage + 1} in ${app.esc(worldLabel(world))}"></canvas>` +
+            `<span class="hero-level-pill">LVL ${level}</span>` +
+            `<span class="hero-biome-tag">${app.esc(worldLabel(world))}</span>` +
+            `<span class="hero-stage-tag">STUFE ${stage + 1} · ${app.esc(stageTag(stage))}</span>` +
+            speechBubbleHtml +
+          `</button>` +
         `</div>` +
         `<div class="hero-stage-body">` +
           nameBlock +
+          lookBarHtml +
           `<div class="hero-xp-block">` +
             `<div class="row hero-xp-meta"><b>${h.xp} XP</b><span>${nextLevel} XP bis Level ${level + 1}</span></div>` +
             `<div class="hero-xp-track" role="progressbar" aria-label="Fortschritt bis Level ${level + 1}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${progress}"><span class="${h.settings.animations ? 'is-animated' : ''}" style="width:${progress}%"></span></div>` +
@@ -278,23 +395,13 @@ globalThis.AxiomHeroHome = (() => {
         (activeBattle ? `<button class="btn secondary hero-battle-pill" data-action="battle-open">Pausierten Bosskampf fortsetzen</button>` : '') +
         (activeQuiz ? `<div class="hero-terminate-inline"><button class="quiz-end-button" data-action="terminate">Quiz beenden</button></div>` : '') +
       `</section>` +
+      questsHtml +
+      shopEntryHtml +
+      trophyShelfHtml +
       `<section class="card hero-compact-card">` +
         `<div class="row"><h2>Fähigkeiten</h2><span class="muted">${nextStage ? `Stufe ${stage + 2} ab Lvl ${nextStage}` : 'Höchste Stufe erreicht'}</span></div>` +
         `<div class="hero-skills">${skills.map(([id, label]) => `<div class="hero-skill"><div class="row"><span>${app.esc(label)}</span><b>${h.skills[id]} XP</b></div><div class="hero-skill-track"><span style="width:${Math.min(100, h.skills[id] % 100)}%"></span></div></div>`).join('')}</div>` +
-      `</section>` +
-      `<section class="card hero-compact-card">` +
-        `<div class="row"><h2>Dein Training</h2><span class="muted">${stats.totalQuestions} Fragen · ${stats.totalConcepts} Begriffe</span></div>` +
-        `<p class="muted hero-section-sub">Deine Lernbereiche – tippe auf ein Kapitel für ein gezieltes Training.</p>` +
-        `<div class="hero-chapter-list">${chaptersMarkup}</div>` +
-      `</section>` +
-      `<section class="card hero-compact-card hero-rpg-slots">` +
-        `<div class="row"><h2>Abenteurer-Gilde</h2><span class="muted">Ausbau</span></div>` +
-        `<div class="hero-module-grid">${optionalModules.map(mod => `<details class="hero-module" data-rpg-slot="${app.esc(mod.id)}"><summary><span class="hero-module-icon" aria-hidden="true">${app.esc(mod.icon)}</span><b>${app.esc(mod.title)}</b><small>${app.esc(mod.status)}</small></summary><p class="muted">${app.esc(mod.detail)}</p></details>`).join('')}</div>` +
-      `</section>` +
-      `<details class="card hero-compact-card hero-achievements-panel">` +
-        `<summary class="row"><h2>Errungenschaften</h2><span class="chip">${unlockedCount} / ${achievements.length}</span></summary>` +
-        `<div class="hero-achievements">${achievements.map(item => `<div class="hero-achievement ${item.unlocked ? 'unlocked' : ''}"><span aria-hidden="true">${item.unlocked ? '✦' : '◇'}</span><div><b>${app.esc(item.title)}</b><small>${item.unlocked ? 'Freigeschaltet' : app.esc(item.goal)}</small></div></div>`).join('')}</div>` +
-      `</details>`;
+      `</section>`;
 
     app.mount(app.$('#hero-pixel-canvas'), {
       scene: 'hero',

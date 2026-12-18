@@ -19,6 +19,8 @@ globalThis.AxiomRpgState = (() => {
       storySettings: { typewriter: false },
       economy: { gold: 0 },
       inventory: [],
+      loadout: { weapon: 'blade-standard', title: '' },
+      dailyQuests: { date: '', claimed: [] },
       unlocks: { courses: [], regions: [], locations: [] },
       achievements: {},
       saves: { activeId: 'local', slots: { local: { id: 'local', name: 'Lokaler Spielstand', createdAt: now, updatedAt: now } } },
@@ -73,6 +75,11 @@ globalThis.AxiomRpgState = (() => {
       let id = cleanId(item.id);
       return id ? { id, qty: Math.max(1, count(item.qty) || 1), acquiredAt: Number.isFinite(item.acquiredAt) ? item.acquiredAt : now } : null;
     }).filter(Boolean) : [];
+    let rawLoadout = isObject(raw.loadout) ? raw.loadout : {};
+    let loadout = { weapon: cleanId(rawLoadout.weapon) || 'blade-standard', title: cleanId(rawLoadout.title) || '' };
+    let rawDaily = isObject(raw.dailyQuests) ? raw.dailyQuests : {};
+    let dailyDate = typeof rawDaily.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(rawDaily.date) ? rawDaily.date : '';
+    let dailyQuests = { date: dailyDate, claimed: Array.isArray(rawDaily.claimed) ? [...new Set(rawDaily.claimed.map(cleanId).filter(Boolean))].slice(0, 20) : [] };
     let battleHistory = Array.isArray(raw.battleHistory) ? raw.battleHistory.filter(isObject).slice(-BATTLE_HISTORY_LIMIT).map((entry, index) => ({
       id: cleanId(entry.id) || `battle-${index}`,
       boss: cleanId(entry.boss) || 'frostwarden',
@@ -100,6 +107,8 @@ globalThis.AxiomRpgState = (() => {
       storySettings: { typewriter: storySettings.typewriter === true },
       economy,
       inventory,
+      loadout,
+      dailyQuests,
       unlocks: Object.fromEntries(['courses', 'regions', 'locations'].map(key => [key, Array.isArray(lists[key]) ? [...new Set(lists[key].map(cleanId).filter(Boolean))] : []])),
       achievements,
       saves: { activeId: cleanId(raw.saves?.activeId) && normalizedSlots[raw.saves.activeId] ? raw.saves.activeId : 'local', slots: normalizedSlots },

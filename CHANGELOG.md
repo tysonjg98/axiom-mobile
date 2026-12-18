@@ -2,6 +2,16 @@
 
 Wichtige Änderungen pro veröffentlichter Axiom-Version. Versionsnummern folgen `MAJOR.MINOR.PATCH`.
 
+## 2.22.0 — 18. Dezember 2026
+
+### Mein Hero: Interaktion, Look-Schnellauswahl, Tages-Quests, Abenteurer-Shop & Trophäen-Regal
+
+- **Doppelte Kapitel-Übersicht entfernt (`game/hero-home.js`):** Entfernt `chaptersMarkup` („Dein Training / Deine Lernbereiche“) von `Mein Hero`, während der zentrale Einstiegs-Button (**Abenteuer fortsetzen** bzw. **Lade hier die JSON-Datei hoch** im leeren Zustand) erhalten bleibt.
+- **Mit dem Hero interagieren & Look-Schnellauswahl (`game/hero-home.js`, `game/hero-rpg.js`, `index.html`):** Beim Antippen der Hero-Szene (`data-action="hero-tap"`) reagiert die Figur mit Pose/Animation und kontextbezogener Sprechblase (XP bis zum nächsten Level, nächster Boss, fällige Wiederholungen, fertige Tages-Quests oder Motivationsspruch). Direkt beim Hero bietet eine kompakte Schnellauswahl-Leiste den sofortigen Wechsel freigeschalteter Waffen-Skins und Titel.
+- **Tages-Quests (`game/hero-rpg.js`, `game/rpg-state.js`):** Zeigt 3 kompakte Tages-Quests aus dem echten Lern- und Kampfverlauf (*5 Fragen richtig beantworten*, *5er-Combo erreichen*, *1 Boss besiegen*) mit Fortschrittsbalken und Button zum Einsammeln der Münz-Belohnung (`rpg.economy.gold`).
+- **Abenteurer-Shop & Trophäen-Regal (`game/hero-home.js`, `game/hero-rpg.js`, `index.html`):** Fügt auf `Mein Hero` den Zugang zum übersichtlichen **Abenteurer-Shop** (Unteransicht für Waffen-Skins, Titel und im Bosskampf einsetzbare Tränke) sowie das kompakte **Trophäen-Regal** (6 Errungenschaften als visuelle Trophäen-Kacheln) hinzu. Bestehende Backups bleiben über `rpg.loadout` und `rpg.dailyQuests` vollständig abwärtskompatibel.
+- Aktualisiert Tests (`tests/hero-home.test.cjs`, `tests/navigation.test.cjs`, `tests/hero-progression.test.cjs`, `tests/learning-packages.test.cjs` u. a.), Appversion (`2.22.0`), Service-Worker-Cache (`axiom-mobile-2026-12-18-v45` inkl. `./game/hero-rpg.js`), `README.md` und `PROJECT_STATUS.md`.
+
 ## 2.21.0 — 18. Dezember 2026
 
 ### Schlanker App-Header (Brand-Streifen) & Versionsanzeige in den Einstellungen

@@ -83,28 +83,30 @@ test('static chrome has three bottom tabs (Mein Hero, Lernen, Einstellungen), a 
   assert.match(html, /<script src="game\/navigation\.js"><\/script>/);
 });
 
-test('the app opens on Mein Hero and Mein Hero contains every former Heute function', () => {
+test('the app opens on Mein Hero with interactive stage, quests, shop, trophies and central learning CTA', () => {
   const app = createApp();
   assert.equal(app.get('tab'), 'hero');
   assert.deepEqual(app.activeNavTabs(), ['hero']);
   const markup = app.markup();
   assert.match(markup, /<h1>Mein Hero<\/h1>/);
   assert.match(markup, /id="hero-pixel-canvas"/);
-  assert.match(markup, /Dein Training/);
   assert.match(markup, /16 Fragen bereit/);
-  assert.match(markup, /Deine Lernbereiche/);
   assert.match(markup, /Trefferquote/);
+  assert.match(markup, /Tages-Quests/);
+  assert.match(markup, /Abenteurer-Shop/);
+  assert.match(markup, /Trophäen-Regal/);
   assert.ok(app.has({ action: 'newquiz' }));
-  assert.ok(app.has({ chapter: '2.4 Normalteiler und Isomorphiesätze' }));
+  assert.ok(app.has({ action: 'hero-continue' }));
+  assert.ok(app.has({ action: 'hero-shop-open' }));
+  assert.doesNotMatch(markup, /hero-chapter-list/, 'keine doppelte Kapitel-Liste mehr auf Mein Hero');
   assert.match(markup, /Fähigkeiten/);
-  assert.match(markup, /Errungenschaften/);
   assert.doesNotMatch(markup, /data-hero-setting/, 'Darstellung und Ton sind in die Einstellungen umgezogen');
   assert.ok(!app.has({ action: 'resume' }), 'ohne laufendes Quiz kein Fortsetzen');
-  app.click({ chapter: '2.4 Normalteiler und Isomorphiesätze' });
+  app.click({ action: 'hero-continue' });
   assert.equal(app.get('tab'), 'learn');
   assert.equal(app.get('learnView'), 'quiz');
   assert.deepEqual(Array.from(app.get('selection.chapters')), ['2.4 Normalteiler und Isomorphiesätze']);
-  assert.ok(app.has({ action: 'start' }), 'Kapitel aus Mein Hero öffnet die Quizkonfiguration');
+  assert.ok(app.has({ action: 'start' }), 'Abenteuer fortsetzen öffnet das nächste Lernziel');
 });
 
 test('Lernen is a compact quick-access hub and World Map hosts chapters, stories and boss fights with working back links', () => {
@@ -282,7 +284,7 @@ test('settings open from the bottom Einstellungen tab with four categories and r
   app.click({ tab: 'settings' });
   assert.equal(app.get('settingsOpen'), true);
   assert.deepEqual(app.activeNavTabs(), ['settings'], 'nur der Einstellungen-Reiter ist aktiv');
-  assert.match(app.markup(), /VERSION 2\.21\.0/, 'App-Version wird in den Einstellungen angezeigt');
+  assert.match(app.markup(), /VERSION 2\.22\.0/, 'App-Version wird in den Einstellungen angezeigt');
   assert.match(app.markup(), /Release-Stand:/, 'Release-Stand wird in den Einstellungen angezeigt');
   const labels = app.buttons().filter(button => button.dataset.settings).map(button => [button.dataset.settings, button.text]);
   assert.deepEqual(labels.map(item => item[0]), ['character', 'audio', 'learning', 'data']);
