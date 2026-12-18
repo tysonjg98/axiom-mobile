@@ -29,7 +29,7 @@ test('chapter 1 is a normal-import story-only package assigned to subsections 1.
   assert.match(appHtml, /story-bundle/);
   assert.match(appHtml, /fetch\('\.\/examples\/algebra-kapitel-1-storypaket\.json'\)/, 'the direct path loads the cached package without a file picker');
   const serviceWorker = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
-  assert.match(serviceWorker, /axiom-mobile-2026-12-18-v24/);
+  assert.match(serviceWorker, /axiom-mobile-2026-12-18-v25/);
   assert.match(serviceWorker, /\.\/game\/file-reader\.js/);
   assert.match(serviceWorker, /\.\/examples\/algebra-kapitel-1-storypaket\.json/);
   assert.equal(system.isStoryDocument(document), true);

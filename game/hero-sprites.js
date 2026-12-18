@@ -1,0 +1,421 @@
+/* Hero-Sprite-Loader, Level-Stufen-Auflösung, Fallbacks und Quiz-Reaktionsauswahl.
+   Liest assets/sprites/hero/spritesheet-manifest.json und assets/hero/animation-catalog.json rein lesend.
+   Fällt bei fehlenden Stufen, noch ladenden Bildern oder Offline-Fehlern sauber zurück. */
+globalThis.AxiomHeroSprites = (() => {
+  const MANIFEST_URL = './assets/sprites/hero/spritesheet-manifest.json';
+  const CATALOG_URL = './assets/hero/animation-catalog.json';
+  const SPRITES_BASE = './assets/sprites/hero/';
+  const CORRECT_ANIMATIONS = Object.freeze([
+    'correct-sword-slash',
+    'correct-magic-cast',
+    'correct-power-up',
+    'correct-energy-burst',
+    'correct-victory-jump'
+  ]);
+  const WRONG_ANIMATIONS = Object.freeze([
+    'wrong-confused',
+    'wrong-stumble',
+    'wrong-failed-magic',
+    'wrong-exhausted',
+    'wrong-determination'
+  ]);
+  const RESULT_ANIMATIONS = Object.freeze({
+    legendary: 'result-legendary-victory',
+    heroic: 'result-heroic-victory',
+    rise: 'result-rise-again'
+  });
+  const ANIM_ALIASES = Object.freeze({
+    'from-idle': 'fromIdle',
+    levelup: 'victory',
+    comeback: 'special',
+    combo: 'attack',
+    correct: 'attack',
+    wrong: 'hit',
+    training: 'idle'
+  });
+  const CATALOG_FALLBACK_CORE = Object.freeze({
+    'correct-sword-slash': 'attack',
+    'correct-magic-cast': 'special',
+    'correct-power-up': 'special',
+    'correct-energy-burst': 'special',
+    'correct-victory-jump': 'victory',
+    'wrong-confused': 'hit',
+    'wrong-stumble': 'hit',
+    'wrong-failed-magic': 'hit',
+    'wrong-exhausted': 'hit',
+    'wrong-determination': 'idle',
+    'result-legendary-victory': 'victory',
+    'result-heroic-victory': 'victory',
+    'result-rise-again': 'idle',
+    'from-idle': 'fromIdle'
+  });
+
+  const own = (obj, key) => Object.prototype.hasOwnProperty.call(obj || {}, key);
+  const text = value => typeof value === 'string' ? value : '';
+
+  let manifest = null;
+  let catalog = null;
+  let initPromise = null;
+  const imageCache = new Map();
+  const listeners = new Set();
+
+  function notify() {
+    for (const fn of listeners) {
+      try { fn(); } catch { }
+    }
+  }
+
+  function onUpdate(fn) {
+    if (typeof fn !== 'function') return () => {};
+    listeners.add(fn);
+    return () => listeners.delete(fn);
+  }
+
+  function normalizePath(file, base = './') {
+    const clean = text(file).replace(/^\.\//, '');
+    if (!clean) return '';
+    if (/^(?:\.?\/|https?:)/i.test(file)) return file;
+    return base + clean;
+  }
+
+  function normalizeCatalogEntry(entry, catalogMeta) {
+    if (!entry || !entry.id || !entry.file) return null;
+    const cols = Math.max(1, Number(entry.cols) || Number(entry.frameCount) || 1);
+    const rows = Math.max(1, Number(entry.rows) || 1);
+    const frameCount = Math.max(1, Number(entry.frameCount) || cols * rows);
+    const frameOrder = Array.isArray(entry.frameOrder) && entry.frameOrder.length
+      ? entry.frameOrder.filter(i => Number.isInteger(i) && i >= 0 && i < frameCount)
+      : Array.from({ length: frameCount }, (_, i) => i);
+    const frameWidth = Math.max(1, Number(entry.frameWidth) || 64);
+    const frameHeight = Math.max(1, Number(entry.frameHeight) || 64);
+    const anchorX = Number.isFinite(entry.anchor?.x) ? entry.anchor.x : Math.round(frameWidth / 2);
+    const anchorY = Number.isFinite(entry.anchor?.y) ? entry.anchor.y : frameHeight;
+    const fps = Math.max(1, Number(entry.fps) || 8);
+    return {
+      id: entry.id,
+      label: text(entry.label) || entry.id,
+      category: text(entry.category) || 'base',
+      tier: 'catalog',
+      src: normalizePath(entry.file, './'),
+      frameWidth,
+      frameHeight,
+      cols,
+      rows,
+      frameCount,
+      frameOrder,
+      fps,
+      anchorX,
+      anchorY,
+      scale: 1,
+      loop: entry.loop === true,
+      returnTo: entry.returnTo || null,
+      durationMs: Number.isFinite(entry.durationMs) ? entry.durationMs : Math.round((frameOrder.length / fps) * 1000),
+      facing: catalogMeta?.facing || 'left',
+      flipForRight: catalogMeta?.flipHorizontallyForRightFacing !== false
+    };
+  }
+
+  function normalizeTierEntry(tierId, animId, entry, manifestMeta) {
+    if (!entry || !entry.file) return null;
+    const cols = Math.max(1, Number(entry.cols) || Number(entry.frames) || 1);
+    const rows = Math.max(1, Number(entry.rows) || 1);
+    const frameCount = Math.max(1, Number(entry.frames) || cols * rows);
+    const frameWidth = Math.max(1, Number(entry.frameWidth) || 64);
+    const frameHeight = Math.max(1, Number(entry.frameHeight) || 64);
+    const anchorX = Number.isFinite(entry.anchorX) ? entry.anchorX : Math.round(frameWidth / 2);
+    const anchorY = Number.isFinite(entry.footY) ? entry.footY : frameHeight;
+    const fps = Math.max(1, Number(entry.fps) || 8);
+    return {
+      id: animId,
+      label: animId,
+      category: 'tier',
+      tier: tierId,
+      src: normalizePath(entry.file, SPRITES_BASE),
+      frameWidth,
+      frameHeight,
+      cols,
+      rows,
+      frameCount,
+      frameOrder: Array.from({ length: frameCount }, (_, i) => i),
+      fps,
+      anchorX,
+      anchorY,
+      scale: Number(manifestMeta?.canvasTarget?.recommendedScale) || 1,
+      loop: entry.loop === true,
+      returnTo: animId === 'fromIdle' ? 'walk' : (entry.loop ? null : 'idle'),
+      durationMs: Math.round((frameCount / fps) * 1000),
+      facing: manifestMeta?.facing || 'left',
+      flipForRight: manifestMeta?.flipHorizontallyForRightFacing !== false
+    };
+  }
+
+  function tierForLevel(level = 1, activeManifest = manifest) {
+    const tiers = activeManifest?.tiers;
+    if (!tiers || typeof tiers !== 'object') return 'lv1';
+    const numericLevel = Math.max(1, Number(level) || 1);
+    const sorted = Object.entries(tiers)
+      .map(([id, data]) => ({ id, minLevel: Math.max(1, Number(data?.minLevel) || 1) }))
+      .sort((a, b) => b.minLevel - a.minLevel);
+    for (const item of sorted) {
+      if (numericLevel >= item.minLevel) return item.id;
+    }
+    return sorted[sorted.length - 1]?.id || 'lv1';
+  }
+
+  function tierChain(startTier, activeManifest = manifest) {
+    const tiers = activeManifest?.tiers;
+    if (!tiers || typeof tiers !== 'object') return [];
+    const chain = [];
+    const seen = new Set();
+    let cursor = own(tiers, startTier) ? startTier : null;
+    while (cursor && !seen.has(cursor) && own(tiers, cursor)) {
+      seen.add(cursor);
+      chain.push(cursor);
+      cursor = tiers[cursor]?.fallbackTier || null;
+    }
+    if (!seen.has('lv1') && own(tiers, 'lv1')) chain.push('lv1');
+    return chain;
+  }
+
+  function getImageRecord(src, ImageCtor = globalThis.Image) {
+    if (!src) return null;
+    let record = imageCache.get(src);
+    if (record) return record;
+    if (typeof ImageCtor !== 'function') return null;
+    record = { src, image: null, status: 'loading' };
+    imageCache.set(src, record);
+    try {
+      const img = new ImageCtor();
+      record.image = img;
+      img.onload = () => {
+        record.status = img.naturalWidth > 0 ? 'ready' : 'error';
+        notify();
+      };
+      img.onerror = () => {
+        record.status = 'error';
+        notify();
+      };
+      img.src = src;
+      if (img.complete && img.naturalWidth > 0) record.status = 'ready';
+    } catch {
+      record.status = 'error';
+    }
+    return record;
+  }
+
+  function resolveCandidates(animId, { level = 1, activeManifest = manifest, activeCatalog = catalog } = {}) {
+    const candidates = [];
+    const seenSrc = new Set();
+    const push = spec => {
+      if (!spec || !spec.src || seenSrc.has(spec.src)) return;
+      seenSrc.add(spec.src);
+      candidates.push(spec);
+    };
+
+    const rawId = text(animId) || 'idle';
+    const catalogAnims = Array.isArray(activeCatalog?.animations) ? activeCatalog.animations : [];
+    const catalogMatch = catalogAnims.find(item => item.id === rawId && item.status !== 'pending');
+
+    // Catalog-specific reactions, results and base transitions have highest priority for exact IDs.
+    const isCatalogSpecific = /^(correct-|wrong-|result-|from-idle$)/.test(rawId);
+    if (isCatalogSpecific && catalogMatch) {
+      push(normalizeCatalogEntry(catalogMatch, activeCatalog));
+    }
+
+    // Core tier animations walk from the hero's level tier down the fallbackTier chain.
+    const coreId = isCatalogSpecific ? (CATALOG_FALLBACK_CORE[rawId] || 'idle') : (ANIM_ALIASES[rawId] || rawId);
+    const startTier = tierForLevel(level, activeManifest);
+    for (const tierId of tierChain(startTier, activeManifest)) {
+      const anims = activeManifest?.tiers?.[tierId]?.animations;
+      if (anims && own(anims, coreId)) {
+        push(normalizeTierEntry(tierId, coreId, anims[coreId], activeManifest));
+      }
+    }
+
+    // Non-tier catalog fallback (e.g. idle/walk if manifest hasn't loaded yet).
+    if (!isCatalogSpecific && catalogMatch) {
+      push(normalizeCatalogEntry(catalogMatch, activeCatalog));
+    }
+
+    // Last-resort idle fallback down the tier chain before procedural renderer fallback.
+    if (coreId !== 'idle') {
+      for (const tierId of tierChain(startTier, activeManifest)) {
+        const anims = activeManifest?.tiers?.[tierId]?.animations;
+        if (anims && own(anims, 'idle')) {
+          push(normalizeTierEntry(tierId, 'idle', anims.idle, activeManifest));
+        }
+      }
+    }
+
+    return candidates;
+  }
+
+  function resolveAnimation(animId, options = {}) {
+    const { level = 1, requireLoaded = false, activeManifest = manifest, activeCatalog = catalog, ImageCtor = globalThis.Image } = options;
+    const candidates = resolveCandidates(animId, { level, activeManifest, activeCatalog });
+    if (!candidates.length) return null;
+
+    if (!requireLoaded) {
+      for (const spec of candidates) {
+        const rec = imageCache.get(spec.src);
+        if (rec?.status === 'error') continue;
+        return spec;
+      }
+      return null;
+    }
+
+    for (const spec of candidates) {
+      const rec = getImageRecord(spec.src, ImageCtor);
+      if (rec?.status === 'ready' && rec.image && rec.image.complete && rec.image.naturalWidth > 0) {
+        return { ...spec, image: rec.image };
+      }
+    }
+    return null;
+  }
+
+  function sampleFrame(spec, elapsedMs = 0, animate = true) {
+    if (!spec) return null;
+    const order = spec.frameOrder?.length ? spec.frameOrder : [0];
+    const fps = Math.max(1, Number(spec.fps) || 8);
+    if (!animate) {
+      // Static calm pose for reduced motion (mid-pose for reactions/results, frame 0 for idle/walk).
+      const staticStep = spec.loop ? 0 : Math.min(order.length - 1, Math.floor(order.length / 2));
+      const frameIndex = order[staticStep] || 0;
+      const col = frameIndex % spec.cols;
+      const row = Math.floor(frameIndex / spec.cols);
+      return {
+        spec,
+        step: staticStep,
+        frameIndex,
+        sx: col * spec.frameWidth,
+        sy: row * spec.frameHeight,
+        sw: spec.frameWidth,
+        sh: spec.frameHeight,
+        finished: false,
+        returnTo: null
+      };
+    }
+    const safeElapsed = Math.max(0, Number(elapsedMs) || 0);
+    const rawStep = Math.floor((safeElapsed / 1000) * fps);
+    const finished = !spec.loop && rawStep >= order.length;
+    const step = spec.loop ? rawStep % order.length : Math.min(order.length - 1, rawStep);
+    const frameIndex = order[step] || 0;
+    const col = frameIndex % spec.cols;
+    const row = Math.floor(frameIndex / spec.cols);
+    return {
+      spec,
+      step,
+      frameIndex,
+      sx: col * spec.frameWidth,
+      sy: row * spec.frameHeight,
+      sw: spec.frameWidth,
+      sh: spec.frameHeight,
+      finished,
+      returnTo: finished ? (spec.returnTo || 'idle') : null
+    };
+  }
+
+  function pickQuizReaction({ correct = false, kind = '', category = '', combo = 0, seed = 0 } = {}) {
+    const cat = text(category).toLocaleLowerCase('de');
+    const idx = Math.abs(Number(seed) || 0);
+    if (correct) {
+      if (kind === 'levelup') return 'correct-energy-burst';
+      if (kind === 'comeback') return 'correct-power-up';
+      if (combo >= 3) return idx % 2 === 0 ? 'correct-victory-jump' : 'correct-energy-burst';
+      if (cat.includes('beweis') || cat.includes('zusammenh')) return idx % 2 === 0 ? 'correct-magic-cast' : 'correct-power-up';
+      return CORRECT_ANIMATIONS[idx % CORRECT_ANIMATIONS.length];
+    }
+    if (cat.includes('beweis')) return idx % 2 === 0 ? 'wrong-failed-magic' : 'wrong-confused';
+    return WRONG_ANIMATIONS[idx % WRONG_ANIMATIONS.length];
+  }
+
+  function pickQuizResult({ correct = 0, total = 0 } = {}) {
+    const ratio = total > 0 ? correct / total : 0;
+    if (ratio >= 0.9) return RESULT_ANIMATIONS.legendary;
+    if (ratio >= 0.6) return RESULT_ANIMATIONS.heroic;
+    return RESULT_ANIMATIONS.rise;
+  }
+
+  function reactionLabel(animId) {
+    const entry = Array.isArray(catalog?.animations) ? catalog.animations.find(item => item.id === animId) : null;
+    if (entry?.label) return entry.label;
+    const fallbacks = {
+      'from-idle': 'Aufbruch',
+      walk: 'Unterwegs',
+      idle: 'Bereit',
+      'correct-sword-slash': 'Starker Treffer!',
+      'correct-magic-cast': 'Magischer Beweis!',
+      'correct-power-up': 'Energie gesammelt!',
+      'correct-energy-burst': 'Energiewelle!',
+      'correct-victory-jump': 'Freudensprung!',
+      'wrong-confused': 'Kurz nachdenken',
+      'wrong-stumble': 'Kurz gestolpert',
+      'wrong-failed-magic': 'Zauber verpufft',
+      'wrong-exhausted': 'Kurz durchatmen',
+      'wrong-determination': 'Weiter geht’s!',
+      'result-legendary-victory': 'Legendärer Sieg!',
+      'result-heroic-victory': 'Heroischer Sieg!',
+      'result-rise-again': 'Wieder aufstehen!'
+    };
+    return fallbacks[animId] || 'Bereit';
+  }
+
+  function preloadForLevel(level = 1) {
+    for (const animId of ['idle', 'walk', 'from-idle', 'attack', 'special', 'hit', 'victory']) {
+      const spec = resolveAnimation(animId, { level, requireLoaded: false });
+      if (spec) getImageRecord(spec.src);
+    }
+  }
+
+  function loadData(nextManifest, nextCatalog) {
+    if (nextManifest && typeof nextManifest === 'object') manifest = nextManifest;
+    if (nextCatalog && typeof nextCatalog === 'object') catalog = nextCatalog;
+    notify();
+  }
+
+  function init(fetchImpl = globalThis.fetch) {
+    if (initPromise) return initPromise;
+    if (typeof fetchImpl !== 'function') return Promise.resolve(false);
+    const loadJson = url => fetchImpl(url).then(res => (res && res.ok ? res.json() : null)).catch(() => null);
+    initPromise = Promise.all([loadJson(MANIFEST_URL), loadJson(CATALOG_URL)]).then(([m, c]) => {
+      if (m) manifest = m;
+      if (c) catalog = c;
+      if (manifest || catalog) {
+        preloadForLevel(1);
+        notify();
+        return true;
+      }
+      return false;
+    });
+    return initPromise;
+  }
+
+  function reset() {
+    manifest = null;
+    catalog = null;
+    initPromise = null;
+    imageCache.clear();
+  }
+
+  return {
+    MANIFEST_URL,
+    CATALOG_URL,
+    CORRECT_ANIMATIONS,
+    WRONG_ANIMATIONS,
+    RESULT_ANIMATIONS,
+    tierForLevel,
+    tierChain,
+    resolveCandidates,
+    resolveAnimation,
+    sampleFrame,
+    pickQuizReaction,
+    pickQuizResult,
+    reactionLabel,
+    preloadForLevel,
+    loadData,
+    init,
+    onUpdate,
+    reset,
+    state: () => ({ hasManifest: !!manifest, hasCatalog: !!catalog, cachedImages: imageCache.size })
+  };
+})();

@@ -299,6 +299,7 @@ globalThis.AxiomHeroHome = (() => {
     app.mount(app.$('#hero-pixel-canvas'), {
       scene: 'hero',
       world,
+      level,
       stage,
       sceneEffect: app.transition || 'idle',
       animate: h.settings.animations

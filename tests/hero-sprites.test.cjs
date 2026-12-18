@@ -1,0 +1,220 @@
+'use strict';
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const { createApp, html, root } = require('./support/app-harness.cjs');
+
+const manifest = JSON.parse(fs.readFileSync(path.join(root, 'assets', 'sprites', 'hero', 'spritesheet-manifest.json'), 'utf8'));
+const catalog = JSON.parse(fs.readFileSync(path.join(root, 'assets', 'hero', 'animation-catalog.json'), 'utf8'));
+
+function spriteEnv() {
+  const context = {};
+  vm.createContext(context);
+  vm.runInContext(fs.readFileSync(path.join(root, 'game', 'pixel-assets.js'), 'utf8'), context);
+  vm.runInContext(fs.readFileSync(path.join(root, 'game', 'hero-sprites.js'), 'utf8'), context);
+  vm.runInContext(fs.readFileSync(path.join(root, 'game', 'pixel-renderer.js'), 'utf8'), context);
+  return { context, sprites: context.AxiomHeroSprites, renderer: context.AxiomPixelGame };
+}
+
+test('manifest and catalog reference existing PNG files and every sw.js asset exists on disk', () => {
+  const swText = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
+  const assetsList = JSON.parse(swText.match(/const ASSETS=(\[[\s\S]*?\]);/)[1]);
+  assert.ok(assetsList.includes('./game/hero-sprites.js'));
+  assert.ok(assetsList.includes('./assets/hero/animation-catalog.json'));
+  assert.ok(assetsList.includes('./assets/sprites/hero/spritesheet-manifest.json'));
+
+  for (const rel of assetsList) {
+    const full = path.join(root, rel.replace(/^\.\//, ''));
+    assert.ok(fs.existsSync(full), `Service-Worker-Asset fehlt auf der Festplatte: ${rel}`);
+  }
+  for (const entry of catalog.animations) {
+    const rel = './' + entry.file.replace(/^\.\//, '');
+    assert.ok(fs.existsSync(path.join(root, entry.file)), `Katalog-PNG fehlt: ${entry.file}`);
+    assert.ok(assetsList.includes(rel), `Katalog-PNG fehlt in sw.js: ${rel}`);
+  }
+  for (const [tierId, tier] of Object.entries(manifest.tiers)) {
+    for (const [animId, entry] of Object.entries(tier.animations || {})) {
+      const rel = `./assets/sprites/hero/${entry.file}`;
+      assert.ok(fs.existsSync(path.join(root, 'assets', 'sprites', 'hero', entry.file)), `${tierId}/${animId} PNG fehlt`);
+      assert.ok(assetsList.includes(rel), `${tierId}/${animId} PNG fehlt in sw.js: ${rel}`);
+    }
+  }
+  const buildScript = fs.readFileSync(path.join(root, 'scripts', 'build_public_site.py'), 'utf8');
+  assert.match(buildScript, /APP_DIRECTORIES = \("game", "examples", "schemas", "assets"\)/);
+  assert.match(html, /<script src="game\/hero-sprites\.js"><\/script>/);
+});
+
+test('level tiers and fallback chains resolve lv1..lv10 cleanly without errors', () => {
+  const { sprites } = spriteEnv();
+  sprites.loadData(manifest, catalog);
+  assert.equal(sprites.tierForLevel(1), 'lv1');
+  assert.equal(sprites.tierForLevel(2), 'lv1');
+  assert.equal(sprites.tierForLevel(3), 'lv3');
+  assert.equal(sprites.tierForLevel(5), 'lv5');
+  assert.equal(sprites.tierForLevel(7), 'lv7');
+  assert.equal(sprites.tierForLevel(10), 'lv10');
+  assert.equal(sprites.tierForLevel(25), 'lv10');
+
+  // lv10 has idle & attack directly, but special/hit/victory fall back to lv7, and walk falls back to lv1
+  assert.equal(sprites.resolveAnimation('idle', { level: 10 }).tier, 'lv10');
+  assert.equal(sprites.resolveAnimation('attack', { level: 10 }).tier, 'lv10');
+  assert.equal(sprites.resolveAnimation('special', { level: 10 }).tier, 'lv7');
+  assert.equal(sprites.resolveAnimation('hit', { level: 10 }).tier, 'lv7');
+  assert.equal(sprites.resolveAnimation('victory', { level: 10 }).tier, 'lv7');
+  assert.equal(sprites.resolveAnimation('walk', { level: 10 }).tier, 'lv1');
+
+  // Catalog reactions and results resolve to assets/hero/*
+  const slash = sprites.resolveAnimation('correct-sword-slash', { level: 5 });
+  assert.equal(slash.src, './assets/hero/correct/correct-sword-slash.png');
+  assert.equal(slash.anchorX, 52);
+  assert.equal(slash.anchorY, 76);
+
+  const rise = sprites.resolveAnimation('result-rise-again', { level: 1 });
+  assert.equal(rise.src, './assets/hero/results/result-rise-again.png');
+  assert.equal(rise.returnTo, 'idle');
+
+  // Failed image automatically falls back to lower tier, and then to null (procedural fallback)
+  class FailingTopTierImage {
+    set src(value) {
+      this._src = value;
+      if (value.includes('/lv10/')) {
+        this.complete = true;
+        this.naturalWidth = 0;
+        this.onerror?.();
+      } else {
+        this.complete = true;
+        this.naturalWidth = 384;
+        this.onload?.();
+      }
+    }
+    get src() { return this._src; }
+  }
+  const recovered = sprites.resolveAnimation('idle', { level: 10, requireLoaded: true, ImageCtor: FailingTopTierImage });
+  assert.equal(recovered.tier, 'lv7', 'defektes lv10-Bild fällt sauber auf lv7 zurück');
+});
+
+test('multi-row walk grid, custom frameOrder, one-shot transitions and reduced motion work accurately', () => {
+  const { sprites } = spriteEnv();
+  sprites.loadData(manifest, catalog);
+  const walk = sprites.resolveAnimation('walk', { level: 1 });
+  assert.equal(walk.cols, 4);
+  assert.equal(walk.rows, 6);
+  const frame0 = sprites.sampleFrame(walk, 0, true);
+  const frame5 = sprites.sampleFrame(walk, 320, true); // ~5 frames at 16 fps -> row 1, col 1
+  assert.equal(frame0.sx, 0);
+  assert.equal(frame0.sy, 0);
+  assert.equal(frame5.frameIndex, 5);
+  assert.equal(frame5.sx, 45);
+  assert.equal(frame5.sy, 58);
+
+  const fromIdle = sprites.resolveAnimation('from-idle', { level: 1 });
+  const doneFromIdle = sprites.sampleFrame(fromIdle, 250, true);
+  assert.equal(doneFromIdle.finished, true);
+  assert.equal(doneFromIdle.returnTo, 'walk');
+
+  const powerUp = sprites.resolveAnimation('correct-power-up', { level: 1 });
+  const staticPose = sprites.sampleFrame(powerUp, 500, false);
+  assert.equal(staticPose.finished, false, 'reduzierte Bewegung zeigt eine ruhige statische Pose');
+  const finishedPowerUp = sprites.sampleFrame(powerUp, 2000, true);
+  assert.equal(finishedPowerUp.finished, true);
+  assert.equal(finishedPowerUp.returnTo, 'idle');
+});
+
+test('quiz reaction and result selectors cover correct, wrong and score bands deterministically', () => {
+  const { sprites } = spriteEnv();
+  const seenCorrect = new Set();
+  for (let i = 0; i < 10; i++) seenCorrect.add(sprites.pickQuizReaction({ correct: true, category: 'Definition', combo: 1, seed: i }));
+  assert.equal(seenCorrect.size, sprites.CORRECT_ANIMATIONS.length);
+  assert.equal(sprites.pickQuizReaction({ correct: true, kind: 'levelup' }), 'correct-energy-burst');
+  assert.equal(sprites.pickQuizReaction({ correct: true, kind: 'comeback' }), 'correct-power-up');
+
+  const seenWrong = new Set();
+  for (let i = 0; i < 10; i++) seenWrong.add(sprites.pickQuizReaction({ correct: false, category: 'Definition', seed: i }));
+  assert.equal(seenWrong.size, sprites.WRONG_ANIMATIONS.length);
+  assert.equal(sprites.pickQuizReaction({ correct: false, category: 'Beweisidee', seed: 0 }), 'wrong-failed-magic');
+
+  assert.equal(sprites.pickQuizResult({ correct: 10, total: 10 }), 'result-legendary-victory');
+  assert.equal(sprites.pickQuizResult({ correct: 7, total: 10 }), 'result-heroic-victory');
+  assert.equal(sprites.pickQuizResult({ correct: 3, total: 10 }), 'result-rise-again');
+});
+
+test('pixel renderer draws loaded hero sprites with pixel-sharp anchor flipping and falls back offline', () => {
+  const { context, sprites, renderer } = spriteEnv();
+  sprites.loadData(manifest, catalog);
+  const calls = [];
+  const ctx = {
+    clearRect() {},
+    fillRect(...a) { calls.push(['fill', ...a]); },
+    drawImage(...a) { calls.push(['image', ...a]); },
+    save() {}, restore() {},
+    translate(...a) { calls.push(['translate', ...a]); },
+    scale(...a) { calls.push(['scale', ...a]); },
+    globalAlpha: 1, fillStyle: '', imageSmoothingEnabled: true
+  };
+  const canvas = { width: 320, height: 180, style: {}, getContext: () => ctx, hasAttribute: () => true, setAttribute() {} };
+
+  // Without Image constructor -> clean procedural fallback, no crash
+  renderer.draw(canvas, { scene: 'quiz', world: 'frostpeak', level: 5, stage: 1, quizAnim: { id: 'from-idle', startedAt: 0 }, animate: false }, 0);
+  assert.equal(calls.filter(c => c[0] === 'image').length, 0);
+  assert.ok(calls.filter(c => c[0] === 'fill').length > 200);
+
+  // With loaded images -> crisp flipped sprite sheet rendering on hero, quiz and arena scenes
+  class ReadyImage {
+    set src(value) { this._src = value; this.complete = true; this.naturalWidth = 512; this.onload?.(); }
+    get src() { return this._src; }
+  }
+  context.Image = ReadyImage;
+  try {
+    for (const sceneOpts of [
+      { scene: 'hero', world: 'ruins', level: 7, stage: 2, sceneEffect: 'idle', animate: true },
+      { scene: 'quiz', world: 'frostpeak', level: 3, stage: 0, quizAnim: { id: 'correct-magic-cast', startedAt: Date.now() }, animate: true },
+      { scene: 'arena', world: 'moonarchive', boss: 'mothscribe', level: 10, stage: 2, action: { side: 'hero', kind: 'special', at: Date.now() }, animate: true }
+    ]) {
+      calls.length = 0;
+      renderer.draw(canvas, sceneOpts, 100);
+      assert.equal(calls.filter(c => c[0] === 'image').length, 1, `scene ${sceneOpts.scene} draws sprite sheet`);
+      assert.ok(calls.some(c => c[0] === 'scale' && c[1] === -1 && c[2] === 1), 'left-facing PNG is horizontally flipped to face right');
+      assert.equal(ctx.imageSmoothingEnabled, false);
+    }
+  } finally {
+    delete context.Image;
+  }
+});
+
+test('running quiz displays Hero scene, reacts to right and wrong answers, and shows result animation', () => {
+  const app = createApp();
+  app.click({ tab: 'learn' });
+  app.click({ action: 'newquiz' });
+  app.run('selection.count=2;availability()');
+  app.click({ action: 'start' });
+  assert.match(app.markup(), /id="quiz-hero-canvas"/);
+  assert.match(app.markup(), /data-quiz-anim="from-idle"/);
+
+  // Answer question 1 correctly
+  const q1 = app.get('quizQuestion(session.ids[0])');
+  for (const idx of q1.correct) app.click({ option: String(idx) });
+  app.click({ action: 'submit' });
+  const anim1 = app.get('session.quizAnim.id');
+  assert.match(anim1, /^correct-/, 'richtige Antwort löst correct-Animation aus');
+  assert.match(app.markup(), new RegExp(`data-quiz-anim="${anim1}"`));
+
+  // Advance to question 2 -> resets to walk/from-idle
+  app.click({ action: 'next' });
+  assert.equal(app.get('session.quizAnim.id'), 'from-idle');
+
+  // Answer question 2 wrongly
+  const q2 = app.get('quizQuestion(session.ids[1])');
+  const wrongIdx = q2.options.findIndex((_, i) => !q2.correct.includes(i));
+  app.click({ option: String(wrongIdx) });
+  app.click({ action: 'submit' });
+  const anim2 = app.get('session.quizAnim.id');
+  assert.match(anim2, /^wrong-/, 'falsche Antwort löst wrong-Animation aus');
+  assert.match(app.markup(), new RegExp(`data-quiz-anim="${anim2}"`));
+
+  // Finish quiz -> result animation (1/2 = 50% -> result-rise-again)
+  app.click({ action: 'next' });
+  assert.match(app.markup(), /id="quiz-hero-canvas"/);
+  assert.match(app.markup(), /data-quiz-anim="result-rise-again"/);
+});

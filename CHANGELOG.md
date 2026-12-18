@@ -2,6 +2,17 @@
 
 Wichtige Änderungen pro veröffentlichter Axiom-Version. Versionsnummern folgen `MAJOR.MINOR.PATCH`.
 
+## 2.12.0 — 18. Dezember 2026
+
+### Hero-Sprite-Assets & Quiz-Animationen (Phase 5)
+
+- Integriert über das neue Modul `game/hero-sprites.js` die vorhandenen Pixel-Art-Hero-Sprite-Sheets aus `assets/hero/` (`animation-catalog.json`) und `assets/sprites/hero/` (`spritesheet-manifest.json`, Evolutionstufen `lv1`, `lv3`, `lv5`, `lv7`, `lv10`), ohne bestehende Dateien unter `assets/` zu verändern.
+- Ergänzt eine mehrstufige Fallback-Kette (`lv10 → lv7 → lv5 → lv3 → lv1 → prozeduraler Hero` in `game/pixel-renderer.js`), sodass fehlende Animationen höherer Stufen (z. B. `lv10` `special`/`hit`/`victory`) oder nicht geladene Offline-Bilder fehlerfrei abgefedert werden.
+- Zeigt in jedem laufenden Quiz eine kompakte, iPhone-taugliche Hero-Szene (`#quiz-hero-canvas`, `scene: 'quiz'`) mit Laufanimation (`from-idle → walk`), dynamischen Reaktionen auf richtige Antworten (`correct-*`), motivierenden Reaktionen auf falsche Antworten (`wrong-*`) sowie Ergebnis-Animationen am Quiz-Ende (`result-legendary-victory`, `result-heroic-victory`, `result-rise-again`). Reduzierte Animationen und `prefers-reduced-motion` werden berücksichtigt.
+- Nutzt die neuen stufenabhängigen Hero-Sprite-Sheets nahtlos auch auf der Hero-Startseite, im Bosskampf und im Story-Reader mit pixelgenauem Anker-Flip (`imageSmoothingEnabled = false`).
+- Ergänzt alle Runtime-Sprite-PNGs, die beiden JSON-Manifeste und `./game/hero-sprites.js` im Service-Worker-Cache (`axiom-mobile-2026-12-18-v25`) sowie in der Pages-Whitelist (`scripts/build_public_site.py`, ohne lokale Preview-/Handoff-Dateien).
+- Aktualisiert die sichtbare Appversion auf 2.12.0. Alle 121 automatisierten Tests in `tests/*.test.cjs` (inkl. 6 neuer Tests in `tests/hero-sprites.test.cjs`) bestehen; echte iPhone-/Safari- und Offline-Tests stehen weiterhin auf einem Gerät aus.
+
 ## 2.11.1 — 18. Dezember 2026
 
 ### iOS-Lautstärkesteuerung und AudioManager-Korrektur (Phase 4)

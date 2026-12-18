@@ -33,7 +33,7 @@ APP_FILES = (
     "starter.json",
     "sw.js",
 )
-APP_DIRECTORIES = ("game", "examples", "schemas")
+APP_DIRECTORIES = ("game", "examples", "schemas", "assets")
 MARKDOWN_EXTENSIONS = ("fenced_code", "tables", "toc", "sane_lists")
 
 
@@ -166,6 +166,11 @@ def copy_whitelisted_app(output: Path) -> None:
             }:
                 continue
             if directory == "schemas" and relative.as_posix() != "axiom-story-v1.schema.json":
+                continue
+            if directory == "assets" and not (
+                source.suffix == ".png"
+                or source.name in {"animation-catalog.json", "spritesheet-manifest.json"}
+            ):
                 continue
             target = destination_dir / relative
             target.parent.mkdir(parents=True, exist_ok=True)

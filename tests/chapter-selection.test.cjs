@@ -53,5 +53,5 @@ test('chapter spanning quiz selection deals questions out evenly across subchapt
 
 test('service worker cache is versioned for the chapter selector release', () => {
   const sw = fs.readFileSync(path.join(__dirname, '..', 'sw.js'), 'utf8');
-  assert.match(sw, /axiom-mobile-2026-12-18-v24/);
+  assert.match(sw, /axiom-mobile-2026-12-18-v25/);
 });

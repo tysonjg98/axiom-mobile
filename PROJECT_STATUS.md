@@ -1,9 +1,9 @@
 # Axiom Mobile – Projektstatus & Technische Bestandsaufnahme
 
 **Stand:** 18. Dezember 2026  
-**Aktuelle App-Version:** `2.11.1`  
-**Service-Worker-Cache:** `axiom-mobile-2026-12-18-v24` (`sw.js`)  
-**Geprüfter Git-Stand:** `main` (Phase 4 iOS-Lautstärkefix auf `fix/ios-audio-volume` → `main`)  
+**Aktuelle App-Version:** `2.12.0`  
+**Service-Worker-Cache:** `axiom-mobile-2026-12-18-v25` (`sw.js`)  
+**Geprüfter Git-Stand:** `main` (Phase 5 Hero-Sprite-Assets & Quiz-Animationen auf `feat/hero-quiz-animations` → `main`)  
 **Zweck dieser Datei:** Lebende technische Referenz für die nahtlose Zusammenarbeit zwischen OpenAI Codex, Antigravity und manueller Entwicklung. Diese Datei soll nach jeder größeren Änderung bzw. jedem Release aktualisiert werden.
 
 ---
@@ -24,11 +24,12 @@ Axiom Mobile ist eine offlinefähige, mobile-first Progressive Web App (PWA) fü
 | Bereich | Dateien | Aufgabe |
 | --- | --- | --- |
 | **App-Kern & UI** | `index.html` (~152 KB) | Gesamte UI (3 Hauptreiter: Mein Hero als Fantasy-RPG-Startseite, Lernen als Zentrale Lernwelt, Lexikon + eigenständige Einstellungen über ⚙ mit Charakter, Audio, Lernen, Datenverwaltung), Styles, eingebettetes Startpaket, Quiz-, Spaced-Repetition-, Lexikon-, Import-/Backup- und Bosskampf-Steuerung |
-| **PWA & Assets** | `sw.js`, `manifest.webmanifest`, `icon-192.png`, `icon-512.png`, `starter.json` | Offline-Caching (`v24` inkl. Audio-MP3s, `hero-home.js` und `learning-world.js`), Web-App-Manifest, App-Icons und externes Startpaket-JSON |
+| **PWA & Assets** | `sw.js`, `manifest.webmanifest`, `icon-192.png`, `icon-512.png`, `starter.json`, `assets/hero/**`, `assets/sprites/hero/**` | Offline-Caching (`v25` inkl. Audio-MP3s, Hero-Sprite-Sheets, Manifeste und `hero-sprites.js`), Web-App-Manifest, App-Icons und externes Startpaket-JSON |
 | **RPG- & Spielmodule** | `game/rpg-state.js` | Versioniertes RPG-Datenmodell (`version: 1`), Antwortverlauf (max. 500 Einträge), Begriffs-/Kapitelfortschritt, 6 Errungenschaften, Migration älterer Spielstände |
 | | `game/world-map.js` | Datengetriebene Weltkarte (Vorlesung → Hauptkapitel → Orte) inkl. Story- und Fortschrittsprojektion |
-| | `game/pixel-assets.js` | Eigenständige Pixel-Art-Sprites (Hero, 4 Story-Figuren, 3 Bosse), 4 Biomes, 24 Story-Schauplätze |
-| | `game/pixel-renderer.js` | 320×180-Canvas-Renderer für Hero-Szene, Bossarena, Weltkarte und Story-Reader |
+| | `game/pixel-assets.js` | Eigenständige Pixel-Art-Sprites (Hero-Fallback, 4 Story-Figuren, 3 Bosse), 4 Biomes, 24 Story-Schauplätze |
+| | `game/hero-sprites.js` | Sprite-Sheet-Loader & Resolver für `assets/hero/animation-catalog.json` und `assets/sprites/hero/spritesheet-manifest.json` (Level-Tiers `lv1`–`lv10`, Fallback-Kette, Quiz-Reaktions- & Ergebnisauswahl) |
+| | `game/pixel-renderer.js` | 320×180-Canvas-Renderer für Hero-Szene, Quiz-Szene, Bossarena, Weltkarte und Story-Reader inkl. Anker-Flip & prozeduralem Fallback |
 | | `game/combat-rules.js` | Deterministische Bosskampfregeln (4 Stufen, Komplexitäts-/Denkzeitmodell, Schaden, Spezialangriff) |
 | | `game/story-system.js` | Validierung, Legacy-Normalisierung, SemVer-Import und Fortschrittslogik für `axiom-story-v1` |
 | | `game/story-ui.js` | Visual-Novel-Oberfläche inkl. Dialoge, Formeln, Referenzen, Verständnisfragen und Schreibmaschineneffekt |
@@ -40,7 +41,7 @@ Axiom Mobile ist eine offlinefähige, mobile-first Progressive Web App (PWA) fü
 | | `game/learning-world.js` | Zentrale Lernwelt: 1. Dungeon – Kapitel lernen (Vorlesung → Dungeon → Station mit getrenntem Quiz-/Story-Fortschritt), 2. Bossarena inkl. Kampfhistorie, 3. Freies Training inkl. Schnellzugängen & Adventure-Mode-Slot |
 | **Beispiele & Schemas** | `examples/axiom-story-example.json`, `examples/algebra-kapitel-1-storypaket.json`, `schemas/axiom-story-v1.schema.json` | Formatbeispiel (1 Story), Kapitel-1-Storypaket (3 Stories, 24 Szenen, 11 Fragen) und JSON-Schema |
 | **Deployment & Doku** | `.github/workflows/publish-pages.yml`, `scripts/build_public_site.py`, `AGENTS.md`, `README.md`, `ROADMAP.md`, `RPG_ROADMAP.md`, `LEARNING_PACKAGE_SCHEMA.md`, `CHANGELOG.md`, `PROJECT_STATUS.md` | GitHub-Pages-Build inkl. statischer Doku-Generierung und Projektdokumentation |
-| **Tests** | `tests/*.test.cjs` (15 Dateien) | Abhängigkeitsfreie automatisierte Tests mit `node --test` |
+| **Tests** | `tests/*.test.cjs` (16 Dateien) | Abhängigkeitsfreie automatisierte Tests mit `node --test` |
 
 ---
 
@@ -94,7 +95,7 @@ Die folgende Übersicht trennt strikt zwischen tatsächlich im Quellcode vorhand
 
 ### Automatisierte Tests (Stand 18. Dezember 2026)
 
-Ausführung: `node --test tests/*.test.cjs` — **115 von 115 Tests bestanden** (15 Testdateien, keine externen Abhängigkeiten).
+Ausführung: `node --test tests/*.test.cjs` — **121 von 121 Tests bestanden** (16 Testdateien, keine externen Abhängigkeiten).
 
 | Testdatei | Prüfschwerpunkt |
 | --- | --- |
@@ -113,6 +114,7 @@ Ausführung: `node --test tests/*.test.cjs` — **115 von 115 Tests bestanden** 
 | `tests/navigation.test.cjs` | 3-Tab-Navigation, Lern-Hub, 4 Einstellungskategorien, Datenverwaltung, Zustandserhalt bei Quiz/Bosskampf/Story, Safe Areas |
 | `tests/hero-home.test.cjs` | Hero-Startseite, Charaktername (Speichern/Backup/Boss/Story), „Abenteuer fortsetzen“, Sprite-Sheet-Adapter, optionale RPG-Slots |
 | `tests/learning-world.test.cjs` | Zentrale Lernwelt (Reihenfolge Dungeon → Bossarena → Freies Training), dynamische Nicht-Algebra-Kurse, strikte Trennung Story-/Quiz-Fortschritt, Kampfhistorie, Schnellzugänge |
+| `tests/hero-sprites.test.cjs` | Hero-Sprite-Manifeste, Level-Tier- & Fehler-Fallback (`lv10 → lv7 → lv1 → prozedural`), Grid-Sampling, Quiz-Reaktionen/Ergebnisse, SW-Asset-Vollständigkeit |
 
 ### Offene Tests, Risiken & technische Beobachtungen
 
@@ -167,3 +169,4 @@ Ergänzend zu [AGENTS.md](AGENTS.md) und [RPG_ROADMAP.md](RPG_ROADMAP.md) gelten
 | 2026-12-18 | 2.10.0 | Antigravity | Phase 2 Hero-Startseite (`feat/hero-home`): immersive Hero-Bühne (`game/hero-home.js`), frei wählbarer Charaktername (Hero/Settings/Boss/Story), zustandsabhängiges „Abenteuer fortsetzen“, Sprite-Sheet-Adapter in `game/pixel-renderer.js`, vorbereitete Slots (Quests, Skill Tree, Ausrüstung), SW-Cache `v22`, 105/105 Tests |
 | 2026-12-18 | 2.11.0 | Antigravity | Phase 3 Zentrale Lernwelt (`feat/learning-world`): `game/learning-world.js` (1. Dungeon – Kapitel lernen mit getrenntem Quiz-/Story-Fortschritt, 2. Bossarena mit `rpg.battleHistory`, 3. Freies Training mit Schnellzugängen & Adventure-Mode-Slot), SW-Cache `v23`, 111/111 Tests |
 | 2026-12-18 | 2.11.1 | Antigravity | Phase 4 iOS-Audio-Lautstärkefix (`fix/ios-audio-volume`): Web-Audio-`GainNode`-Musikpipeline auch für iOS, iOS-Kontext-Wiederherstellung, `MediaElementAudioSourceNode`-/`muted`-Fallback, 0-%-Stummschaltung, sofortige Slider-Persistenz, SW-Cache `v24`, 115/115 Tests |
+| 2026-12-18 | 2.12.0 | Antigravity | Phase 5 Hero-Sprite-Assets & Quiz-Animationen (`feat/hero-quiz-animations`): `game/hero-sprites.js`, kompakte Quiz-Hero-Szene (`from-idle → walk`, `correct-*`, `wrong-*`, `result-*`), Level-Tiers `lv1`–`lv10` mit mehrstufigem Fallback in Startseite/Quiz/Boss/Story, Pages-Whitelist & SW-Cache `v25`, 121/121 Tests |

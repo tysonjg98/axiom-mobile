@@ -30,9 +30,9 @@ globalThis.AxiomLearningWorld = (() => {
     Object.freeze({
       id: 'adventure',
       title: 'Adventure Mode',
-      status: 'Vorbereitet',
-      available: false,
-      description: 'Optionaler animierter Quiz-Modus für eine spätere Phase. Klassische Quizze bleiben immer frei nutzbar.'
+      status: 'Quiz-Animationen aktiv',
+      available: true,
+      description: 'Der animierte Hero begleitet jedes Quiz und reagiert auf richtige, falsche Antworten und das Endergebnis.'
     })
   ]);
 
