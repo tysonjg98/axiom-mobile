@@ -2,6 +2,19 @@
 
 Wichtige Änderungen pro veröffentlichter Axiom-Version. Versionsnummern folgen `MAJOR.MINOR.PATCH`.
 
+## 2.10.0 — 18. Dezember 2026
+
+### Hero-Startseite (Phase 2)
+
+- Gestaltet **Mein Hero** über das neue Modul `game/hero-home.js` als atmosphärische, kompakte Fantasy-RPG-Startseite mit prominenter Pixel-Art-Bühne im oberen Bildschirmbereich, Idle-Animation und dynamischem Biome-Hintergrund aus dem aktuellen Weltkartenfokus.
+- Erweitert `game/pixel-renderer.js` um eine abwärtskompatible Sprite-Sheet-Schnittstelle (`registerSpriteSheet`, `resolveSpriteFrame`), damit separat erzeugte Sprite Sheets später ohne Renderer-Umbau integriert werden können; ohne externe Sheets bleiben die bestehenden lokalen Pixel-Art-Assets aktiv.
+- Ermöglicht einen frei wählbaren, jederzeit änderbaren **Charakternamen** direkt auf der Hero-Startseite sowie unter **Einstellungen → Charakter**. Der Name wird lokal und im Backup (`hero.name`, `rpg.character.name`) gespeichert und erscheint auch in Bosskämpfen und in Geschichten (bei generischen Hero-Dialogzeilen). Bestehende Spielstände und Backups ohne Namen bleiben kompatibel.
+- Zeigt auf Basis echter Spielstandsdaten Charaktername, Level, RPG-Rang, XP-Fortschrittsbalken, Fähigkeiten, aktuelles Lernziel, fällige Wiederholungen, Trefferquote, Lernbereiche und Errungenschaften kompakt und iPhone-gerecht an.
+- Ergänzt den prominenten Button **„Abenteuer fortsetzen“**, der zustandsabhängig ein pausiertes Quiz (ohne Neustart), eine angefangene Geschichte, fällige Wiederholungen oder das nächste offene Kapitel fortsetzt, sowie direkten Zugang zum Reiter **Lernen**.
+- Bereitet optionale, erweiterbare Slots für **Quests**, **Skill Tree** und **Ausrüstung** vor, ohne diese Systeme vorwegzunehmen.
+- Aktualisiert die sichtbare Appversion auf 2.10.0 und den Service-Worker-Cache auf `axiom-mobile-2026-12-18-v22` (inkl. `./game/hero-home.js`).
+- Alle 105 automatisierten Tests in `tests/*.test.cjs` (inkl. 8 neuer Tests in `tests/hero-home.test.cjs`) bestehen; echte iPhone-/Safari- und Offline-Tests stehen weiterhin auf einem Gerät aus.
+
 ## 2.9.0 — 18. Dezember 2026
 
 ### Navigation und Einstellungen (Phase 1)

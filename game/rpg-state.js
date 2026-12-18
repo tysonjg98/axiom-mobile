@@ -20,7 +20,7 @@ globalThis.AxiomRpgState = (() => {
       achievements: {},
       saves: { activeId: 'local', slots: { local: { id: 'local', name: 'Lokaler Spielstand', createdAt: now, updatedAt: now } } },
       assets: { characters: [], bosses: [], worlds: [], animations: [] },
-      character: { id: 'hero', xp: 0, level: 1, stage: 0, skills: {}, totalCorrect: 0, combo: 0, bestCombo: 0 }
+      character: { id: 'hero', name: '', xp: 0, level: 1, stage: 0, skills: {}, totalCorrect: 0, combo: 0, bestCombo: 0 }
     };
   }
 
@@ -80,7 +80,7 @@ globalThis.AxiomRpgState = (() => {
       achievements,
       saves: { activeId: cleanId(raw.saves?.activeId) && normalizedSlots[raw.saves.activeId] ? raw.saves.activeId : 'local', slots: normalizedSlots },
       assets: isObject(raw.assets) ? { characters: Array.isArray(raw.assets.characters) ? raw.assets.characters.map(cleanId).filter(Boolean) : [], bosses: Array.isArray(raw.assets.bosses) ? raw.assets.bosses.map(cleanId).filter(Boolean) : [], worlds: Array.isArray(raw.assets.worlds) ? raw.assets.worlds.map(cleanId).filter(Boolean) : [], animations: Array.isArray(raw.assets.animations) ? raw.assets.animations.map(cleanId).filter(Boolean) : [] } : base.assets,
-      character: { id: cleanId(char.id) || 'hero', xp: count(char.xp), level: Math.max(1, count(char.level) || 1), stage: count(char.stage), skills: isObject(char.skills) ? Object.fromEntries(Object.entries(char.skills).map(([id, value]) => [cleanId(id), count(value)]).filter(([id]) => id)) : {}, totalCorrect: count(char.totalCorrect), combo: count(char.combo), bestCombo: count(char.bestCombo) }
+      character: { id: cleanId(char.id) || 'hero', name: text(char.name).replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, 24), xp: count(char.xp), level: Math.max(1, count(char.level) || 1), stage: count(char.stage), skills: isObject(char.skills) ? Object.fromEntries(Object.entries(char.skills).map(([id, value]) => [cleanId(id), count(value)]).filter(([id]) => id)) : {}, totalCorrect: count(char.totalCorrect), combo: count(char.combo), bestCombo: count(char.bestCombo) }
     };
   }
 
@@ -125,7 +125,7 @@ globalThis.AxiomRpgState = (() => {
 
   function synchronize(raw, data = {}, now = Date.now(), refreshLearning = false) {
     let model = normalize(raw, now), hero = isObject(data.hero) ? data.hero : {}, skills = isObject(hero.skills) ? hero.skills : {};
-    model.character = { id: 'hero', xp: count(hero.xp), level: Math.floor(count(hero.xp) / 100) + 1, stage: typeof data.heroStage === 'function' ? data.heroStage(Math.floor(count(hero.xp) / 100) + 1) : 0, skills: Object.fromEntries(Object.entries(skills).map(([id, value]) => [id, count(value)])), totalCorrect: count(hero.totalCorrect), combo: count(hero.combo), bestCombo: count(hero.bestCombo) };
+    model.character = { id: 'hero', name: text(hero.name).replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, 24), xp: count(hero.xp), level: Math.floor(count(hero.xp) / 100) + 1, stage: typeof data.heroStage === 'function' ? data.heroStage(Math.floor(count(hero.xp) / 100) + 1) : 0, skills: Object.fromEntries(Object.entries(skills).map(([id, value]) => [id, count(value)])), totalCorrect: count(hero.totalCorrect), combo: count(hero.combo), bestCombo: count(hero.bestCombo) };
     if (refreshLearning) model.learning = learningProgress(data.questions || [], data.concepts || [], data.reviews || {}, model.answerHistory, now);
     let courseIds = [], regionIds = [], locationIds = [];
     for (const course of data.world?.courses || []) {

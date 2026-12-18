@@ -1,7 +1,11 @@
 /* Pixel-art renderer: low-resolution logical canvas, integer pixel drawing and no image assets. */
 globalThis.AxiomPixelGame = (() => {
   const W=320,H=180,A=globalThis.AxiomPixelAssets;
+  const spriteSheets=new Map();
   const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+  function registerSpriteSheet(actorId,spec){if(typeof actorId!=='string'||!actorId.trim()||!spec||typeof spec!=='object')return false;spriteSheets.set(actorId,{...spec});return true}
+  function resolveSpriteFrame(actorId,animation='idle',time=0,options={}){let stage=clamp(options.stage||0,0,3),sheet=spriteSheets.get(`${actorId}-stage-${stage}`)||spriteSheets.get(actorId);if(!sheet)return null;let anims=sheet.animations||{},anim=anims[animation]||anims.idle;if(!anim)return null;let frames=Math.max(1,Number(anim.frames)||1),fps=Math.max(1,Number(anim.fps)||6),animate=options.animate!==false,index=animate?Math.floor((Math.max(0,Number(time)||0)/1000)*fps)%frames:0,fw=Math.max(1,Number(anim.frameWidth||sheet.frameWidth)||64),fh=Math.max(1,Number(anim.frameHeight||sheet.frameHeight)||64),row=Math.max(0,Number(anim.row)||0),col=Math.max(0,Number(anim.col)||0)+index;return {sheet,sx:col*fw,sy:row*fh,sw:fw,sh:fh,scale:Number(anim.scale||sheet.scale)||1,anchorX:Number.isFinite(sheet.anchorX)?sheet.anchorX:.5,anchorY:Number.isFinite(sheet.anchorY)?sheet.anchorY:1,index,frames}}
+  function drawSpriteSheet(c,frame,cx,foot,flip=false,offsetX=0,offsetY=0){let img=frame?.sheet?.image;if(!img||!img.complete||!img.naturalWidth||typeof c.drawImage!=='function')return null;let dw=Math.round(frame.sw*frame.scale),dh=Math.round(frame.sh*frame.scale),x=Math.round(cx-dw*frame.anchorX+offsetX),y=Math.round(foot-dh*frame.anchorY+offsetY);c.save();c.imageSmoothingEnabled=false;if(flip){c.translate(x*2+dw,0);c.scale(-1,1);x=0}c.drawImage(img,frame.sx,frame.sy,frame.sw,frame.sh,x,y,dw,dh);c.restore();return {x,y,width:dw,height:dh}}
   function rect(c,x,y,w,h,color,alpha=1){c.globalAlpha=alpha;c.fillStyle=color;c.fillRect(Math.round(x),Math.round(y),Math.max(1,Math.round(w)),Math.max(1,Math.round(h)));c.globalAlpha=1}
   function ridge(c,color,base,amp,phase,offset){c.fillStyle=color;for(let x=-8;x<W+8;x+=6){let wx=x+offset,y=base-Math.sin(wx*.021+phase)*amp-Math.sin(wx*.047+phase*.6)*amp*.32;c.fillRect(Math.round(x),Math.round(y),7,H-Math.round(y))}}
   function pine(c,x,y,s,color){rect(c,x+3*s,y,2*s,11*s,color);for(let i=0;i<4;i++){let w=(8-i)*s;rect(c,x+(8*s-w)/2,y+i*3*s,w,4*s,color)}}
@@ -44,7 +48,7 @@ globalThis.AxiomPixelGame = (() => {
       if(heroAnim==='attack'||heroAnim==='special')heroX+=Math.round((1-actionAge)*22);if(bossAnim==='attack')bossX-=Math.round((1-actionAge)*18);if(heroAnim==='hit')heroX+=Math.round(Math.sin(t*.09)*3);if(bossAnim==='hit')bossX+=Math.round(Math.sin(t*.09)*3);
       if(options.outcome==='hero')heroAnim='victory';if(options.outcome==='boss')heroAnim='defeat';
       let heroPalette={...A.palettes.hero};if(stage===1){heroPalette.T='#238c83';heroPalette.C='#8cebd1'}if(stage===2){heroPalette.T='#5756a5';heroPalette.C='#c1a8ff'}if(stage>=3){heroPalette.T='#a85f42';heroPalette.C='#ffd877';heroPalette.Y='#fff0a3'}
-      let heroScale=stage>=2?5:4;heroGear(c,heroX,heroY,heroScale,stage,heroPalette,true);let heroDraw=sprite(c,heroRows,heroPalette,heroX,heroY,heroScale,false,0,heroAnim==='idle'?Math.sin(t*.004)*2:heroAnim==='victory'?-6:0);heroGear(c,heroX,heroY,heroScale,stage,heroPalette,false);
+      let heroScale=stage>=2?5:4,heroSheet=resolveSpriteFrame('hero',heroAnim,t,{stage,animate}),heroDraw=heroSheet?drawSpriteSheet(c,heroSheet,heroX,heroY,false,0,heroAnim==='victory'?-6:0):null;if(!heroDraw){heroGear(c,heroX,heroY,heroScale,stage,heroPalette,true);heroDraw=sprite(c,heroRows,heroPalette,heroX,heroY,heroScale,false,0,heroAnim==='idle'?Math.sin(t*.004)*2:heroAnim==='victory'?-6:0);heroGear(c,heroX,heroY,heroScale,stage,heroPalette,false)}
       let bDraw=sprite(c,bossRows,A.palettes[meta.palette],bossX,bossY,4,true,0,bossAnim==='idle'?Math.sin(t*.003+1)*2:0);
       if(stage>0){for(let i=0;i<5;i++){let a=t*.0015+i*1.25,px=heroX+Math.cos(a)*25,py=98+Math.sin(a)*26;rect(c,px,py,2,2,heroPalette.C,.7)}}
       if(options.sceneEffect==='training'||heroAnim==='training'){let barY=heroY-45+Math.sin(t*.009)*5;rect(c,heroX-23,barY,46,3,heroPalette.Y);rect(c,heroX-28,barY-5,5,13,'#c8d6dd');rect(c,heroX+23,barY-5,5,13,'#c8d6dd')}
@@ -53,15 +57,21 @@ globalThis.AxiomPixelGame = (() => {
     }else if(options.scene==='map'){
       drawWorldMap(c,options.mapNodes,world,t,animate);
     }else{
-      let scene=options.scene||'hero',cx=scene==='hero'?160:158,scale=scene==='hero'?5:4,foot=scene==='hero'?145:145;
+      let scene=options.scene||'hero',cx=scene==='hero'?160:158,scale=scene==='hero'?5:4,foot=scene==='hero'?144:145,p=A.worlds[world]||A.worlds.frostpeak;
       let palette={...A.palettes.hero};if(stage===1){palette.T='#238c83';palette.C='#8cebd1'}if(stage===2){palette.T='#5756a5';palette.C='#c1a8ff'}if(stage>=3){palette.T='#a85f42';palette.C='#ffd877';palette.Y='#fff0a3'}
-      if(stage===2||stage===3){for(let n=0;n<5;n++){let px=cx-25+((n*17+Math.floor(t*.02))%50),py=82+(n*19)%45;rect(c,px,py,2,2,palette.C,.65)}}
-      let transition=options.sceneEffect||'idle',pose=transition==='levelup'?-7:transition==='comeback'?-4:transition==='wrong'?1:animate?Math.sin(t*.003)*2:0;let heroScale=stage>=3?6:stage>=2?5:scale;heroGear(c,cx,foot,heroScale,stage,palette,true);sprite(c,heroRows,palette,cx,foot,heroScale,false,0,pose);heroGear(c,cx,foot,heroScale,stage,palette,false);
-      if((transition==='training'||transition==='correct'||transition==='combo')&&animate){let lift=65+Math.round(Math.sin(t*.006)*5);rect(c,cx-31,lift,62,3,palette.Y);rect(c,cx-35,lift-5,4,13,'#d7e2e8');rect(c,cx+31,lift-5,4,13,'#d7e2e8')}
+      let pulse=animate?.65+.35*Math.sin(t*.0032):.8;
+      rect(c,cx-42,foot-1,84,6,p.near,.92);rect(c,cx-34,foot-3,68,3,p.far,.95);rect(c,cx-22,foot-2,44,2,p.accent,pulse*.65);rect(c,cx-18,foot-1,36,2,'#0c1421',.55);
+      rect(c,cx-52,foot-14,4,13,p.far,.85);rect(c,cx-51,foot-17,2,3,p.light,pulse);rect(c,cx+48,foot-14,4,13,p.far,.85);rect(c,cx+49,foot-17,2,3,p.light,pulse);
+      if(animate){for(let n=0;n<6;n++){let px=cx-44+((n*19+Math.floor(t*.014))%88),py=138-((t*.018+n*21)%76);rect(c,px,py,2,2,n%2?p.light:palette.C,.48)}}
+      if(stage>=2){for(let n=0;n<5;n++){let px=cx-25+((n*17+Math.floor(t*.02))%50),py=82+(n*19)%45;rect(c,px,py,2,2,palette.C,.65)}}
+      let transition=options.sceneEffect||'idle',pose=transition==='levelup'?-7:transition==='comeback'?-4:transition==='wrong'?1:animate?Math.sin(t*.0032)*2:0;let heroScale=stage>=3?6:stage>=2?5:scale;
+      let heroSheet=resolveSpriteFrame('hero',transition,t,{stage,animate});
+      if(!drawSpriteSheet(c,heroSheet,cx,foot,false,0,transition==='idle'?0:pose)){heroGear(c,cx,foot,heroScale,stage,palette,true);sprite(c,heroRows,palette,cx,foot,heroScale,false,0,pose);heroGear(c,cx,foot,heroScale,stage,palette,false)}
+      if(transition==='training'&&animate){let lift=65+Math.round(Math.sin(t*.006)*5);rect(c,cx-31,lift,62,3,palette.Y);rect(c,cx-35,lift-5,4,13,'#d7e2e8');rect(c,cx+31,lift-5,4,13,'#d7e2e8')}
       if(transition==='levelup')effect(c,cx,90,palette.Y,'levelup',t,animate);else if(['correct','combo','comeback','wrong'].includes(transition))effect(c,cx,105,palette.C,transition==='comeback'?'special':'attack',t,animate);
     }
     if(options.frame)rect(c,0,0,W,2,options.frame,.7);
   }
   function mount(canvas,initial={}){let options={...initial},frame=0,lastDraw=0,destroyed=false;canvas.width=W;canvas.height=H;canvas.style.imageRendering='pixelated';canvas.setAttribute('role','img');if(!canvas.hasAttribute('aria-label'))canvas.setAttribute('aria-label',options.scene==='arena'?'Pixel-Art-Bosskampfarena':'Pixel-Art-Hero');function loop(now){if(destroyed)return;if(now-lastDraw>42){draw(canvas,options,now);lastDraw=now}if(options.animate!==false&&!(globalThis.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))frame=requestAnimationFrame(loop)}draw(canvas,options,0);if(options.animate!==false&&!(globalThis.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))frame=requestAnimationFrame(loop);return {update(next){options={...options,...next};draw(canvas,options,performance.now())},destroy(){destroyed=true;if(frame)cancelAnimationFrame(frame)}}}
-  return {mount,assets:A,draw};
+  return {mount,assets:A,draw,registerSpriteSheet,resolveSpriteFrame};
 })();

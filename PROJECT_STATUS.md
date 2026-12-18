@@ -1,9 +1,9 @@
 # Axiom Mobile – Projektstatus & Technische Bestandsaufnahme
 
 **Stand:** 18. Dezember 2026  
-**Aktuelle App-Version:** `2.9.0`  
-**Service-Worker-Cache:** `axiom-mobile-2026-12-18-v21` (`sw.js`)  
-**Geprüfter Git-Stand:** `main` (auf Basis von `50a3341`, v2.8.1 + Phase 1 Navigation & Einstellungen)  
+**Aktuelle App-Version:** `2.10.0`  
+**Service-Worker-Cache:** `axiom-mobile-2026-12-18-v22` (`sw.js`)  
+**Geprüfter Git-Stand:** `main` (Phase 2 Hero-Startseite auf `feat/hero-home` → `main`)  
 **Zweck dieser Datei:** Lebende technische Referenz für die nahtlose Zusammenarbeit zwischen OpenAI Codex, Antigravity und manueller Entwicklung. Diese Datei soll nach jeder größeren Änderung bzw. jedem Release aktualisiert werden.
 
 ---
@@ -23,8 +23,8 @@ Axiom Mobile ist eine offlinefähige, mobile-first Progressive Web App (PWA) fü
 
 | Bereich | Dateien | Aufgabe |
 | --- | --- | --- |
-| **App-Kern & UI** | `index.html` (~142 KB) | Gesamte UI (3 Hauptreiter: Mein Hero, Lernen, Lexikon + eigenständige Einstellungen über ⚙ mit Charakter, Audio, Lernen, Datenverwaltung), Styles, eingebettetes Startpaket, Quiz-, Spaced-Repetition-, Lexikon-, Import-/Backup- und Bosskampf-Steuerung |
-| **PWA & Assets** | `sw.js`, `manifest.webmanifest`, `icon-192.png`, `icon-512.png`, `starter.json` | Offline-Caching (`v21` inkl. Audio-MP3s), Web-App-Manifest, App-Icons und externes Startpaket-JSON |
+| **App-Kern & UI** | `index.html` (~146 KB) | Gesamte UI (3 Hauptreiter: Mein Hero als Fantasy-RPG-Startseite, Lernen, Lexikon + eigenständige Einstellungen über ⚙ mit Charakter, Audio, Lernen, Datenverwaltung), Styles, eingebettetes Startpaket, Quiz-, Spaced-Repetition-, Lexikon-, Import-/Backup- und Bosskampf-Steuerung |
+| **PWA & Assets** | `sw.js`, `manifest.webmanifest`, `icon-192.png`, `icon-512.png`, `starter.json` | Offline-Caching (`v22` inkl. Audio-MP3s und `hero-home.js`), Web-App-Manifest, App-Icons und externes Startpaket-JSON |
 | **RPG- & Spielmodule** | `game/rpg-state.js` | Versioniertes RPG-Datenmodell (`version: 1`), Antwortverlauf (max. 500 Einträge), Begriffs-/Kapitelfortschritt, 6 Errungenschaften, Migration älterer Spielstände |
 | | `game/world-map.js` | Datengetriebene Weltkarte (Vorlesung → Hauptkapitel → Orte) inkl. Story- und Fortschrittsprojektion |
 | | `game/pixel-assets.js` | Eigenständige Pixel-Art-Sprites (Hero, 4 Story-Figuren, 3 Bosse), 4 Biomes, 24 Story-Schauplätze |
@@ -36,9 +36,10 @@ Axiom Mobile ist eine offlinefähige, mobile-first Progressive Web App (PWA) fü
 | | `game/file-reader.js` | Robuster Dateileser mit `FileReader`-Fallback und iOS-/Dateien-App-Hinweis |
 | | `game/audio-manager.js`, `game/audio/*.mp3` | Offline-AudioManager (Hintergrundmusik, 3 Wiedergabemodi, iOS-Safari-Player, Effekte, Dialogsounds) |
 | | `game/navigation.js` | Reine Navigationsdaten und -helfer (3 Hauptreiter, Lernen-Ansichten, 4 Einstellungskategorien, Legacy-Aliase) |
+| | `game/hero-home.js` | Immersive Hero-Startseite: Charaktername, zustandsabhängiges „Abenteuer fortsetzen“, echte Lernstatistiken, erweiterbare RPG-Slots (`Quests`, `Skill Tree`, `Ausrüstung`) |
 | **Beispiele & Schemas** | `examples/axiom-story-example.json`, `examples/algebra-kapitel-1-storypaket.json`, `schemas/axiom-story-v1.schema.json` | Formatbeispiel (1 Story), Kapitel-1-Storypaket (3 Stories, 24 Szenen, 11 Fragen) und JSON-Schema |
 | **Deployment & Doku** | `.github/workflows/publish-pages.yml`, `scripts/build_public_site.py`, `AGENTS.md`, `README.md`, `ROADMAP.md`, `RPG_ROADMAP.md`, `LEARNING_PACKAGE_SCHEMA.md`, `CHANGELOG.md`, `PROJECT_STATUS.md` | GitHub-Pages-Build inkl. statischer Doku-Generierung und Projektdokumentation |
-| **Tests** | `tests/*.test.cjs` (13 Dateien) | Abhängigkeitsfreie automatisierte Tests mit `node --test` |
+| **Tests** | `tests/*.test.cjs` (14 Dateien) | Abhängigkeitsfreie automatisierte Tests mit `node --test` |
 
 ---
 
@@ -92,7 +93,7 @@ Die folgende Übersicht trennt strikt zwischen tatsächlich im Quellcode vorhand
 
 ### Automatisierte Tests (Stand 18. Dezember 2026)
 
-Ausführung: `node --test tests/*.test.cjs` — **97 von 97 Tests bestanden** (13 Testdateien, keine externen Abhängigkeiten).
+Ausführung: `node --test tests/*.test.cjs` — **105 von 105 Tests bestanden** (14 Testdateien, keine externen Abhängigkeiten).
 
 | Testdatei | Prüfschwerpunkt |
 | --- | --- |
@@ -109,6 +110,7 @@ Ausführung: `node --test tests/*.test.cjs` — **97 von 97 Tests bestanden** (1
 | `tests/file-reader.test.cjs` | `Blob.text`, `FileReader`-Fallback und iOS-Dateien-App-Fehlermeldung |
 | `tests/audio-manager.test.cjs` | AudioManager, Musikbibliothek, iOS-Freigabe & -Vorschau, SW-Audio-Caching |
 | `tests/navigation.test.cjs` | 3-Tab-Navigation, Lern-Hub, 4 Einstellungskategorien, Datenverwaltung, Zustandserhalt bei Quiz/Bosskampf/Story, Safe Areas |
+| `tests/hero-home.test.cjs` | Hero-Startseite, Charaktername (Speichern/Backup/Boss/Story), „Abenteuer fortsetzen“, Sprite-Sheet-Adapter, optionale RPG-Slots |
 
 ### Offene Tests, Risiken & technische Beobachtungen
 
@@ -158,3 +160,4 @@ Ergänzend zu [AGENTS.md](AGENTS.md) und [RPG_ROADMAP.md](RPG_ROADMAP.md) gelten
 | --- | --- | --- | --- |
 | 2026-12-17 | 2.6.1 | Antigravity | Initiale technische Bestandsaufnahme auf Basis von `main` (`0fff64a`), Quellcode-Audit aller Module und Verifikation aller 66 automatisierten Tests |
 | 2026-12-18 | 2.9.0 | Antigravity | Phase 1 Navigation & Einstellungen auf Basis von v2.8.1 (`50a3341`): 3 Hauptreiter, Lernen-Hub, eigenständige Einstellungen über ⚙ (Charakter, Audio inkl. 2.8.1-AudioManager, Lernen, Datenverwaltung), `game/navigation.js`, SW-Cache `v21`, 97/97 Tests |
+| 2026-12-18 | 2.10.0 | Antigravity | Phase 2 Hero-Startseite (`feat/hero-home`): immersive Hero-Bühne (`game/hero-home.js`), frei wählbarer Charaktername (Hero/Settings/Boss/Story), zustandsabhängiges „Abenteuer fortsetzen“, Sprite-Sheet-Adapter in `game/pixel-renderer.js`, vorbereitete Slots (Quests, Skill Tree, Ausrüstung), SW-Cache `v22`, 105/105 Tests |

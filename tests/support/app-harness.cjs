@@ -113,6 +113,15 @@ function createApp({ confirmAnswer = true, storage = {}, settle = true } = {}) {
       };
       for (const handler of listeners.change || []) handler({ target });
     },
+    submit(selector, inputValue) {
+      let prevented = false;
+      const target = {
+        matches: sel => sel === selector,
+        querySelector: () => ({ value: inputValue })
+      };
+      for (const handler of listeners.submit || []) handler({ target, preventDefault() { prevented = true; } });
+      return prevented;
+    },
     visibility(hidden) {
       document.hidden = hidden; document.visibilityState = hidden ? 'hidden' : 'visible';
       for (const handler of listeners.visibilitychange || []) handler({});

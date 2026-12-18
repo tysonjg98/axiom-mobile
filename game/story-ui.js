@@ -23,7 +23,9 @@ globalThis.AxiomStoryUI = (() => {
     if (!castIds.length) castIds.push('hero');
     const cast = castIds.map((characterId, i) => ({ characterId, side: i ? 'right' : 'left' }));
     const narration = scene.narratorText ? `<div class="story-narration">${typewriter(scene.narratorText, typeEnabled)}</div>` : '';
-    const dialogue = (scene.dialogues || []).map(line => `<div class="story-dialogue"><b>${app.esc(line.speaker)}</b><p>${typewriter(line.text, typeEnabled)}</p></div>`).join('');
+    const heroLabel = text(app.heroName).trim();
+    const speakerName = speaker => heroLabel && /^(dein hero|hero)$/i.test(text(speaker).trim()) ? heroLabel : speaker;
+    const dialogue = (scene.dialogues || []).map(line => `<div class="story-dialogue"><b>${app.esc(speakerName(line.speaker))}</b><p>${typewriter(line.text, typeEnabled)}</p></div>`).join('');
     const math = scene.mathematicalExplanation ? `<section class="story-math"><span class="eyebrow">Mathematische Erkenntnis</span><p>${app.esc(scene.mathematicalExplanation)}</p></section>` : '';
     const formulas = (scene.formulas || []).map(formula => `<pre class="story-formula"><code>${app.esc(formula)}</code></pre>`).join('');
     const application = scene.application ? `<section class="story-application"><span class="eyebrow">Anwendung</span><p>${app.esc(scene.application)}</p></section>` : '';
