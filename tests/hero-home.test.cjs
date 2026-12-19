@@ -487,3 +487,83 @@ test('all 25 pixel-art items from items-manifest.json are integrated into Shop, 
   assert.equal(restored.get('state.rpg.loadout.offhand'), '');
   assert.equal(restored.get('state.rpg.loadout.head'), '');
 });
+
+test('AxiomPixelIcons provides crisp SVGs, 3D trophy inspection modal works for locked/unlocked trophies, and all weapons map to distinct special FX', () => {
+  const swText = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
+  assert.match(swText, /\.\/game\/pixel-icons\.js/, 'pixel-icons.js in sw.js precached');
+
+  const app = createApp();
+  const icons = app.get('AxiomPixelIcons');
+  const achievements = app.get('AxiomRpgState.achievements(state.rpg)');
+  assert.ok(icons, 'AxiomPixelIcons geladen');
+
+  for (const id of [...achievements.map(a => a.id), 'coin', 'potion-heal', 'potion-focus']) {
+    assert.equal(icons.hasIcon(id), true, `Pixel-SVG für ${id} vorhanden`);
+    const markup = icons.svg(id, { size: 32 });
+    assert.match(markup, /shape-rendering="crispEdges"/);
+    assert.match(markup, /<rect /);
+  }
+  assert.equal(icons.formatUnlockDate(Date.UTC(2026, 11, 19, 12, 0, 0)), '19. Dez. 2026');
+
+  // 1. Clicking a locked trophy opens compact inspection modal with goal and no sparkles
+  app.click({ trophyInspect: 'correct-100' });
+  let markup = app.markup();
+  assert.match(markup, /data-trophy-modal="correct-100"/);
+  assert.match(markup, /trophy-modal is-locked/);
+  assert.match(markup, /100 Fragen richtig beantworten/);
+  assert.match(markup, /Noch gesperrt/);
+  assert.doesNotMatch(markup, /class="trophy-sparkle /);
+
+  // Close inspection modal cleanly
+  app.click({ action: 'trophy-close' });
+  assert.doesNotMatch(app.markup(), /data-trophy-modal=/);
+
+  // 2. Unlock trophy and inspect -> shows 3D rotating card, crisp 112px SVG, light-sweep, sparkles & unlock date
+  app.run('state.hero.totalCorrect=100;save(state,true);render()');
+  app.click({ trophyInspect: 'correct-100' });
+  markup = app.markup();
+  assert.match(markup, /data-trophy-modal="correct-100"/);
+  assert.match(markup, /trophy-modal is-unlocked is-animated/);
+  assert.match(markup, /class="trophy-3d-card"/);
+  assert.match(markup, /class="trophy-inspect-svg"/);
+  assert.match(markup, /class="trophy-inspect-sweep"/);
+  assert.match(markup, /class="trophy-sparkle /);
+  assert.match(markup, /Freigeschaltet am /);
+
+  // Respects animations: false cleanly
+  app.run('state.hero.settings.animations=false;render()');
+  const reducedMarkup = app.markup();
+  assert.match(reducedMarkup, /data-trophy-modal="correct-100"/);
+  assert.doesNotMatch(reducedMarkup, /trophy-modal is-unlocked is-animated/);
+  assert.doesNotMatch(reducedMarkup, /class="trophy-sparkle /);
+
+  // 3. Weapon-specific procedural special attack styles & canvas hit-flash / damage numbers
+  const renderer = app.get('AxiomPixelGame');
+  assert.equal(renderer.resolveWeaponSpecialStyle('blade-standard', 'sword').kind, 'rune-wave');
+  assert.equal(renderer.resolveWeaponSpecialStyle('blade-crystal', 'sword').kind, 'frost-lance');
+  assert.equal(renderer.resolveWeaponSpecialStyle('axe-battle', 'axe').kind, 'ember-cleave');
+  assert.equal(renderer.resolveWeaponSpecialStyle('sword-axiom', 'sword').kind, 'astral-beam');
+  assert.equal(renderer.resolveWeaponSpecialStyle('bow-star', 'bow').kind, 'arrow-volley');
+  assert.equal(renderer.resolveWeaponSpecialStyle('boomerang-silver', 'boomerang').kind, 'whirl-vortex');
+
+  const drawnTexts = [];
+  const fakeCanvas = {
+    width: 320, height: 180, style: {},
+    setAttribute() {}, hasAttribute() { return false; },
+    getContext() {
+      return {
+        imageSmoothingEnabled: true, globalAlpha: 1, fillStyle: '', font: '', textAlign: '',
+        clearRect() {}, fillRect() {}, drawImage() {}, save() {}, restore() {}, translate() {}, scale() {},
+        fillText(txt) { drawnTexts.push(txt); }
+      };
+    }
+  };
+  for (const [weaponId, weaponType] of [['blade-crystal', 'sword'], ['axe-battle', 'axe'], ['bow-star', 'bow'], ['boomerang-silver', 'boomerang'], ['sword-axiom', 'sword']]) {
+    renderer.draw(fakeCanvas, {
+      scene: 'arena', world: 'frostpeak', boss: 'frostwarden', level: 5, stage: 1,
+      weaponId, weaponType, animate: true, now: 1450,
+      action: { side: 'hero', kind: 'special', at: 1000, damage: 42, weaponId, weaponType }
+    }, 450);
+  }
+  assert.ok(drawnTexts.includes('-42!'), 'Canvas zeichnet pixel-scharfe Spezial-Schadenszahl -42!');
+});

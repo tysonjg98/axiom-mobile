@@ -19,7 +19,8 @@ globalThis.AxiomAudioManager = (() => {
   const LEGACY_MUSIC_ALIASES = Object.freeze({ 'main-menu': 'fantasy-orchestral-theme-v1', hero: 'continue' });
   const REGION_TRACKS = Object.freeze({
     ruins: 'region-ruins', frostpeak: 'region-frostpeak',
-    emberfoundry: 'region-emberfoundry', moonarchive: 'region-moonarchive'
+    emberfoundry: 'region-emberfoundry', moonarchive: 'region-moonarchive',
+    'verdant-vale': 'region-ruins', 'ember-spire': 'region-emberfoundry'
   });
   const EFFECTS = Object.freeze({
     'answer-correct': { channel: 'effects', tones: [[659, 0, .1, 'square'], [880, .09, .16, 'triangle']] },
@@ -32,6 +33,7 @@ globalThis.AxiomAudioManager = (() => {
     'level-up': { channel: 'effects', tones: [[523, 0, .11, 'square'], [659, .1, .11, 'square'], [784, .2, .11, 'square'], [1047, .3, .25, 'triangle']] },
     'quest-complete': { channel: 'effects', tones: [[523, 0, .11, 'triangle'], [659, .1, .11, 'triangle'], [784, .2, .12, 'triangle'], [988, .31, .23, 'sine']] },
     'item-unlock': { channel: 'effects', tones: [[880, 0, .07, 'square'], [1175, .08, .12, 'triangle']] },
+    'trophy-inspect': { channel: 'effects', tones: [[784, 0, .07, 'triangle'], [1047, .065, .09, 'triangle'], [1319, .13, .16, 'sine']] },
     victory: { channel: 'effects', tones: [[523, 0, .12, 'triangle'], [659, .1, .12, 'triangle'], [784, .2, .12, 'triangle'], [1047, .3, .32, 'sine']] },
     defeat: { channel: 'effects', tones: [[392, 0, .16, 'triangle'], [311, .16, .18, 'triangle'], [233, .34, .35, 'sine']] },
     combo: { channel: 'effects', tones: [[740, 0, .07, 'square'], [988, .07, .12, 'triangle']] },

@@ -4,9 +4,11 @@ globalThis.AxiomWorldMap = (() => {
     1: { title: 'Vergessene Ruinen', world: 'ruins' },
     2: { title: 'Kristallgebirge', world: 'frostpeak' },
     3: { title: 'Unterirdische Schmiede', world: 'emberfoundry' },
-    4: { title: 'Astrale Inseln', world: 'moonarchive' }
+    4: { title: 'Astrale Inseln', world: 'moonarchive' },
+    5: { title: 'Smaragdtal', world: 'verdant-vale' },
+    6: { title: 'Glutturm', world: 'ember-spire' }
   };
-  const WORLDS = ['ruins', 'frostpeak', 'emberfoundry', 'moonarchive'];
+  const WORLDS = ['ruins', 'frostpeak', 'emberfoundry', 'moonarchive', 'verdant-vale', 'ember-spire'];
   const text = value => typeof value === 'string' ? value : '';
   const slug = value => text(value).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('de').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'chapter';
   function key(value) {

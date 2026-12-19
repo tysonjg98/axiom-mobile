@@ -9,7 +9,9 @@ globalThis.AxiomHeroHome = (() => {
     ruins: 'Vergessene Ruinen',
     frostpeak: 'Kristallgebirge',
     emberfoundry: 'Unterirdische Schmiede',
-    moonarchive: 'Astrale Inseln'
+    moonarchive: 'Astrale Inseln',
+    'verdant-vale': 'Smaragdtal',
+    'ember-spire': 'Glutturm'
   });
   const OPTIONAL_MODULES = [
     { id: 'quests', icon: '✦', title: 'Quests', status: 'Vorbereitet', detail: 'Optionale Lernziele aus deinen Kapiteln folgen in einer späteren Phase.' },
@@ -213,7 +215,69 @@ globalThis.AxiomHeroHome = (() => {
     if (item?.asset) {
       return `<img class="hero-item-img" src="${esc(item.asset)}" width="${size}" height="${size}" alt="" aria-hidden="true" decoding="async">`;
     }
+    const icons = globalThis.AxiomPixelIcons;
+    if (icons && item?.id && icons.hasIcon(item.id)) {
+      return icons.svg(item.id, { size, className: 'hero-item-svg' });
+    }
     return esc(item?.icon || '✦');
+  }
+
+  function renderTrophyModalHtml(item, { esc, animations = true, sparkleSeq = 1 } = {}) {
+    if (!item) return '';
+    const icons = globalThis.AxiomPixelIcons;
+    const rpgApi = globalThis.AxiomHeroRpg;
+    const meta = icons && typeof icons.trophyMeta === 'function'
+      ? icons.trophyMeta(item.id)
+      : { motif: 'Axiom-Trophäe', rarity: 'Sammelstück', accent: '#f6d372', flavor: '' };
+    const dateStr = item.unlocked && item.unlockedAt
+      ? (icons && typeof icons.formatUnlockDate === 'function' ? icons.formatUnlockDate(item.unlockedAt) : '')
+      : '';
+    const statusText = item.unlocked
+      ? (dateStr ? `Freigeschaltet am ${dateStr}` : 'Freigeschaltet')
+      : 'Noch gesperrt';
+    const bigVisual = icons && icons.hasIcon(item.id)
+      ? icons.svg(item.id, { size: 112, className: 'trophy-inspect-svg' })
+      : (rpgApi?.trophyAsset?.(item.id)
+        ? `<img class="trophy-inspect-img" src="${esc(rpgApi.trophyAsset(item.id))}" width="112" height="112" alt="" decoding="async">`
+        : `<span class="trophy-inspect-fallback" aria-hidden="true">${esc(rpgApi?.trophyIcon?.(item.id) || '✦')}</span>`);
+    const sparkles = item.unlocked && animations
+      ? Array.from({ length: 12 }, (_, idx) => {
+          const angle = Math.round(idx * 30);
+          const dist = 54 + (idx % 3) * 14;
+          const kind = idx % 3 === 0 ? 'star' : (idx % 3 === 1 ? 'dot' : 'confetti');
+          return `<i class="trophy-sparkle is-${kind}" style="--ang:${angle}deg;--dist:${dist}px;--delay:${(idx % 4) * 45}ms" aria-hidden="true"></i>`;
+        }).join('')
+      : '';
+    const stageInteractiveHint = item.unlocked
+      ? (animations ? 'Ziehen zum Drehen · Antippen für Funkeln' : 'Antippen zum Betrachten')
+      : 'Erfülle die Bedingung, um diese Trophäe freizuschalten.';
+    return `<div class="trophy-modal-backdrop" data-trophy-backdrop>` +
+      `<div class="trophy-modal ${item.unlocked ? 'is-unlocked' : 'is-locked'} ${animations ? 'is-animated' : ''}" role="dialog" aria-modal="true" aria-labelledby="trophy-modal-title" data-trophy-modal="${esc(item.id)}" style="--trophy-accent:${esc(meta.accent)}">` +
+        `<div class="trophy-modal-head">` +
+          `<span class="trophy-rarity-pill">${esc(meta.rarity)} · ${esc(meta.motif)}</span>` +
+          `<button type="button" class="trophy-modal-close" data-action="trophy-close" aria-label="Trophäen-Ansicht schließen">×</button>` +
+        `</div>` +
+        `<div class="trophy-inspect-stage" data-trophy-stage="${esc(item.id)}" data-action="trophy-sparkle" tabindex="0" role="button" aria-label="${esc(item.title)} ${item.unlocked ? 'betrachten und funkeln lassen' : 'als gesperrte Silhouette betrachten'}">` +
+          `<div class="trophy-stage-glow" aria-hidden="true"></div>` +
+          `<div class="trophy-sparkle-layer" data-sparkle-seq="${sparkleSeq}" aria-hidden="true">${sparkles}</div>` +
+          `<div class="trophy-3d-wrap">` +
+            `<div class="trophy-3d-card" data-trophy-card>` +
+              bigVisual +
+              (item.unlocked ? `<span class="trophy-inspect-sweep" aria-hidden="true"></span>` : '') +
+            `</div>` +
+          `</div>` +
+          `<div class="trophy-pedestal" aria-hidden="true"></div>` +
+        `</div>` +
+        `<p class="trophy-stage-hint">${esc(stageInteractiveHint)}</p>` +
+        `<h2 id="trophy-modal-title" class="trophy-modal-title">${esc(item.title)}</h2>` +
+        (meta.flavor ? `<p class="trophy-modal-flavor">${esc(meta.flavor)}</p>` : '') +
+        `<div class="trophy-modal-meta">` +
+          `<div class="trophy-meta-row"><span>Bedingung</span><b>${esc(item.goal)}</b></div>` +
+          `<div class="trophy-meta-row"><span>Status</span><b class="${item.unlocked ? 'is-unlocked-text' : ''}">${esc(statusText)}</b></div>` +
+        `</div>` +
+        `<button type="button" class="btn secondary trophy-modal-done" data-action="trophy-close">Schließen</button>` +
+      `</div>` +
+    `</div>`;
   }
 
   function renderShopPage(app) {
@@ -412,21 +476,39 @@ globalThis.AxiomHeroHome = (() => {
       : '';
 
     const trophyShelfHtml =
-      `<section class="card hero-compact-card hero-trophy-shelf" aria-labelledby="hero-trophies-heading">` +
+      `<section class="card hero-compact-card hero-trophy-shelf ${h.settings.animations ? 'is-animated' : ''}" aria-labelledby="hero-trophies-heading">` +
         `<div class="row"><h2 id="hero-trophies-heading">Trophäen-Regal</h2><span class="chip">${unlockedCount} / ${achievements.length}</span></div>` +
-        `<div class="hero-trophy-grid">${achievements.map(item => {
+        `<p class="muted hero-section-sub">Tippe auf eine Trophäe, um sie im 3D-Inspektionsmodus aus der Nähe zu betrachten.</p>` +
+        `<div class="hero-trophy-grid">${achievements.map((item, idx) => {
           const icon = rpgApi ? rpgApi.trophyIcon(item.id) : (item.unlocked ? '✦' : '◇');
           const asset = rpgApi && typeof rpgApi.trophyAsset === 'function' ? rpgApi.trophyAsset(item.id) : '';
+          const svgFallback = globalThis.AxiomPixelIcons?.hasIcon?.(item.id)
+            ? globalThis.AxiomPixelIcons.svg(item.id, { size: 32, className: 'hero-trophy-svg' })
+            : '';
           const visual = asset
             ? `<img class="hero-trophy-img" src="${app.esc(asset)}" width="32" height="32" alt="" decoding="async">`
-            : app.esc(icon);
-          return `<div class="hero-trophy-item ${item.unlocked ? 'unlocked' : ''}" data-trophy-id="${app.esc(item.id)}">` +
-            `<span class="hero-trophy-icon" aria-hidden="true">${visual}</span>` +
+            : (svgFallback || app.esc(icon));
+          const inspectLabel = item.unlocked
+            ? `${item.title} – Freigeschaltet, im 3D-Modus ansehen`
+            : `${item.title} – Noch gesperrt (${item.goal}), Details ansehen`;
+          return `<button type="button" class="hero-trophy-item ${item.unlocked ? 'unlocked' : ''}" data-trophy-id="${app.esc(item.id)}" data-trophy-inspect="${app.esc(item.id)}" style="--trophy-idx:${idx}" aria-label="${app.esc(inspectLabel)}">` +
+            `<span class="hero-trophy-icon" aria-hidden="true">${visual}${item.unlocked ? '<span class="hero-trophy-shine"></span>' : ''}</span>` +
             `<b>${app.esc(item.title)}</b>` +
             `<small>${item.unlocked ? 'Freigeschaltet' : app.esc(item.goal)}</small>` +
-          `</div>`;
+          `</button>`;
         }).join('')}</div>` +
       `</section>`;
+
+    const inspectedTrophy = app.inspectedTrophyId
+      ? achievements.find(item => item.id === app.inspectedTrophyId) || null
+      : null;
+    const trophyModalHtml = inspectedTrophy
+      ? renderTrophyModalHtml(inspectedTrophy, {
+          esc: app.esc,
+          animations: !!h.settings.animations,
+          sparkleSeq: Number(app.trophySparkleSeq) || 1
+        })
+      : '';
 
     const speechBubbleHtml = interaction
       ? `<div class="hero-speech-bubble" role="status" data-interaction-seq="${interaction.seq}">${app.esc(interaction.text)}</div>`
@@ -477,7 +559,8 @@ globalThis.AxiomHeroHome = (() => {
       `<section class="card hero-compact-card">` +
         `<div class="row"><h2>Fähigkeiten</h2><span class="muted">${nextStage ? `Stufe ${stage + 2} ab Lvl ${nextStage}` : 'Höchste Stufe erreicht'}</span></div>` +
         `<div class="hero-skills">${skills.map(([id, label]) => `<div class="hero-skill"><div class="row"><span>${app.esc(label)}</span><b>${h.skills[id]} XP</b></div><div class="hero-skill-track"><span style="width:${Math.min(100, h.skills[id] % 100)}%"></span></div></div>`).join('')}</div>` +
-      `</section>`;
+      `</section>` +
+      trophyModalHtml;
 
     const activeWeaponId = app.weaponId || equippedWeapon?.id || 'blade-standard';
     const activeWeaponType = app.weaponType || (rpgApi && typeof rpgApi.weaponTypeFor === 'function' ? rpgApi.weaponTypeFor(equippedWeapon || activeWeaponId) : 'sword');
@@ -487,6 +570,9 @@ globalThis.AxiomHeroHome = (() => {
 
     if (globalThis.AxiomHeroSprites?.preloadHomeIdle) {
       globalThis.AxiomHeroSprites.preloadHomeIdle();
+    }
+    if (globalThis.AxiomHeroSprites?.preloadBackground) {
+      globalThis.AxiomHeroSprites.preloadBackground(world);
     }
     if (globalThis.AxiomHeroSprites?.preloadItemIcons) {
       globalThis.AxiomHeroSprites.preloadItemIcons([activeWeaponId, activeShieldId].filter(Boolean));
@@ -522,6 +608,7 @@ globalThis.AxiomHeroHome = (() => {
     modules,
     findResumeStory,
     resolveAdventure,
+    renderTrophyModalHtml,
     renderPage
   };
 })();

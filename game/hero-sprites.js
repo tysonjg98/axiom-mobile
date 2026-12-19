@@ -9,6 +9,7 @@ globalThis.AxiomHeroSprites = (() => {
   const HOME_IDLE_MANIFEST_URL = './assets/hero/home-idle/home-idle-manifest.json';
   const OBSTACLES_MANIFEST_URL = './assets/obstacles/obstacles-manifest.json';
   const ITEMS_MANIFEST_URL = './assets/items/items-manifest.json';
+  const BACKGROUNDS_MANIFEST_URL = './assets/backgrounds/backgrounds-manifest.json';
   const SPRITES_BASE = './assets/sprites/hero/';
   const BOSS_ANIMATIONS = Object.freeze(['idle', 'attack', 'special', 'dodge', 'hit', 'defeat']);
   const HOME_IDLE_ANIMATIONS = Object.freeze(['home-walk', 'home-sit-jump', 'home-weapon-check', 'home-look-around', 'home-ready-pose']);
@@ -26,8 +27,26 @@ globalThis.AxiomHeroSprites = (() => {
     frostpeak: 'rune-stone',
     ruins: 'crystal-barrier',
     emberfoundry: 'magma-totem',
-    moonarchive: 'arcane-gate'
+    moonarchive: 'arcane-gate',
+    'verdant-vale': 'crystal-barrier',
+    'ember-spire': 'magma-totem'
   });
+  const STATIC_BIOME_BACKGROUNDS = Object.freeze({
+    'verdant-vale': Object.freeze({
+      far: './assets/backgrounds/verdant-vale/far.png',
+      mid: './assets/backgrounds/verdant-vale/mid.png',
+      ground: './assets/backgrounds/verdant-vale/ground.png',
+      speeds: Object.freeze({ far: 0.18, mid: 0.48, ground: 1 })
+    }),
+    'ember-spire': Object.freeze({
+      far: './assets/backgrounds/ember-spire/far.png',
+      mid: './assets/backgrounds/ember-spire/mid.png',
+      ground: './assets/backgrounds/ember-spire/ground.png',
+      speeds: Object.freeze({ far: 0.18, mid: 0.48, ground: 1 })
+    })
+  });
+  const BACKGROUND_SEASONS = Object.freeze(['spring', 'summer', 'autumn', 'winter']);
+  const BACKGROUND_TIMES = Object.freeze(['morning', 'noon', 'evening', 'night']);
   const BOSS_ALIASES = Object.freeze({ victory: 'special', miss: 'dodge' });
   const CORRECT_ANIMATIONS = Object.freeze([
     'correct-sword-slash',
@@ -87,6 +106,7 @@ globalThis.AxiomHeroSprites = (() => {
   let weaponEffectsManifest = null;
   let homeIdleManifest = null;
   let obstaclesManifest = null;
+  let backgroundsManifest = null;
   let initPromise = null;
   const imageCache = new Map();
   const listeners = new Set();
@@ -651,6 +671,97 @@ globalThis.AxiomHeroSprites = (() => {
     }
   }
 
+  function seasonForDate(date = new Date()) {
+    const valid = date && typeof date.getMonth === 'function' && typeof date.getTime === 'function' && !Number.isNaN(date.getTime());
+    const d = valid ? date : new Date();
+    const month = d.getMonth() + 1;
+    if (month >= 3 && month <= 5) return 'spring';
+    if (month >= 6 && month <= 8) return 'summer';
+    if (month >= 9 && month <= 11) return 'autumn';
+    return 'winter';
+  }
+
+  function timeOfDayForDate(date = new Date()) {
+    const valid = date && typeof date.getHours === 'function' && typeof date.getTime === 'function' && !Number.isNaN(date.getTime());
+    const d = valid ? date : new Date();
+    const hour = d.getHours();
+    if (hour >= 5 && hour < 11) return 'morning';
+    if (hour >= 11 && hour < 17) return 'noon';
+    if (hour >= 17 && hour < 21) return 'evening';
+    return 'night';
+  }
+
+  function resolveBackgroundLayers(world = 'frostpeak', options = {}) {
+    const {
+      season,
+      timeOfDay,
+      date = new Date(),
+      requireLoaded = false,
+      activeBackgroundsManifest = backgroundsManifest,
+      ImageCtor = globalThis.Image
+    } = options;
+    const key = text(world) || 'frostpeak';
+    const resolvedSeason = BACKGROUND_SEASONS.includes(season) ? season : seasonForDate(date);
+    const resolvedTime = BACKGROUND_TIMES.includes(timeOfDay) ? timeOfDay : timeOfDayForDate(date);
+
+    let spec = null;
+    if (own(STATIC_BIOME_BACKGROUNDS, key)) {
+      const s = STATIC_BIOME_BACKGROUNDS[key];
+      spec = {
+        world: key,
+        season: resolvedSeason,
+        timeOfDay: resolvedTime,
+        far: s.far,
+        mid: s.mid,
+        ground: s.ground,
+        speeds: { ...s.speeds }
+      };
+    } else if (activeBackgroundsManifest?.scenes && own(activeBackgroundsManifest.scenes, key)) {
+      const entry = activeBackgroundsManifest.scenes[key]?.parallax?.[resolvedSeason]?.[resolvedTime];
+      if (entry && entry.far && entry.mid && entry.ground) {
+        const speeds = entry.parallax || activeBackgroundsManifest.parallaxSpeeds || { far: 0.15, mid: 0.45, ground: 1 };
+        spec = {
+          world: key,
+          season: resolvedSeason,
+          timeOfDay: resolvedTime,
+          far: normalizePath(entry.far, './'),
+          mid: normalizePath(entry.mid, './'),
+          ground: normalizePath(entry.ground, './'),
+          speeds: {
+            far: Number(speeds.far) || 0.15,
+            mid: Number(speeds.mid) || 0.45,
+            ground: Number(speeds.ground) || 1
+          }
+        };
+      }
+    }
+    if (!spec) return null;
+    if (!requireLoaded) {
+      if ([spec.far, spec.mid, spec.ground].some(src => imageCache.get(src)?.status === 'error')) return null;
+      return spec;
+    }
+    const farRec = getImageRecord(spec.far, ImageCtor);
+    const midRec = getImageRecord(spec.mid, ImageCtor);
+    const groundRec = getImageRecord(spec.ground, ImageCtor);
+    const ready = r => !!(r?.status === 'ready' && r.image && r.image.complete && r.image.naturalWidth > 0);
+    if (ready(farRec) && ready(midRec) && ready(groundRec)) {
+      return {
+        ...spec,
+        images: { far: farRec.image, mid: midRec.image, ground: groundRec.image }
+      };
+    }
+    return null;
+  }
+
+  function preloadBackground(world = 'frostpeak', options = {}) {
+    const spec = resolveBackgroundLayers(world, { ...options, requireLoaded: false });
+    if (!spec) return false;
+    getImageRecord(spec.far);
+    getImageRecord(spec.mid);
+    getImageRecord(spec.ground);
+    return true;
+  }
+
   function tierForLevel(level = 1, activeManifest = manifest) {
     const tiers = activeManifest?.tiers;
     if (!tiers || typeof tiers !== 'object') return 'lv1';
@@ -933,19 +1044,27 @@ globalThis.AxiomHeroSprites = (() => {
     return entry ? { id, minLevel: entry.minLevel, title: text(entry.title), status: text(entry.status) } : { id, minLevel: 1, title: '', status: '' };
   }
 
-  function loadData(nextManifest, nextCatalog, nextBossesManifest, nextWeaponEffectsManifest, nextHomeIdleManifest, nextObstaclesManifest) {
+  function loadData(nextManifest, nextCatalog, nextBossesManifest, nextWeaponEffectsManifest, nextHomeIdleManifest, nextObstaclesManifest, nextBackgroundsManifest) {
     if (nextManifest && typeof nextManifest === 'object') manifest = nextManifest;
     if (nextCatalog && typeof nextCatalog === 'object') catalog = nextCatalog;
     if (nextBossesManifest && typeof nextBossesManifest === 'object') bossesManifest = nextBossesManifest;
     if (nextWeaponEffectsManifest && typeof nextWeaponEffectsManifest === 'object') weaponEffectsManifest = nextWeaponEffectsManifest;
     if (nextHomeIdleManifest && typeof nextHomeIdleManifest === 'object') homeIdleManifest = nextHomeIdleManifest;
     if (nextObstaclesManifest && typeof nextObstaclesManifest === 'object') obstaclesManifest = nextObstaclesManifest;
+    if (nextBackgroundsManifest && typeof nextBackgroundsManifest === 'object') backgroundsManifest = nextBackgroundsManifest;
     notify();
   }
 
   function loadObstaclesData(nextObstaclesManifest) {
     if (nextObstaclesManifest && typeof nextObstaclesManifest === 'object') {
       obstaclesManifest = nextObstaclesManifest;
+      notify();
+    }
+  }
+
+  function loadBackgroundsData(nextBackgroundsManifest) {
+    if (nextBackgroundsManifest && typeof nextBackgroundsManifest === 'object') {
+      backgroundsManifest = nextBackgroundsManifest;
       notify();
     }
   }
@@ -975,19 +1094,24 @@ globalThis.AxiomHeroSprites = (() => {
     if (initPromise) return initPromise;
     if (typeof fetchImpl !== 'function') return Promise.resolve(false);
     const loadJson = url => fetchImpl(url).then(res => (res && res.ok ? res.json() : null)).catch(() => null);
-    initPromise = Promise.all([loadJson(MANIFEST_URL), loadJson(CATALOG_URL), loadJson(BOSSES_MANIFEST_URL), loadJson(WEAPON_EFFECTS_MANIFEST_URL), loadJson(HOME_IDLE_MANIFEST_URL), loadJson(OBSTACLES_MANIFEST_URL)]).then(([m, c, b, w, h, o]) => {
+    initPromise = Promise.all([loadJson(MANIFEST_URL), loadJson(CATALOG_URL), loadJson(BOSSES_MANIFEST_URL), loadJson(WEAPON_EFFECTS_MANIFEST_URL), loadJson(HOME_IDLE_MANIFEST_URL), loadJson(OBSTACLES_MANIFEST_URL), loadJson(BACKGROUNDS_MANIFEST_URL)]).then(([m, c, b, w, h, o, bg]) => {
       if (m) manifest = m;
       if (c) catalog = c;
       if (b) bossesManifest = b;
       if (w) weaponEffectsManifest = w;
       if (h) homeIdleManifest = h;
       if (o) obstaclesManifest = o;
-      if (manifest || catalog || bossesManifest || weaponEffectsManifest || homeIdleManifest || obstaclesManifest) {
+      if (bg) backgroundsManifest = bg;
+      if (manifest || catalog || bossesManifest || weaponEffectsManifest || homeIdleManifest || obstaclesManifest || backgroundsManifest) {
         preloadForLevel(1);
         if (catalog) preloadWeapons();
         if (weaponEffectsManifest) preloadWeaponEffects();
         if (homeIdleManifest) preloadHomeIdle();
         if (obstaclesManifest) preloadObstacles();
+        if (backgroundsManifest) {
+          for (const wKey of ['ruins', 'frostpeak', 'emberfoundry', 'moonarchive']) preloadBackground(wKey);
+        }
+        for (const wKey of Object.keys(STATIC_BIOME_BACKGROUNDS)) preloadBackground(wKey);
         notify();
         return true;
       }
@@ -1003,6 +1127,7 @@ globalThis.AxiomHeroSprites = (() => {
     weaponEffectsManifest = null;
     homeIdleManifest = null;
     obstaclesManifest = null;
+    backgroundsManifest = null;
     initPromise = null;
     imageCache.clear();
   }
@@ -1015,6 +1140,7 @@ globalThis.AxiomHeroSprites = (() => {
     HOME_IDLE_MANIFEST_URL,
     OBSTACLES_MANIFEST_URL,
     ITEMS_MANIFEST_URL,
+    BACKGROUNDS_MANIFEST_URL,
     CORRECT_ANIMATIONS,
     WRONG_ANIMATIONS,
     RESULT_ANIMATIONS,
@@ -1025,6 +1151,9 @@ globalThis.AxiomHeroSprites = (() => {
     OBSTACLE_IDS,
     OBSTACLE_ANIMATIONS,
     WORLD_OBSTACLES,
+    STATIC_BIOME_BACKGROUNDS,
+    BACKGROUND_SEASONS,
+    BACKGROUND_TIMES,
     REACTION_REPEAT_COUNT,
     RESULT_REPEAT_COUNT,
     tierForLevel,
@@ -1045,6 +1174,10 @@ globalThis.AxiomHeroSprites = (() => {
     obstacleForWorld,
     resolveObstacleCandidates,
     resolveObstacleAnimation,
+    seasonForDate,
+    timeOfDayForDate,
+    resolveBackgroundLayers,
+    preloadBackground,
     sampleFrame,
     pickQuizReaction,
     pickQuizResult,
@@ -1062,9 +1195,10 @@ globalThis.AxiomHeroSprites = (() => {
     loadWeaponEffectsData,
     loadHomeIdleData,
     loadObstaclesData,
+    loadBackgroundsData,
     init,
     onUpdate,
     reset,
-    state: () => ({ hasManifest: !!manifest, hasCatalog: !!catalog, hasBossesManifest: !!bossesManifest, hasWeaponEffectsManifest: !!weaponEffectsManifest, hasHomeIdleManifest: !!homeIdleManifest, hasObstaclesManifest: !!obstaclesManifest, cachedImages: imageCache.size })
+    state: () => ({ hasManifest: !!manifest, hasCatalog: !!catalog, hasBossesManifest: !!bossesManifest, hasWeaponEffectsManifest: !!weaponEffectsManifest, hasHomeIdleManifest: !!homeIdleManifest, hasObstaclesManifest: !!obstaclesManifest, hasBackgroundsManifest: !!backgroundsManifest, cachedImages: imageCache.size })
   };
 })();

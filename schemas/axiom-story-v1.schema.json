@@ -430,7 +430,8 @@
             "victory",
             "defeat",
             "combo",
-            "comeback"
+            "comeback",
+            "trophy-inspect"
           ],
           "description": "Ein Effekt beim ersten Öffnen dieser Szene."
         },
@@ -450,7 +451,8 @@
             "victory",
             "defeat",
             "combo",
-            "comeback"
+            "comeback",
+            "trophy-inspect"
           ],
           "description": "Effekt pro Szene mit Dialogzeilen; Standard ist dialogue."
         }
