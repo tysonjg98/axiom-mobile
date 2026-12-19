@@ -2,6 +2,14 @@
 
 Wichtige Änderungen pro veröffentlichter Axiom-Version. Versionsnummern folgen `MAJOR.MINOR.PATCH`.
 
+## 2.30.0 — 19. Dezember 2026
+
+### Ausgerüstete Waffe & Schild sichtbar in der Hand auf „Mein Hero“
+
+- **Waffen- & Schild-Übergabe in die Hero-Startseite (`index.html`, `game/hero-home.js`, `game/hero-sprites.js`, `game/hero-rpg.js`):** `heroPage()` übergibt nun `weaponId`, `weaponType`, `shieldId` und `hasShield` über `AxiomHeroRpg.equippedWeapon` / `equippedShield` an `mountPixelCanvas`; `AxiomHeroSprites` lädt die zugehörigen Pixel-Art-Item-Icons vor (`resolveItemIcon`, `preloadItemIcons`).
+- **Synchrones Waffen-Overlay im Idle & beim Umhergehen (`game/pixel-renderer.js`):** Rendert die ausgerüstete Waffe (u. a. Bogen, Axt, Bumerang, Stab sowie freigeschaltete Spezial-Schwerter und Schilde) pixel-scharf direkt in der Hand des Helden – inklusive prozeduralem Pixel-Art-Fallback für Stab/Offline-Modus – und bewegt sie synchron mit der Atembewegung (`idle`), dem Spazier-Rhythmus (`walk`) und Posen mit. `prefers-reduced-motion` und `animations: false` bleiben respektiert.
+- **Offline-Cache & Tests (`sw.js`, `tests/hero-sprites.test.cjs`):** Aktualisiert den Service-Worker-Cache auf `axiom-mobile-2026-12-19-v58` und ergänzt Tests für Schwert, Bogen, Axt, Bumerang, Stab, Schild, synchrone Idle-Bewegung und die Live-Übergabe aus `heroPage()`.
+
 ## 2.29.4 — 19. Dezember 2026
 
 ### Sichtbarer & spürbarer Spezialangriff im Bosskampf

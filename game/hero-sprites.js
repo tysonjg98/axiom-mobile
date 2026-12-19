@@ -528,6 +528,35 @@ globalThis.AxiomHeroSprites = (() => {
     }
   }
 
+  function resolveItemIcon(itemIdOrPath, options = {}) {
+    const { requireLoaded = false, ImageCtor = globalThis.Image } = options;
+    const raw = text(itemIdOrPath);
+    if (!raw) return null;
+    const fromCatalog = typeof globalThis.AxiomHeroRpg?.itemById === 'function'
+      ? globalThis.AxiomHeroRpg.itemById(raw)?.asset
+      : '';
+    const file = fromCatalog || (/\.png$/i.test(raw) ? raw : '');
+    const src = normalizePath(file, './');
+    if (!src) return null;
+    const spec = { id: raw, category: 'item-icon', src, frameWidth: 32, frameHeight: 32, anchorX: 16, anchorY: 16 };
+    if (!requireLoaded) {
+      const rec = imageCache.get(src);
+      return rec?.status === 'error' ? null : spec;
+    }
+    const rec = getImageRecord(src, ImageCtor);
+    if (rec?.status === 'ready' && rec.image && rec.image.complete && rec.image.naturalWidth > 0) {
+      return { ...spec, image: rec.image };
+    }
+    return null;
+  }
+
+  function preloadItemIcons(ids = []) {
+    for (const id of Array.isArray(ids) ? ids : [ids]) {
+      const spec = resolveItemIcon(id, { requireLoaded: false });
+      if (spec) getImageRecord(spec.src);
+    }
+  }
+
   function obstacleForWorld(world = 'frostpeak', seed = 0) {
     if (world && own(WORLD_OBSTACLES, world)) return WORLD_OBSTACLES[world];
     const idx = Math.abs(Math.floor(Number(seed) || 0)) % OBSTACLE_IDS.length;
@@ -1011,6 +1040,8 @@ globalThis.AxiomHeroSprites = (() => {
     weaponAnimIdFor,
     resolveWeaponAnimation,
     resolveProjectile,
+    resolveItemIcon,
+    preloadItemIcons,
     obstacleForWorld,
     resolveObstacleCandidates,
     resolveObstacleAnimation,
