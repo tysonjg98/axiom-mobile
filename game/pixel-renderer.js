@@ -46,13 +46,13 @@ globalThis.AxiomPixelGame = (() => {
     }
     return calm;
   }
-  function resolveHeroEquippedWeaponPose({weaponId='',weaponType='',shieldId='',hasShield=false,drawCx=160,foot=144,faceRight=true,homeChoreo=null,homeDrawn=false,transition='idle',time=0,animate=true}={}){
+  function resolveHeroEquippedWeaponPose({weaponId='',weaponType='',shieldId='',hasShield=false,hasNativeWeaponSprite=false,drawCx=160,foot=144,faceRight=true,homeChoreo=null,homeDrawn=false,transition='idle',time=0,animate=true}={}){
     let t=Math.max(0,Number(time)||0),dir=faceRight!==false?1:-1;
     let rawId=typeof weaponId==='string'?weaponId:'';
     let rawType=typeof weaponType==='string'&&weaponType?weaponType:(rawId&&typeof globalThis.AxiomHeroRpg?.weaponTypeFor==='function'?globalThis.AxiomHeroRpg.weaponTypeFor(rawId):'');
     let suppressForHomeAnim=!!homeDrawn&&(homeChoreo?.homeAnimId==='home-weapon-check'||homeChoreo?.homeAnimId==='home-sit-jump');
     let isDefaultSword=(!rawType||rawType==='sword')&&(!rawId||rawId==='blade-standard');
-    let showWeapon=!suppressForHomeAnim&&!!(rawType||rawId)&&!isDefaultSword;
+    let showWeapon=!hasNativeWeaponSprite&&!suppressForHomeAnim&&!!(rawType||rawId)&&!isDefaultSword;
     let showShield=!suppressForHomeAnim&&Boolean(hasShield||shieldId);
     let bobY=0;
     if(transition==='levelup')bobY=-7;
@@ -71,26 +71,31 @@ globalThis.AxiomPixelGame = (() => {
       bobY,swayX,faceRight:dir>0
     };
   }
+  function locomotionForCombo(combo=0){let c=Math.max(0,Math.floor(Number(combo)||0));return c>=5?'sprint':c>=3?'run':'walk'}
   function resolveQuizAdventureChoreography({animId='from-idle',elapsedMs=0,animate=true,weaponType='',hasShield=false,obstacleId='',combo=0,time=0}={}){
     let t=Math.max(0,Number(time)||0),elapsed=Number.isFinite(elapsedMs)?Math.max(0,elapsedMs):0;
     let isResult=/^result-/.test(animId||''),isCorrect=/^correct-/.test(animId||''),isWrong=/^wrong-/.test(animId||'');
     let hasObstacle=!!obstacleId&&!isResult;
+    let moveAnim=locomotionForCombo(combo),scrollMultiplier=moveAnim==='sprint'?1.75:moveAnim==='run'?1.35:1;
     let {heroHomeX,heroStrikeX,obstacleX,obstacleSpawnX,obstacleHoldX,obstacleImpactX,obstacleApproachMs,fromIdleMs,groundY,approachMs,strikeMs,retreatMs,rangedHitMs,rangedTotalMs,celebrateMs,wrongLungeMs,wrongHitMs,wrongReboundMs,blockMs}=QUIZ_ADVENTURE_TIMING;
-    let base={mode:'open',heroX:hasObstacle?heroHomeX:(isResult?160:148),heroY:groundY,heroFaceRight:true,heroAnim:animId||'from-idle',useWeaponAnim:false,weaponAnimType:'',heroElapsed:animate?elapsed:0,obstacleVisible:hasObstacle,obstacleX,obstacleY:groundY,obstacleAnim:'idle',obstacleElapsed:animate?t:0,projectile:null,impact:null,walking:!isResult&&!isCorrect&&!isWrong&&animId!=='idle'};
+    let base={mode:'open',heroX:hasObstacle?heroHomeX:(isResult?160:148),heroY:groundY,heroFaceRight:true,heroAnim:animId||'from-idle',locomotion:moveAnim,scrollMultiplier,useWeaponAnim:false,weaponAnimType:'',heroElapsed:animate?elapsed:0,obstacleVisible:hasObstacle,obstacleX,obstacleY:groundY,obstacleAnim:'idle',obstacleElapsed:animate?t:0,projectile:null,impact:null,walking:!isResult&&!isCorrect&&!isWrong&&animId!=='idle'};
     if(isResult)return {...base,mode:'result',obstacleVisible:false,walking:false};
     if(!isCorrect&&!isWrong){
-      if(!animate)return {...base,obstacleX:obstacleHoldX,heroElapsed:0,obstacleElapsed:0};
+      if(!animate)return {...base,heroAnim:(animId==='from-idle'||animId==='fromIdle'||animId==='walk'||animId==='run'||animId==='sprint')?moveAnim:(animId||'idle'),obstacleX:obstacleHoldX,heroElapsed:0,obstacleElapsed:0};
       let openX=obstacleHoldX;
       if(hasObstacle){
-        if(elapsed<obstacleApproachMs){
-          let p=easeInOut(clamp(elapsed/obstacleApproachMs,0,1));
+        let effApproachMs=Math.round(obstacleApproachMs/scrollMultiplier);
+        if(elapsed<effApproachMs){
+          let p=easeInOut(clamp(elapsed/effApproachMs,0,1));
           openX=Math.round(obstacleSpawnX+(obstacleHoldX-obstacleSpawnX)*p);
         }else{
           openX=obstacleHoldX+Math.round(Math.sin(t*.004)*3);
         }
       }
-      let openHeroAnim=(animId==='from-idle'||animId==='fromIdle')&&elapsed>=fromIdleMs?'walk':(animId||'from-idle');
-      let openHeroElapsed=(animId==='from-idle'||animId==='fromIdle')&&elapsed>=fromIdleMs?Math.max(0,elapsed-fromIdleMs):elapsed;
+      let isMoveRequest=animId==='walk'||animId==='run'||animId==='sprint';
+      let isFromIdle=animId==='from-idle'||animId==='fromIdle';
+      let openHeroAnim=isMoveRequest?moveAnim:(isFromIdle&&(elapsed>=fromIdleMs||moveAnim!=='walk')?moveAnim:(animId||'from-idle'));
+      let openHeroElapsed=isFromIdle&&elapsed>=fromIdleMs?Math.max(0,elapsed-fromIdleMs):elapsed;
       return {...base,heroAnim:openHeroAnim,heroElapsed:openHeroElapsed,obstacleX:openX,obstacleElapsed:t};
     }
     let clearKind=(combo>=3||animId==='correct-energy-burst'||animId==='correct-magic-cast'||weaponType==='bow')?'bomb':'smash';
@@ -131,14 +136,14 @@ globalThis.AxiomPixelGame = (() => {
           base.obstacleAnim=elapsed<rangedHitMs+520?clearKind:'cleared';base.obstacleElapsed=elapsed<rangedHitMs+520?elapsed-rangedHitMs:Math.max(0,elapsed-rangedHitMs-520);
           return base;
         }
-        let scrollOut=elapsed-continueAt,scrolledX=targetObsX-Math.round(scrollOut*.09);
-        return {...base,mode:'continue',walking:true,heroAnim:'walk',heroElapsed:t,obstacleVisible:scrolledX>-30,obstacleX:scrolledX,obstacleAnim:'cleared',obstacleElapsed:600};
+        let scrollOut=elapsed-continueAt,scrolledX=targetObsX-Math.round(scrollOut*.09*scrollMultiplier);
+        return {...base,mode:'continue',walking:true,heroAnim:moveAnim,heroElapsed:t,obstacleVisible:scrolledX>-30,obstacleX:scrolledX,obstacleAnim:'cleared',obstacleElapsed:600};
       }
       if((weaponType==='sword'||weaponType==='axe')&&hasObstacle){
         let strikeEnd=approachMs+strikeMs,retreatEnd=strikeEnd+retreatMs,hitAt=approachMs+200,continueAt=retreatEnd+celebrateMs,targetObsX=204;
         if(elapsed<approachMs){
           let p=easeInOut(clamp(elapsed/approachMs,0,1));
-          return {...base,mode:'approach',heroX:Math.round(heroHomeX+(heroStrikeX-heroHomeX)*p),heroAnim:'walk',heroElapsed:elapsed,obstacleX:Math.round(218+(targetObsX-218)*p),obstacleAnim:'idle',obstacleElapsed:t};
+          return {...base,mode:'approach',heroX:Math.round(heroHomeX+(heroStrikeX-heroHomeX)*p),heroAnim:moveAnim,heroElapsed:elapsed,obstacleX:Math.round(218+(targetObsX-218)*p),obstacleAnim:'idle',obstacleElapsed:t};
         }
         if(elapsed<strikeEnd){
           let se=elapsed-approachMs;
@@ -151,13 +156,13 @@ globalThis.AxiomPixelGame = (() => {
         }
         if(elapsed<retreatEnd){
           let p=easeInOut(clamp((elapsed-strikeEnd)/retreatMs,0,1));
-          return {...base,mode:'retreat',heroX:Math.round(heroStrikeX+(heroHomeX-heroStrikeX)*p),heroFaceRight:false,heroAnim:'walk',heroElapsed:elapsed-strikeEnd,obstacleX:targetObsX,obstacleAnim:'cleared',obstacleElapsed:Math.max(0,elapsed-hitAt-500)};
+          return {...base,mode:'retreat',heroX:Math.round(heroStrikeX+(heroHomeX-heroStrikeX)*p),heroFaceRight:false,heroAnim:moveAnim,heroElapsed:elapsed-strikeEnd,obstacleX:targetObsX,obstacleAnim:'cleared',obstacleElapsed:Math.max(0,elapsed-hitAt-500)};
         }
         if(elapsed<continueAt){
           return {...base,mode:'celebrate',heroAnim:animId,heroElapsed:elapsed-retreatEnd,obstacleX:targetObsX,obstacleAnim:'cleared',obstacleElapsed:Math.max(0,elapsed-hitAt-500)};
         }
-        let scrollOut=elapsed-continueAt,scrolledX=targetObsX-Math.round(scrollOut*.09);
-        return {...base,mode:'continue',walking:true,heroAnim:'walk',heroElapsed:t,obstacleVisible:scrolledX>-30,obstacleX:scrolledX,obstacleAnim:'cleared',obstacleElapsed:600};
+        let scrollOut=elapsed-continueAt,scrolledX=targetObsX-Math.round(scrollOut*.09*scrollMultiplier);
+        return {...base,mode:'continue',walking:true,heroAnim:moveAnim,heroElapsed:t,obstacleVisible:scrolledX>-30,obstacleX:scrolledX,obstacleAnim:'cleared',obstacleElapsed:600};
       }
       // Fallback without weaponType: preserve standard reaction & still clear obstacle cleanly
       base.mode='correct';base.heroElapsed=elapsed;
@@ -321,10 +326,10 @@ globalThis.AxiomPixelGame = (() => {
   function registerSpriteSheet(actorId,spec){if(typeof actorId!=='string'||!actorId.trim()||!spec||typeof spec!=='object')return false;spriteSheets.set(actorId,{...spec});return true}
   function resolveSpriteFrame(actorId,animation='idle',time=0,options={}){let stage=clamp(options.stage||0,0,3),sheet=spriteSheets.get(`${actorId}-stage-${stage}`)||spriteSheets.get(actorId);if(!sheet)return null;let anims=sheet.animations||{},anim=anims[animation]||anims.idle;if(!anim)return null;let frames=Math.max(1,Number(anim.frames)||1),fps=Math.max(1,Number(anim.fps)||6),animate=options.animate!==false,index=animate?Math.floor((Math.max(0,Number(time)||0)/1000)*fps)%frames:0,fw=Math.max(1,Number(anim.frameWidth||sheet.frameWidth)||64),fh=Math.max(1,Number(anim.frameHeight||sheet.frameHeight)||64),row=Math.max(0,Number(anim.row)||0),col=Math.max(0,Number(anim.col)||0)+index;return {sheet,sx:col*fw,sy:row*fh,sw:fw,sh:fh,scale:Number(anim.scale||sheet.scale)||1,anchorX:Number.isFinite(sheet.anchorX)?sheet.anchorX:.5,anchorY:Number.isFinite(sheet.anchorY)?sheet.anchorY:1,index,frames}}
   function drawSpriteSheet(c,frame,cx,foot,flip=false,offsetX=0,offsetY=0){let img=frame?.sheet?.image;if(!img||!img.complete||!img.naturalWidth||typeof c.drawImage!=='function')return null;let dw=Math.round(frame.sw*frame.scale),dh=Math.round(frame.sh*frame.scale),ax=frame.anchorMode==='px'?Math.round(frame.anchorX*frame.scale):Math.round(dw*frame.anchorX),ay=frame.anchorMode==='px'?Math.round(frame.anchorY*frame.scale):Math.round(dh*frame.anchorY);c.save();c.imageSmoothingEnabled=false;if(flip){c.translate(Math.round(cx+offsetX),Math.round(foot+offsetY));c.scale(-1,1);c.drawImage(img,frame.sx,frame.sy,frame.sw,frame.sh,-ax,-ay,dw,dh)}else{c.drawImage(img,frame.sx,frame.sy,frame.sw,frame.sh,Math.round(cx-ax+offsetX),Math.round(foot-ay+offsetY),dw,dh)}c.restore();return {x:Math.round(cx-ax+offsetX),y:Math.round(foot-ay+offsetY),width:dw,height:dh}}
-  function drawHeroAsset(c,animId,elapsedMs,cx,foot,opts={}){let S=globalThis.AxiomHeroSprites;if(!S)return null;let level=Math.max(1,Number(opts.level)||1),animate=opts.animate!==false,spec=S.resolveAnimation(animId,{level,requireLoaded:true});if(!spec)return null;let sampled=S.sampleFrame(spec,elapsedMs,animate,{repeatCount:opts.repeatCount}),activeSpec=spec,activeSample=sampled;if(sampled.finished&&sampled.returnTo){let nextSpec=S.resolveAnimation(sampled.returnTo,{level,requireLoaded:true});if(nextSpec){activeSpec=nextSpec;activeSample=S.sampleFrame(nextSpec,Math.max(0,(Number(elapsedMs)||0)-(sampled.totalDurationMs||spec.durationMs||0)),animate)}}let flip=opts.faceRight!==false?activeSpec.flipForRight!==false:!activeSpec.flipForRight;let scale=(activeSpec.scale||1)*(Number(opts.scale)||1);let drawn=drawSpriteSheet(c,{sheet:{image:activeSpec.image},sx:activeSample.sx,sy:activeSample.sy,sw:activeSample.sw,sh:activeSample.sh,scale,anchorX:activeSpec.anchorX,anchorY:activeSpec.anchorY,anchorMode:'px'},cx,foot,flip,opts.offsetX||0,opts.offsetY||0);return drawn?{...drawn,animId:activeSpec.id,tier:activeSpec.tier,walking:activeSpec.id==='walk'||activeSpec.id==='from-idle'||activeSpec.id==='fromIdle'}:null}
+  function drawHeroAsset(c,animId,elapsedMs,cx,foot,opts={}){let S=globalThis.AxiomHeroSprites;if(!S)return null;let level=Math.max(1,Number(opts.level)||1),animate=opts.animate!==false,weaponType=opts.weaponType||'',weaponId=opts.weaponId||'',spec=S.resolveAnimation(animId,{level,weaponType,weaponId,requireLoaded:true});if(!spec)return null;let sampled=S.sampleFrame(spec,elapsedMs,animate,{repeatCount:opts.repeatCount}),activeSpec=spec,activeSample=sampled;if(sampled.finished&&sampled.returnTo){let nextSpec=S.resolveAnimation(sampled.returnTo,{level,weaponType,weaponId,requireLoaded:true});if(nextSpec){activeSpec=nextSpec;activeSample=S.sampleFrame(nextSpec,Math.max(0,(Number(elapsedMs)||0)-(sampled.totalDurationMs||spec.durationMs||0)),animate)}}let flip=opts.faceRight!==false?activeSpec.flipForRight!==false:!activeSpec.flipForRight;let scale=(activeSpec.scale||1)*(Number(opts.scale)||1);let drawn=drawSpriteSheet(c,{sheet:{image:activeSpec.image},sx:activeSample.sx,sy:activeSample.sy,sw:activeSample.sw,sh:activeSample.sh,scale,anchorX:activeSpec.anchorX,anchorY:activeSpec.anchorY,anchorMode:'px'},cx,foot,flip,opts.offsetX||0,opts.offsetY||0);return drawn?{...drawn,animId:activeSpec.id,tier:activeSpec.tier,weaponVariant:activeSpec.weaponVariant||'',walking:activeSpec.id==='walk'||activeSpec.id==='run'||activeSpec.id==='sprint'||activeSpec.id==='from-idle'||activeSpec.id==='fromIdle'}:null}
   function drawBossAsset(c,bossId,animId,elapsedMs,cx,foot,opts={}){let S=globalThis.AxiomHeroSprites;if(!S||typeof S.resolveBossAnimation!=='function')return null;let animate=opts.animate!==false,spec=S.resolveBossAnimation(bossId,animId,{requireLoaded:true});if(!spec)return null;let sampled=S.sampleFrame(spec,elapsedMs,animate,{repeatCount:opts.repeatCount}),activeSpec=spec,activeSample=sampled;if(sampled.finished&&sampled.returnTo){let nextSpec=S.resolveBossAnimation(bossId,sampled.returnTo,{requireLoaded:true});if(nextSpec){activeSpec=nextSpec;activeSample=S.sampleFrame(nextSpec,Math.max(0,(Number(elapsedMs)||0)-(sampled.totalDurationMs||spec.durationMs||0)),animate)}}let flip=opts.faceRight===true?activeSpec.flipForRight!==false:!activeSpec.flipForRight;let scale=(activeSpec.scale||1)*(Number(opts.scale)||1);let drawn=drawSpriteSheet(c,{sheet:{image:activeSpec.image},sx:activeSample.sx,sy:activeSample.sy,sw:activeSample.sw,sh:activeSample.sh,scale,anchorX:activeSpec.anchorX,anchorY:activeSpec.anchorY,anchorMode:'px'},cx,foot,flip,opts.offsetX||0,opts.offsetY||0);return drawn?{...drawn,animId:activeSpec.id,bossId}:null}
   function drawWeaponSpecialEffect(c,weaponId,elapsedMs,cx,cy,opts={}){let S=globalThis.AxiomHeroSprites;if(!S||typeof S.resolveWeaponEffect!=='function')return null;let animate=opts.animate!==false,spec=S.resolveWeaponEffect(weaponId,{requireLoaded:true});if(!spec)return null;let sampled=S.sampleFrame(spec,elapsedMs,animate);if(sampled.finished&&animate)return {finished:true,effectId:spec.id};let scale=(spec.scale||1)*(Number(opts.scale)||1);let drawn=drawSpriteSheet(c,{sheet:{image:spec.image},sx:sampled.sx,sy:sampled.sy,sw:sampled.sw,sh:sampled.sh,scale,anchorX:spec.anchorX,anchorY:spec.anchorY,anchorMode:'px'},cx,cy,false,opts.offsetX||0,opts.offsetY||0);return drawn?{...drawn,effectId:spec.id,accent:spec.accent}:null}
-  function drawHeroHomeIdleAsset(c,homeAnimId,elapsedMs,cx,foot,opts={}){let S=globalThis.AxiomHeroSprites;if(!S||typeof S.resolveHomeIdleAnimation!=='function'||!homeAnimId)return null;let level=Math.max(1,Number(opts.level)||1);if(typeof S.tierForLevel==='function'&&S.tierForLevel(level)!=='lv1')return null;let animate=opts.animate!==false,spec=S.resolveHomeIdleAnimation(homeAnimId,{requireLoaded:true});if(!spec)return null;let sampled=S.sampleFrame(spec,elapsedMs,animate);let flip=opts.faceRight!==false?spec.flipForRight!==false:!spec.flipForRight;let scale=(spec.scale||1)*(Number(opts.scale)||1);let drawn=drawSpriteSheet(c,{sheet:{image:spec.image},sx:sampled.sx,sy:sampled.sy,sw:sampled.sw,sh:sampled.sh,scale,anchorX:spec.anchorX,anchorY:spec.anchorY,anchorMode:'px'},cx,foot,flip,opts.offsetX||0,opts.offsetY||0);return drawn?{...drawn,animId:spec.id}:null}
+  function drawHeroHomeIdleAsset(c,homeAnimId,elapsedMs,cx,foot,opts={}){let S=globalThis.AxiomHeroSprites;if(!S||typeof S.resolveHomeIdleAnimation!=='function'||!homeAnimId)return null;let level=Math.max(1,Number(opts.level)||1);if(typeof S.tierForLevel==='function'&&S.tierForLevel(level)!=='lv1')return null;let animate=opts.animate!==false,spec=S.resolveHomeIdleAnimation(homeAnimId,{weaponType:opts.weaponType||'',weaponId:opts.weaponId||'',requireLoaded:true});if(!spec)return null;let sampled=S.sampleFrame(spec,elapsedMs,animate);let flip=opts.faceRight!==false?spec.flipForRight!==false:!spec.flipForRight;let scale=(spec.scale||1)*(Number(opts.scale)||1);let drawn=drawSpriteSheet(c,{sheet:{image:spec.image},sx:sampled.sx,sy:sampled.sy,sw:sampled.sw,sh:sampled.sh,scale,anchorX:spec.anchorX,anchorY:spec.anchorY,anchorMode:'px'},cx,foot,flip,opts.offsetX||0,opts.offsetY||0);return drawn?{...drawn,animId:spec.id,weaponVariant:spec.weaponVariant||''}:null}
   function drawProceduralHandWeapon(c,type,x,y,faceRight,accent,time,animate){
     let dir=faceRight!==false?1:-1,glow=accent||'#f6d372',pulse=animate?.72+.28*Math.sin(time*.01):.85;
     c.save();c.translate(Math.round(x),Math.round(y));if(dir<0)c.scale(-1,1);
@@ -528,7 +533,7 @@ globalThis.AxiomPixelGame = (() => {
     }
   }
   function effect(c,x,y,tint,kind,time,animate){if(!animate)return;let age=(time%720)/720;if(kind==='levelup'){for(let i=0;i<14;i++){let px=x-45+(i*31)%90,py=150-((time*.08+i*17)%115);rect(c,px,py,2,2,tint,.8)}}else{for(let i=0;i<(kind==='special'?24:9);i++){let phase=i*2.4,reach=(age*42+i*3)%46,px=x+Math.round(Math.cos(phase)*reach),py=y+Math.round(Math.sin(phase)*reach*.6),sz=kind==='special'?(i%3===0?4:3):2;rect(c,px,py,sz,sz,i%2?tint:'#fff1ad',1-age*.5)}}}
-  function drawWorldMap(c,nodes,world,time,animate,opts={}){let p=A.worlds[world]||A.worlds.frostpeak,items=(nodes||[]).slice(0,12),points=items.map((node,i)=>({x:items.length<2?160:Math.round(28+i*264/(items.length-1)),y:108+Math.round(Math.sin(i*1.6)*17),node}));for(let i=1;i<points.length;i++){let from=points[i-1],to=points[i],steps=Math.max(1,Math.floor(Math.hypot(to.x-from.x,to.y-from.y)/5));for(let step=0;step<=steps;step+=2){let ratio=step/steps;rect(c,from.x+(to.x-from.x)*ratio,from.y+(to.y-from.y)*ratio,4,2,p.accent,.75)}}for(const point of points){let {x,y,node}=point,known=node.progress>0,lit=node.complete?1:known?.8:.45,platform=node.complete?p.accent:p.near;rect(c,x-14,y+11,28,5,platform);rect(c,x-10,y+16,20,2,'#121e2c',.75);if(world==='frostpeak'){rect(c,x-5,y-8,5,19,known?p.light:'#7890a0',lit);rect(c,x,y-13,5,24,known?p.accent:'#627b8c',lit);rect(c,x+5,y-5,4,16,known?p.light:'#7890a0',lit)}else if(world==='emberfoundry'||world==='ember-spire'){rect(c,x-9,y-8,18,18,known?'#b76850':'#62504a',lit);rect(c,x-6,y-14,12,7,known?p.accent:'#77634e',lit);rect(c,x-3,y+1,6,9,known?'#f0aa61':'#876953',lit)}else if(world==='verdant-vale'){rect(c,x-9,y-10,18,21,known?'#4b7f5a':'#485d4f',lit);rect(c,x-6,y-16,12,7,known?p.accent:'#5c7d63',lit);rect(c,x-3,y-2,6,13,known?'#c9e99b':'#6d7f6a',lit)}else if(world==='moonarchive'){rect(c,x-7,y-14,14,25,known?'#9b6aa2':'#685772',lit);rect(c,x-3,y-20,6,8,known?p.light:'#938294',lit);rect(c,x-11,y-6,4,12,known?p.accent:'#62536d',lit);rect(c,x+7,y-6,4,12,known?p.accent:'#62536d',lit)}else{rect(c,x-10,y-10,20,20,known?'#8f856e':'#625f5a',lit);rect(c,x-7,y-15,14,6,known?p.accent:'#797365',lit);rect(c,x-4,y-4,8,14,known?'#4c5655':'#51565a',lit);rect(c,x-2,y-8,4,3,known?p.light:'#827e72',lit)}if(node.complete){rect(c,x-2,y-24,4,3,p.light,animate?.8+.2*Math.sin(time*.004+x):1);rect(c,x-1,y-29,2,3,p.accent)}else if(node.active){rect(c,x-2,y-24,4,3,p.light,animate?.7+.3*Math.sin(time*.006+x):1)}if(known&&animate&&node.complete)for(let k=0;k<3;k++)rect(c,x-12+k*11,y-21-((time*.025+k*9)%12),2,2,p.light,.75)}let activePoint=points.find(pt=>pt.node.active)||points[0];if(activePoint){let hx=activePoint.x,hy=activePoint.y+12;rect(c,hx-10,hy-1,20,2,'#0c1421',.55);let drawn=drawHeroAsset(c,'idle',time,hx,hy,{level:opts.level||1,animate,faceRight:true,scale:.72});if(!drawn)sprite(c,A.hero,A.palettes.hero,hx,hy,2,false,0,animate?Math.sin(time*.004)*1.5:0)}rect(c,0,141,W,2,'#111a27',.55)}
+  function drawWorldMap(c,nodes,world,time,animate,opts={}){let p=A.worlds[world]||A.worlds.frostpeak,items=(nodes||[]).slice(0,12),points=items.map((node,i)=>({x:items.length<2?160:Math.round(28+i*264/(items.length-1)),y:108+Math.round(Math.sin(i*1.6)*17),node}));for(let i=1;i<points.length;i++){let from=points[i-1],to=points[i],steps=Math.max(1,Math.floor(Math.hypot(to.x-from.x,to.y-from.y)/5));for(let step=0;step<=steps;step+=2){let ratio=step/steps;rect(c,from.x+(to.x-from.x)*ratio,from.y+(to.y-from.y)*ratio,4,2,p.accent,.75)}}for(const point of points){let {x,y,node}=point,known=node.progress>0,lit=node.complete?1:known?.8:.45,platform=node.complete?p.accent:p.near;rect(c,x-14,y+11,28,5,platform);rect(c,x-10,y+16,20,2,'#121e2c',.75);if(world==='frostpeak'){rect(c,x-5,y-8,5,19,known?p.light:'#7890a0',lit);rect(c,x,y-13,5,24,known?p.accent:'#627b8c',lit);rect(c,x+5,y-5,4,16,known?p.light:'#7890a0',lit)}else if(world==='emberfoundry'||world==='ember-spire'){rect(c,x-9,y-8,18,18,known?'#b76850':'#62504a',lit);rect(c,x-6,y-14,12,7,known?p.accent:'#77634e',lit);rect(c,x-3,y+1,6,9,known?'#f0aa61':'#876953',lit)}else if(world==='verdant-vale'){rect(c,x-9,y-10,18,21,known?'#4b7f5a':'#485d4f',lit);rect(c,x-6,y-16,12,7,known?p.accent:'#5c7d63',lit);rect(c,x-3,y-2,6,13,known?'#c9e99b':'#6d7f6a',lit)}else if(world==='moonarchive'){rect(c,x-7,y-14,14,25,known?'#9b6aa2':'#685772',lit);rect(c,x-3,y-20,6,8,known?p.light:'#938294',lit);rect(c,x-11,y-6,4,12,known?p.accent:'#62536d',lit);rect(c,x+7,y-6,4,12,known?p.accent:'#62536d',lit)}else{rect(c,x-10,y-10,20,20,known?'#8f856e':'#625f5a',lit);rect(c,x-7,y-15,14,6,known?p.accent:'#797365',lit);rect(c,x-4,y-4,8,14,known?'#4c5655':'#51565a',lit);rect(c,x-2,y-8,4,3,known?p.light:'#827e72',lit)}if(node.complete){rect(c,x-2,y-24,4,3,p.light,animate?.8+.2*Math.sin(time*.004+x):1);rect(c,x-1,y-29,2,3,p.accent)}else if(node.active){rect(c,x-2,y-24,4,3,p.light,animate?.7+.3*Math.sin(time*.006+x):1)}if(known&&animate&&node.complete)for(let k=0;k<3;k++)rect(c,x-12+k*11,y-21-((time*.025+k*9)%12),2,2,p.light,.75)}let activePoint=points.find(pt=>pt.node.active)||points[0];if(activePoint){let hx=activePoint.x,hy=activePoint.y+12;rect(c,hx-10,hy-1,20,2,'#0c1421',.55);let drawn=drawHeroAsset(c,'idle',time,hx,hy,{level:opts.level||1,weaponType:opts.weaponType||'',weaponId:opts.weaponId||'',animate,faceRight:true,scale:.72});if(!drawn)sprite(c,A.hero,A.palettes.hero,hx,hy,2,false,0,animate?Math.sin(time*.004)*1.5:0)}rect(c,0,141,W,2,'#111a27',.55)}
   function draw(canvas,options,time){let c=canvas.getContext('2d',{alpha:false});if(!c)return;c.imageSmoothingEnabled=false;c.clearRect(0,0,W,H);let animate=options.animate!==false&&!(globalThis.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches),t=animate?time:0,world=options.world||'frostpeak';
     let arena=options.scene==='arena',quizScene=options.scene==='quiz',stage=clamp(options.stage||0,0,3),level=Math.max(1,Number(options.level)||(stage>=3?20:stage===2?10:stage===1?5:1)),boss=options.boss||'frostwarden',meta=A.bossesMeta[boss]||A.bossesMeta.frostwarden,heroRows=A.hero,bossRows=A.bosses[boss]||A.bosses.frostwarden;
     let quizChoreo=null;
@@ -536,7 +541,8 @@ globalThis.AxiomPixelGame = (() => {
       let qa=options.quizAnim||{},animId=qa.id||'from-idle',nowQuiz=Number.isFinite(options.now)?options.now:Date.now(),elapsed=animate?(qa.startedAt?Math.max(0,nowQuiz-qa.startedAt):t):0;
       quizChoreo=resolveQuizAdventureChoreography({animId,elapsedMs:elapsed,animate,weaponType:qa.weaponType||options.weaponType||'',hasShield:Boolean(qa.hasShield??options.hasShield),obstacleId:qa.obstacleId||options.obstacleId||'',combo:qa.combo||options.combo||0,time:t});
     }
-    let bgDrawn=drawParallaxBackdrop(c,world,t,animate,{season:options.season,timeOfDay:options.timeOfDay,date:options.date,scrollX:quizScene&&quizChoreo?.walking?t*.065:0,farScroll:quizScene?(quizChoreo?.walking?t*.065:t*.015):t*.018,midScroll:quizScene&&quizChoreo?.walking?t*.065:0,groundScroll:quizScene&&quizChoreo?.walking?t*.065:0});
+    let quizScroll=quizScene&&quizChoreo?.walking?t*.065*(quizChoreo.scrollMultiplier||1):0;
+    let bgDrawn=drawParallaxBackdrop(c,world,t,animate,{season:options.season,timeOfDay:options.timeOfDay,date:options.date,scrollX:quizScroll,farScroll:quizScene?(quizChoreo?.walking?quizScroll:t*.015):t*.018,midScroll:quizScroll,groundScroll:quizScroll});
     if(!bgDrawn)backdrop(c,world,t,animate);
     if(options.scene==='story')storyLandmark(c,options.backgroundId,world,t,animate);
     if(options.scene==='story'){
@@ -546,7 +552,7 @@ globalThis.AxiomPixelGame = (() => {
         let walkShift=id==='hero'&&isWalkIn?Math.round((1-clamp(saElapsed/walkMs,0,1))*(right?20:-20)):0,drawX=x+walkShift;
         rect(c,drawX-25,148,50,4,A.worlds[world].ground,.85);
         if(id==='hero'){
-          let heroDraw=drawHeroAsset(c,heroAnim,heroElapsed,drawX,145,{level,animate,faceRight:!right,repeatCount:sa.repeatCount});
+          let heroDraw=drawHeroAsset(c,heroAnim,heroElapsed,drawX,145,{level,weaponType:options.weaponType||'',weaponId:options.weaponId||'',animate,faceRight:!right,repeatCount:sa.repeatCount});
           if(heroDraw)return;
           let heroBob=animate?(isWalkIn?Math.abs(Math.sin(t*.012))*-3:bob):0;
           sprite(c,rows,palette,drawX,145,scale,right,0,heroBob);
@@ -565,23 +571,29 @@ globalThis.AxiomPixelGame = (() => {
       let choreo=quizChoreo||resolveQuizAdventureChoreography({animId,elapsedMs:0,animate,weaponType:qa.weaponType||options.weaponType||'',hasShield,obstacleId,combo:qa.combo||options.combo||0,time:t});
       let cx=choreo.heroX,foot=choreo.heroY,walking=choreo.walking;
       if(walking&&animate){
+        let spd=choreo.scrollMultiplier||1,loco=choreo.locomotion||'walk';
         if(!bgDrawn){
-          let farScroll=Math.floor(t*.02)%64,nearScroll=Math.floor(t*.065)%32;
+          let farScroll=Math.floor(t*.02*spd)%64,nearScroll=Math.floor(t*.065*spd)%32;
           for(let x=-64;x<W+64;x+=64){rect(c,x-farScroll,126,6,14,p.far,.45);rect(c,x-farScroll+2,122,2,4,p.accent,.5)}
           for(let x=-32;x<W+32;x+=32){rect(c,x-nearScroll,foot-2,16,2,p.light,.5);rect(c,x-nearScroll+18,foot+3,8,2,p.accent,.48);rect(c,x-nearScroll+6,foot+8,5,2,p.near,.55)}
         }
-        for(let d=0;d<3;d++){let phase=(t*.012+d*.33)%1,dx=cx-16-Math.round(phase*26),dy=foot-2-Math.round(Math.sin(phase*Math.PI)*5);rect(c,dx,dy,3,2,p.light,.55*(1-phase))}
+        let dustCount=loco==='sprint'?6:loco==='run'?4:3;
+        for(let d=0;d<dustCount;d++){let phase=(t*.012*spd+d/dustCount)%1,dx=cx-16-Math.round(phase*(loco==='sprint'?40:loco==='run'?32:26)),dy=foot-2-Math.round(Math.sin(phase*Math.PI)*(loco==='sprint'?8:5));rect(c,dx,dy,loco==='sprint'&&d%2===0?4:3,2,d%2===0&&loco==='sprint'?'#fff6d6':p.light,.58*(1-phase))}
+        if(loco==='sprint'){
+          for(let s=0;s<3;s++){let sp=(t*.024+s*.33)%1,sx=cx-24-Math.round(sp*48),sy=foot-44+s*16;rect(c,sx,sy,10,1,s===0?'#ffffff':p.light,.45*(1-sp))}
+        }
       }
       if(choreo.obstacleVisible){
         rect(c,choreo.obstacleX-22,choreo.obstacleY-1,44,3,'#0c1421',.48);
         drawObstacleAsset(c,obstacleId,choreo.obstacleAnim,choreo.obstacleElapsed,choreo.obstacleX,choreo.obstacleY,{animate,world});
       }
-      let resolvedSpec=S?.resolveAnimation?S.resolveAnimation(choreo.heroAnim,{level,requireLoaded:false}):null;
+      let quizWeaponType=qa.weaponType||options.weaponType||'',quizWeaponId=qa.weaponId||options.weaponId||'';
+      let resolvedSpec=S?.resolveAnimation?S.resolveAnimation(choreo.heroAnim,{level,weaponType:quizWeaponType,weaponId:quizWeaponId,requireLoaded:false}):null;
       let walkBounce=walking&&animate&&resolvedSpec&&resolvedSpec.id==='idle'?Math.round(Math.abs(Math.sin(t*.011))*-3.5):0;
       let walkSway=walking&&animate&&resolvedSpec&&resolvedSpec.id==='idle'?Math.round(Math.sin(t*.0055)*2):0;
       rect(c,cx-24+walkSway,foot-1,48,3,'#0c1421',.45);
       let heroSheet=resolveSpriteFrame('hero',choreo.heroAnim,t,{stage,animate});
-      let drawn=heroSheet?drawSpriteSheet(c,heroSheet,cx+walkSway,foot+walkBounce,!choreo.heroFaceRight):choreo.useWeaponAnim?drawHeroWeaponAsset(c,choreo.weaponAnimType,choreo.heroElapsed,cx+walkSway,foot+walkBounce,{level,animate,faceRight:choreo.heroFaceRight,repeatCount:1}):drawHeroAsset(c,choreo.heroAnim,choreo.heroElapsed,cx+walkSway,foot+walkBounce,{level,animate,faceRight:choreo.heroFaceRight,repeatCount:qa.repeatCount});
+      let drawn=heroSheet?drawSpriteSheet(c,heroSheet,cx+walkSway,foot+walkBounce,!choreo.heroFaceRight):choreo.useWeaponAnim?drawHeroWeaponAsset(c,choreo.weaponAnimType,choreo.heroElapsed,cx+walkSway,foot+walkBounce,{level,animate,faceRight:choreo.heroFaceRight,repeatCount:1}):drawHeroAsset(c,choreo.heroAnim,choreo.heroElapsed,cx+walkSway,foot+walkBounce,{level,weaponType:quizWeaponType,weaponId:quizWeaponId,animate,faceRight:choreo.heroFaceRight,repeatCount:qa.repeatCount});
       if(!drawn){
         let palette={...A.palettes.hero};if(stage===1){palette.T='#238c83';palette.C='#8cebd1'}if(stage===2){palette.T='#5756a5';palette.C='#c1a8ff'}if(stage>=3){palette.T='#a85f42';palette.C='#ffd877';palette.Y='#fff0a3'}
         let bob=animate?(walking?Math.abs(Math.sin(t*.01))*-3:Math.sin(t*.0032)*2):0,heroScale=stage>=2?5:4;
@@ -599,7 +611,7 @@ globalThis.AxiomPixelGame = (() => {
       let weaponSpecialStyle=resolveWeaponSpecialStyle(weaponId,action.weaponType||options.weaponType||'',weaponAccent);
       if(specialCharge)drawSpecialChargeAura(c,heroX,heroY,weaponSpecialStyle.primary,t,animate);
       let heroScale=stage>=2?5:4,heroDraw=null,bDraw=null;
-      const drawHeroActor=()=>{let heroSheet=resolveSpriteFrame('hero',heroAnim,t,{stage,animate});heroDraw=heroSheet?drawSpriteSheet(c,heroSheet,heroX,heroY,!heroFaceRight,0,heroAnim==='victory'?-6:0):useWeaponAnim?drawHeroWeaponAsset(c,weaponAnimType,heroElapsed,heroX,heroY,{level,animate,faceRight:heroFaceRight,repeatCount:1}):drawHeroAsset(c,heroAnim==='defeat'?'hit':heroAnim,heroElapsed,heroX,heroY,{level,animate,faceRight:heroFaceRight,repeatCount:heroRepeats});if(!heroDraw){heroGear(c,heroX,heroY,heroScale,stage,heroPalette,true);heroDraw=sprite(c,heroRows,heroPalette,heroX,heroY,heroScale,!heroFaceRight,0,heroAnim==='walk'?Math.abs(Math.sin(t*.014))*-3:heroAnim==='idle'?Math.sin(t*.004)*2:heroAnim==='victory'?-6:0);heroGear(c,heroX,heroY,heroScale,stage,heroPalette,false)}};
+      const drawHeroActor=()=>{let heroSheet=resolveSpriteFrame('hero',heroAnim,t,{stage,animate});heroDraw=heroSheet?drawSpriteSheet(c,heroSheet,heroX,heroY,!heroFaceRight,0,heroAnim==='victory'?-6:0):useWeaponAnim?drawHeroWeaponAsset(c,weaponAnimType,heroElapsed,heroX,heroY,{level,animate,faceRight:heroFaceRight,repeatCount:1}):drawHeroAsset(c,heroAnim==='defeat'?'hit':heroAnim,heroElapsed,heroX,heroY,{level,weaponType:action.weaponType||options.weaponType||'',weaponId,animate,faceRight:heroFaceRight,repeatCount:heroRepeats});if(!heroDraw){heroGear(c,heroX,heroY,heroScale,stage,heroPalette,true);heroDraw=sprite(c,heroRows,heroPalette,heroX,heroY,heroScale,!heroFaceRight,0,heroAnim==='walk'?Math.abs(Math.sin(t*.014))*-3:heroAnim==='idle'?Math.sin(t*.004)*2:heroAnim==='victory'?-6:0);heroGear(c,heroX,heroY,heroScale,stage,heroPalette,false)}};
       const drawBossActor=()=>{bDraw=drawBossAsset(c,boss,bossAnim,bossElapsed,bossX,bossY,{animate,faceRight:bossFaceRight,repeatCount:bossRepeats});if(!bDraw)bDraw=sprite(c,bossRows,A.palettes[meta.palette],bossX,bossY,4,!bossFaceRight,0,bossAnim==='idle'?Math.sin(t*.003+1)*2:0)};
       if(attacker==='hero'){drawBossActor();drawHeroActor()}else{drawHeroActor();drawBossActor()}
       if(projectile)drawProjectileAsset(c,projectile,{animate});
@@ -621,7 +633,7 @@ globalThis.AxiomPixelGame = (() => {
       if(options.outcome==='hero'&&choreo.phase==='settled')effect(c,heroX,102,heroPalette.Y,'levelup',t,animate);
       rect(c,heroDraw.x+4,heroDraw.y+23,2,2,'#fff',.45);rect(c,bDraw.x+20,bDraw.y+26,2,2,'#fff',.6);
     }else if(options.scene==='map'){
-      drawWorldMap(c,options.mapNodes,world,t,animate,{level,stage});
+      drawWorldMap(c,options.mapNodes,world,t,animate,{level,stage,weaponType:options.weaponType||'',weaponId:options.weaponId||''});
     }else{
       let scene=options.scene||'hero',cx=scene==='hero'?160:158,scale=scene==='hero'?5:4,foot=scene==='hero'?144:145,p=A.worlds[world]||A.worlds.frostpeak;
       let palette={...A.palettes.hero};if(stage===1){palette.T='#238c83';palette.C='#8cebd1'}if(stage===2){palette.T='#5756a5';palette.C='#c1a8ff'}if(stage>=3){palette.T='#a85f42';palette.C='#ffd877';palette.Y='#fff0a3'}
@@ -633,18 +645,21 @@ globalThis.AxiomPixelGame = (() => {
       let transition=options.sceneEffect||'idle',nowHero=Number.isFinite(options.homeNow)?options.homeNow:(Number.isFinite(options.now)?options.now:t),hb=options.homeBehavior||null;
       let effectElapsed=Number.isFinite(options.effectElapsed)?Math.max(0,options.effectElapsed):t;
       let homeChoreo=scene==='hero'?resolveHeroHomeChoreography({behavior:hb?.kind||null,elapsedMs:hb&&Number.isFinite(hb.startedAt)?Math.max(0,nowHero-hb.startedAt):Infinity,animate,sceneEffect:transition,time:t}):resolveHeroHomeChoreography({animate:false});
+      let heroWeaponId=options.weaponId||'',heroWeaponType=options.weaponType||'';
+      let heroVariant=globalThis.AxiomHeroSprites?.normalizeWeaponVariantType?globalThis.AxiomHeroSprites.normalizeWeaponVariantType(heroWeaponType||heroWeaponId):'';
       let isLv1Home=scene==='hero'&&transition==='idle'&&!!homeChoreo.homeAnimId&&(!globalThis.AxiomHeroSprites?.tierForLevel||globalThis.AxiomHeroSprites.tierForLevel(level)==='lv1');
       let drawCx=cx+homeChoreo.offsetX+(isLv1Home?0:(homeChoreo.tierOffsetX||0)),pose=transition==='levelup'?-7:transition==='comeback'?-4:transition==='wrong'?1:(homeChoreo.kind!=='idle'?homeChoreo.fallbackOffsetY:(animate?Math.sin(t*.0032)*2:0));let heroScale=stage>=3?6:stage>=2?5:scale;
       if(drawCx!==cx)rect(c,drawCx-17,foot-1,34,2,'#0c1421',.48);
       let heroSheet=resolveSpriteFrame('hero',transition,t,{stage,animate});
-      let homeDrawn=isLv1Home?drawHeroHomeIdleAsset(c,homeChoreo.homeAnimId,homeChoreo.elapsed,drawCx,foot,{level,animate,faceRight:homeChoreo.homeFaceRight}):null;
+      let homeDrawn=isLv1Home?drawHeroHomeIdleAsset(c,homeChoreo.homeAnimId,homeChoreo.elapsed,drawCx,foot,{level,weaponType:heroWeaponType,weaponId:heroWeaponId,animate,faceRight:homeChoreo.homeFaceRight}):null;
       let tierElapsed=Number.isFinite(homeChoreo.tierElapsed)?homeChoreo.tierElapsed:homeChoreo.elapsed;
-      let tierFootY=foot+(transition==='idle'&&homeChoreo.tierAnimId==='idle'?homeChoreo.fallbackOffsetY:0);
-      let heroDrawn=homeDrawn||(heroSheet?drawSpriteSheet(c,heroSheet,drawCx,foot,!homeChoreo.faceRight,0,transition==='idle'?0:pose):drawHeroAsset(c,transition==='idle'?homeChoreo.tierAnimId:transition,transition==='idle'?tierElapsed:effectElapsed,drawCx,tierFootY,{level,animate,faceRight:homeChoreo.faceRight,repeatCount:transition==='idle'?(homeChoreo.tierRepeats||1):2}));
+      let effTierAnim=transition==='idle'?((heroVariant&&homeChoreo.tierAnimId!=='walk'&&homeChoreo.tierAnimId!=='idle')?'idle':homeChoreo.tierAnimId):transition;
+      let tierFootY=foot+(transition==='idle'&&effTierAnim==='idle'?homeChoreo.fallbackOffsetY:0);
+      let heroDrawn=homeDrawn||(heroSheet?drawSpriteSheet(c,heroSheet,drawCx,foot,!homeChoreo.faceRight,0,transition==='idle'?0:pose):drawHeroAsset(c,effTierAnim,transition==='idle'?tierElapsed:effectElapsed,drawCx,tierFootY,{level,weaponType:heroWeaponType,weaponId:heroWeaponId,animate,faceRight:homeChoreo.faceRight,repeatCount:transition==='idle'?(homeChoreo.tierRepeats||1):2}));
       if(!heroDrawn){heroGear(c,drawCx,foot,heroScale,stage,palette,true);sprite(c,heroRows,palette,drawCx,foot,heroScale,!homeChoreo.faceRight,0,pose);heroGear(c,drawCx,foot,heroScale,stage,palette,false)}
-      if(scene==='hero'&&(options.weaponId||options.weaponType||options.shieldId||options.hasShield)){
-        let eqAccent=globalThis.AxiomHeroRpg?.itemById?.(options.weaponId)?.accent||palette.Y;
-        let weaponPose=resolveHeroEquippedWeaponPose({weaponId:options.weaponId||'',weaponType:options.weaponType||'',shieldId:options.shieldId||'',hasShield:!!options.hasShield,drawCx,foot,faceRight:homeDrawn?homeChoreo.homeFaceRight:homeChoreo.faceRight,homeChoreo,homeDrawn:!!homeDrawn,transition,time:t,animate});
+      if(scene==='hero'&&(heroWeaponId||heroWeaponType||options.shieldId||options.hasShield)){
+        let eqAccent=globalThis.AxiomHeroRpg?.itemById?.(heroWeaponId)?.accent||palette.Y;
+        let weaponPose=resolveHeroEquippedWeaponPose({weaponId:heroWeaponId,weaponType:heroWeaponType,shieldId:options.shieldId||'',hasShield:!!options.hasShield,hasNativeWeaponSprite:Boolean(heroDrawn?.weaponVariant),drawCx,foot,faceRight:homeDrawn?homeChoreo.homeFaceRight:homeChoreo.faceRight,homeChoreo,homeDrawn:!!homeDrawn,transition,time:t,animate});
         drawHeroEquippedWeapon(c,weaponPose,{accent:eqAccent,time:t,animate});
       }
       if(homeChoreo.sparkle&&animate&&!homeDrawn)effect(c,drawCx,102,palette.Y,'attack',t,animate);
@@ -654,5 +669,5 @@ globalThis.AxiomPixelGame = (() => {
     if(options.frame)rect(c,0,0,W,2,options.frame,.7);
   }
   function mount(canvas,initial={}){let options={...initial},frame=0,lastDraw=0,destroyed=false;let homeState={active:null,lastKind:'',nextAt:0,initialized:false,effectStartedAt:null};const scheduleHomePause=(baseNow,initial=false)=>{homeState.nextAt=baseNow+(initial?HERO_HOME_TIMING.initialPauseMs:(HERO_HOME_TIMING.minPauseMs+Math.random()*(HERO_HOME_TIMING.maxPauseMs-HERO_HOME_TIMING.minPauseMs)))};const syncHomeBehavior=now=>{let animOn=options.animate!==false&&!(globalThis.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);if(options.scene!=='hero'||!animOn){homeState.active=null;homeState.nextAt=0;return null}if(options.sceneEffect&&options.sceneEffect!=='idle'){if(homeState.effectStartedAt===null)homeState.effectStartedAt=now;if(now-homeState.effectStartedAt<HERO_HOME_TIMING.effectDurationMs){homeState.active=null;homeState.nextAt=0;return null}options.sceneEffect='idle';homeState.effectStartedAt=null;homeState.initialized=true;scheduleHomePause(now,false);return null}homeState.effectStartedAt=null;if(!homeState.nextAt&&!homeState.active){let first=!homeState.initialized;homeState.initialized=true;scheduleHomePause(now,first);return null}if(homeState.active){let check=resolveHeroHomeChoreography({behavior:homeState.active.kind,elapsedMs:Math.max(0,now-homeState.active.startedAt),animate:true,sceneEffect:'idle',time:now});if(check.finished){homeState.active=null;scheduleHomePause(now,false)}}else if(now>=homeState.nextAt){let kind=pickNextHeroHomeBehavior(homeState.lastKind);homeState.lastKind=kind;homeState.active={kind,startedAt:now}}return homeState.active};const effectElapsedAt=now=>homeState.effectStartedAt===null?0:Math.max(0,now-homeState.effectStartedAt);canvas.width=W;canvas.height=H;canvas.style.imageRendering='pixelated';canvas.setAttribute('role','img');if(!canvas.hasAttribute('aria-label'))canvas.setAttribute('aria-label',options.scene==='arena'?'Pixel-Art-Bosskampfarena':options.scene==='quiz'?'Animierter Hero im Quiz':'Pixel-Art-Hero');let offUpdate=globalThis.AxiomHeroSprites?.onUpdate?AxiomHeroSprites.onUpdate(()=>{if(!destroyed){let n=typeof performance!=='undefined'?performance.now():0;draw(canvas,{...options,homeBehavior:homeState.active,effectElapsed:effectElapsedAt(n),homeNow:n},n)}}):null;function loop(now){if(destroyed)return;if(now-lastDraw>=16){let activeHome=syncHomeBehavior(now);draw(canvas,{...options,homeBehavior:activeHome,effectElapsed:effectElapsedAt(now),homeNow:now},now);lastDraw=now}if(options.animate!==false&&!(globalThis.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))frame=requestAnimationFrame(loop)}draw(canvas,{...options,homeBehavior:null,effectElapsed:0,homeNow:0},0);if(options.animate!==false&&!(globalThis.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))frame=requestAnimationFrame(loop);return {update(next){let prevEffect=options.sceneEffect;options={...options,...next};let n=typeof performance!=='undefined'?performance.now():0;if(options.sceneEffect&&options.sceneEffect!=='idle'&&options.sceneEffect!==prevEffect)homeState.effectStartedAt=n;let activeHome=syncHomeBehavior(n);draw(canvas,{...options,homeBehavior:activeHome,effectElapsed:effectElapsedAt(n),homeNow:n},n)},destroy(){destroyed=true;if(offUpdate)offUpdate();if(frame)cancelAnimationFrame(frame)}}}
-  return {mount,assets:A,draw,registerSpriteSheet,resolveSpriteFrame,resolveArenaChoreography,resolveQuizAdventureChoreography,resolveHeroEquippedWeaponPose,resolveWeaponSpecialStyle,ARENA_TIMING,QUIZ_ADVENTURE_TIMING,HERO_HOME_BEHAVIORS,HERO_HOME_TIMING,pickNextHeroHomeBehavior,resolveHeroHomeChoreography};
+  return {mount,assets:A,draw,registerSpriteSheet,resolveSpriteFrame,resolveArenaChoreography,resolveQuizAdventureChoreography,resolveHeroEquippedWeaponPose,resolveWeaponSpecialStyle,locomotionForCombo,ARENA_TIMING,QUIZ_ADVENTURE_TIMING,HERO_HOME_BEHAVIORS,HERO_HOME_TIMING,pickNextHeroHomeBehavior,resolveHeroHomeChoreography};
 })();

@@ -569,7 +569,10 @@ globalThis.AxiomHeroHome = (() => {
     const activeHasShield = app.hasShield !== undefined ? !!app.hasShield : !!activeShieldId;
 
     if (globalThis.AxiomHeroSprites?.preloadHomeIdle) {
-      globalThis.AxiomHeroSprites.preloadHomeIdle();
+      globalThis.AxiomHeroSprites.preloadHomeIdle(activeWeaponType);
+    }
+    if (globalThis.AxiomHeroSprites?.preloadWeaponVariant) {
+      globalThis.AxiomHeroSprites.preloadWeaponVariant(activeWeaponType || activeWeaponId, level);
     }
     if (globalThis.AxiomHeroSprites?.preloadBackground) {
       globalThis.AxiomHeroSprites.preloadBackground(world);

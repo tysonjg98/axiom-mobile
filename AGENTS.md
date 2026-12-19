@@ -17,6 +17,13 @@ Axiom ist eine offlinefähige, mobile-first Lern-PWA für Mathematik. Lerninhalt
 - Die sichtbare Versionsnummer im App-Kopf bei einem Release aktualisieren und die Service-Worker-Cacheversion mitändern, damit installierte Apps das neue HTML neu laden.
 - Für jede veröffentlichte App-Version einen Eintrag in [CHANGELOG.md](CHANGELOG.md) mit Datum und nutzerrelevanten Änderungen ergänzen.
 
+## Regeln für Pixel-Assets
+
+- **Stil- und Qualitätsreferenz:** Bestehende Hero-Sprites (mit Schwert) in `assets/` sind der verbindliche Maßstab für Pixel-Auflösung, Proportionen, Outlines, Schattierung, Blickrichtung und Farbpalette. Keine groben Platzhalter verwenden.
+- **Saubere Waffen-Trennung:** Bei Hero-Assets für andere Waffentypen (z. B. Axt, Bogen, Bumerang) darf immer nur die ausgerüstete Waffe sichtbar sein – niemals das Standardschwert zusätzlich einzeichnen.
+- **Transparenz & Offline-Cache:** Neue Grafik-Assets immer mit transparentem Hintergrund speichern und in `sw.js` für den Offline-Modus mitcachen.
+- **Pflicht-Review vor Einbindung:** Jedes neu generierte Asset vor der Integration mit `read_file` visuell gegen das Referenz-Sprite prüfen (Stilbruch, doppelte Waffen oder abgeschnittene Ränder direkt korrigieren). Bei größeren Asset-Serien zuerst ein Probe-Asset erstellen und abstimmen.
+
 ## Tests und Änderungen
 
 Es gibt keine externen Testabhängigkeiten. Die Paketverwaltungstests laufen mit `node --test tests/learning-packages.test.cjs`. Vor dem PR zusätzlich JavaScript-Syntax und JSON-Dateien validieren. Bei UI- oder PWA-Änderungen Einschränkungen echter iOS-/Safari- und Offline-Tests im PR benennen.

@@ -13,6 +13,7 @@ globalThis.AxiomHeroSprites = (() => {
   const SPRITES_BASE = './assets/sprites/hero/';
   const BOSS_ANIMATIONS = Object.freeze(['idle', 'attack', 'special', 'dodge', 'hit', 'defeat']);
   const HOME_IDLE_ANIMATIONS = Object.freeze(['home-walk', 'home-sit-jump', 'home-weapon-check', 'home-look-around', 'home-ready-pose']);
+  const HERO_WEAPON_VARIANT_TYPES = Object.freeze(['axe', 'bow', 'boomerang']);
   const WEAPON_ANIMATIONS = Object.freeze({
     sword: 'attack-sword-thrust',
     axe: 'attack-axe-smash',
@@ -388,7 +389,21 @@ globalThis.AxiomHeroSprites = (() => {
     }
   }
 
-  function normalizeHomeIdleEntry(animId, entry, manifestMeta) {
+  function normalizeWeaponVariantType(weaponTypeOrId) {
+    const raw = text(weaponTypeOrId).trim().toLowerCase();
+    if (!raw || raw === 'sword' || raw === 'shield' || raw === 'staff') return '';
+    if (HERO_WEAPON_VARIANT_TYPES.includes(raw)) return raw;
+    if (/^axe-/.test(raw)) return 'axe';
+    if (/^bow-/.test(raw)) return 'bow';
+    if (/^boomerang-/.test(raw)) return 'boomerang';
+    if (typeof globalThis.AxiomHeroRpg?.weaponTypeFor === 'function') {
+      const resolved = text(globalThis.AxiomHeroRpg.weaponTypeFor(raw)).toLowerCase();
+      if (HERO_WEAPON_VARIANT_TYPES.includes(resolved)) return resolved;
+    }
+    return '';
+  }
+
+  function normalizeHomeIdleEntry(animId, entry, manifestMeta, weaponVariant = '') {
     if (!entry || !entry.file) return null;
     const cols = Math.max(1, Number(entry.cols) || Number(entry.frames) || 1);
     const rows = Math.max(1, Number(entry.rows) || 1);
@@ -403,6 +418,7 @@ globalThis.AxiomHeroSprites = (() => {
       label: text(entry.label) || animId,
       category: 'home-idle',
       tier: 'lv1',
+      weaponVariant: text(weaponVariant),
       src: normalizePath(entry.file, './'),
       frameWidth,
       frameHeight,
@@ -424,27 +440,86 @@ globalThis.AxiomHeroSprites = (() => {
   }
 
   function resolveHomeIdleAnimation(animId, options = {}) {
-    const { requireLoaded = false, activeHomeIdleManifest = homeIdleManifest, ImageCtor = globalThis.Image } = options;
-    const anims = activeHomeIdleManifest?.animations;
-    if (!anims || !own(anims, animId)) return null;
-    const spec = normalizeHomeIdleEntry(animId, anims[animId], activeHomeIdleManifest);
-    if (!spec) return null;
-    if (!requireLoaded) {
-      const rec = imageCache.get(spec.src);
-      return rec?.status === 'error' ? null : spec;
+    const {
+      weaponType = '',
+      weaponId = '',
+      requireLoaded = false,
+      activeHomeIdleManifest = homeIdleManifest,
+      ImageCtor = globalThis.Image
+    } = options;
+    const variant = normalizeWeaponVariantType(weaponType || weaponId);
+    const candidates = [];
+    const seen = new Set();
+    const push = spec => {
+      if (!spec || !spec.src || seen.has(spec.src)) return;
+      seen.add(spec.src);
+      candidates.push(spec);
+    };
+    const variantAnims = variant ? activeHomeIdleManifest?.weaponVariants?.[variant] : null;
+    if (variantAnims && own(variantAnims, animId)) {
+      push(normalizeHomeIdleEntry(animId, variantAnims[animId], activeHomeIdleManifest, variant));
     }
-    const rec = getImageRecord(spec.src, ImageCtor);
-    if (rec?.status === 'ready' && rec.image && rec.image.complete && rec.image.naturalWidth > 0) {
-      return { ...spec, image: rec.image };
+    const anims = activeHomeIdleManifest?.animations;
+    if (anims && own(anims, animId)) {
+      push(normalizeHomeIdleEntry(animId, anims[animId], activeHomeIdleManifest, ''));
+    }
+    if (!candidates.length) return null;
+    if (!requireLoaded) {
+      for (const spec of candidates) {
+        const rec = imageCache.get(spec.src);
+        if (rec?.status === 'error') continue;
+        return spec;
+      }
+      return null;
+    }
+    for (const spec of candidates) {
+      const rec = getImageRecord(spec.src, ImageCtor);
+      if (rec?.status === 'ready' && rec.image && rec.image.complete && rec.image.naturalWidth > 0) {
+        return { ...spec, image: rec.image };
+      }
     }
     return null;
   }
 
-  function preloadHomeIdle() {
+  function preloadHomeIdle(weaponTypeOrId = '') {
+    const variant = normalizeWeaponVariantType(weaponTypeOrId);
     for (const animId of HOME_IDLE_ANIMATIONS) {
-      const spec = resolveHomeIdleAnimation(animId, { requireLoaded: false });
+      const spec = resolveHomeIdleAnimation(animId, { weaponType: variant, requireLoaded: false });
+      if (spec) getImageRecord(spec.src);
+      if (variant) {
+        const baseSpec = resolveHomeIdleAnimation(animId, { requireLoaded: false });
+        if (baseSpec && baseSpec.src !== spec?.src) getImageRecord(baseSpec.src);
+      }
+    }
+    if (variant) {
+      const idleSpec = resolveHomeIdleAnimation('idle', { weaponType: variant, requireLoaded: false });
+      if (idleSpec) getImageRecord(idleSpec.src);
+    }
+  }
+
+  function locomotionForCombo(combo = 0) {
+    const c = Math.max(0, Math.floor(Number(combo) || 0));
+    if (c >= 5) return 'sprint';
+    if (c >= 3) return 'run';
+    return 'walk';
+  }
+
+  function locomotionLabel(combo = 0) {
+    const mode = locomotionForCombo(combo);
+    if (mode === 'sprint') return 'Sprinten!';
+    if (mode === 'run') return 'Rennen';
+    return 'Unterwegs';
+  }
+
+  function preloadWeaponVariant(weaponTypeOrId = '', level = 1) {
+    const variant = normalizeWeaponVariantType(weaponTypeOrId);
+    if (!variant) return false;
+    for (const animId of ['idle', 'walk', 'run', 'sprint']) {
+      const spec = resolveAnimation(animId, { level, weaponType: variant, requireLoaded: false });
       if (spec) getImageRecord(spec.src);
     }
+    preloadHomeIdle(variant);
+    return true;
   }
 
   function weaponAnimIdFor(weaponTypeOrId) {
@@ -816,7 +891,7 @@ globalThis.AxiomHeroSprites = (() => {
     return record;
   }
 
-  function resolveCandidates(animId, { level = 1, activeManifest = manifest, activeCatalog = catalog } = {}) {
+  function resolveCandidates(animId, { level = 1, weaponType = '', weaponId = '', activeManifest = manifest, activeCatalog = catalog } = {}) {
     const candidates = [];
     const seenSrc = new Set();
     const push = spec => {
@@ -836,17 +911,47 @@ globalThis.AxiomHeroSprites = (() => {
     const isHigherTier = startTier !== 'lv1' && own(activeManifest?.tiers, startTier);
     const repeatOverride = isReactionId(rawId) ? REACTION_REPEAT_COUNT : isResultId(rawId) ? RESULT_REPEAT_COUNT : null;
     const withOverrides = spec => (spec && repeatOverride && !spec.loop ? { ...spec, repeatCount: repeatOverride } : spec);
+    const variant = normalizeWeaponVariantType(weaponType || weaponId);
+    const variantCoreId = coreId === 'fromIdle' ? 'walk' : coreId;
+    const LOCOMOTION_CHAIN = { sprint: ['sprint', 'run', 'walk'], run: ['run', 'walk'], walk: ['walk'] };
+    const pushWeaponVariants = tierList => {
+      if (!variant || (variantCoreId !== 'idle' && !LOCOMOTION_CHAIN[variantCoreId])) return;
+      const keys = variantCoreId === 'idle' ? ['idle'] : [...LOCOMOTION_CHAIN[variantCoreId], 'idle'];
+      for (const k of keys) {
+        for (const tierId of tierList) {
+          const vAnims = activeManifest?.tiers?.[tierId]?.weaponVariants?.[variant];
+          if (vAnims && own(vAnims, k)) {
+            const spec = normalizeTierEntry(tierId, k, vAnims[k], activeManifest);
+            if (spec) push(withOverrides({ ...spec, weaponVariant: variant }));
+          }
+        }
+      }
+    };
+    const pushCoreLocomotionFallback = tierList => {
+      if (coreId !== 'run' && coreId !== 'sprint') return;
+      const fallbacks = coreId === 'sprint' ? ['run', 'walk'] : ['walk'];
+      for (const fb of fallbacks) {
+        for (const tierId of tierList) {
+          const anims = activeManifest?.tiers?.[tierId]?.animations;
+          if (anims && own(anims, fb)) {
+            push(withOverrides(normalizeTierEntry(tierId, fb, anims[fb], activeManifest)));
+          }
+        }
+      }
+    };
 
     if (isHigherTier) {
       // Evolved tiers (lv3, lv5, lv7, lv10) keep their tier appearance in Quiz, Story & Arena
       // instead of downgrading to lv1 catalog sprites.
       const higherChain = chain.filter(tierId => tierId !== 'lv1');
+      pushWeaponVariants(higherChain);
       for (const tierId of higherChain) {
         const anims = activeManifest?.tiers?.[tierId]?.animations;
         if (anims && own(anims, coreId)) {
           push(withOverrides(normalizeTierEntry(tierId, coreId, anims[coreId], activeManifest)));
         }
       }
+      pushCoreLocomotionFallback(higherChain);
       if (coreId !== 'idle') {
         for (const tierId of higherChain) {
           const anims = activeManifest?.tiers?.[tierId]?.animations;
@@ -856,6 +961,7 @@ globalThis.AxiomHeroSprites = (() => {
         }
       }
       // Fallbacks if higher-tier PNGs fail to load offline
+      pushWeaponVariants(['lv1']);
       if (isCatalogSpecific && catalogMatch) {
         push(normalizeCatalogEntry(catalogMatch, activeCatalog));
       }
@@ -872,7 +978,10 @@ globalThis.AxiomHeroSprites = (() => {
       return candidates;
     }
 
-    // Level 1–2 (lv1): catalog reactions, results and transitions match the lv1 hero sprite directly.
+    // Level 1–2 (lv1): weapon variants override idle/walk/from-idle so non-sword weapons never show a sword.
+    pushWeaponVariants(chain);
+
+    // Catalog reactions, results and transitions match the lv1 hero sprite directly.
     if (isCatalogSpecific && catalogMatch) {
       push(normalizeCatalogEntry(catalogMatch, activeCatalog));
     }
@@ -884,6 +993,7 @@ globalThis.AxiomHeroSprites = (() => {
         push(withOverrides(normalizeTierEntry(tierId, coreId, anims[coreId], activeManifest)));
       }
     }
+    pushCoreLocomotionFallback(chain);
 
     // Non-tier catalog fallback (e.g. idle/walk if manifest hasn't loaded yet).
     if (!isCatalogSpecific && catalogMatch) {
@@ -904,8 +1014,8 @@ globalThis.AxiomHeroSprites = (() => {
   }
 
   function resolveAnimation(animId, options = {}) {
-    const { level = 1, requireLoaded = false, activeManifest = manifest, activeCatalog = catalog, ImageCtor = globalThis.Image } = options;
-    const candidates = resolveCandidates(animId, { level, activeManifest, activeCatalog });
+    const { level = 1, weaponType = '', weaponId = '', requireLoaded = false, activeManifest = manifest, activeCatalog = catalog, ImageCtor = globalThis.Image } = options;
+    const candidates = resolveCandidates(animId, { level, weaponType, weaponId, activeManifest, activeCatalog });
     if (!candidates.length) return null;
 
     if (!requireLoaded) {
@@ -1005,6 +1115,8 @@ globalThis.AxiomHeroSprites = (() => {
     const fallbacks = {
       'from-idle': 'Aufbruch',
       walk: 'Unterwegs',
+      run: 'Rennen',
+      sprint: 'Sprinten!',
       idle: 'Bereit',
       'correct-sword-slash': 'Starker Treffer!',
       'correct-magic-cast': 'Magischer Beweis!',
@@ -1030,11 +1142,12 @@ globalThis.AxiomHeroSprites = (() => {
     }
   }
 
-  function preloadForLevel(level = 1, { includeQuiz = false } = {}) {
-    for (const animId of ['idle', 'walk', 'from-idle', 'attack', 'special', 'hit', 'victory']) {
-      const spec = resolveAnimation(animId, { level, requireLoaded: false });
+  function preloadForLevel(level = 1, { includeQuiz = false, weaponType = '', weaponId = '' } = {}) {
+    for (const animId of ['idle', 'walk', 'run', 'sprint', 'from-idle', 'attack', 'special', 'hit', 'victory']) {
+      const spec = resolveAnimation(animId, { level, weaponType, weaponId, requireLoaded: false });
       if (spec) getImageRecord(spec.src);
     }
+    if (weaponType || weaponId) preloadWeaponVariant(weaponType || weaponId, level);
     if (includeQuiz) preloadQuizAnimations(level);
   }
 
@@ -1146,6 +1259,7 @@ globalThis.AxiomHeroSprites = (() => {
     RESULT_ANIMATIONS,
     BOSS_ANIMATIONS,
     HOME_IDLE_ANIMATIONS,
+    HERO_WEAPON_VARIANT_TYPES,
     WEAPON_ANIMATIONS,
     PROJECTILE_IDS,
     OBSTACLE_IDS,
@@ -1166,6 +1280,9 @@ globalThis.AxiomHeroSprites = (() => {
     resolveWeaponEffectCandidates,
     resolveWeaponEffect,
     resolveHomeIdleAnimation,
+    normalizeWeaponVariantType,
+    locomotionForCombo,
+    locomotionLabel,
     weaponAnimIdFor,
     resolveWeaponAnimation,
     resolveProjectile,
@@ -1188,6 +1305,7 @@ globalThis.AxiomHeroSprites = (() => {
     preloadWeaponEffect,
     preloadWeaponEffects,
     preloadHomeIdle,
+    preloadWeaponVariant,
     preloadWeapons,
     preloadObstacles,
     loadData,

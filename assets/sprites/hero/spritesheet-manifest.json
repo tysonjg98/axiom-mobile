@@ -19,10 +19,32 @@
         "idle":     { "file": "lv1/idle.png",      "frames": 10, "cols": 10, "rows": 1, "frameWidth": 46, "frameHeight": 55, "anchorX": 23, "footY": 54, "fps": 10, "loop": true },
         "fromIdle": { "file": "lv1/from-idle.png", "frames": 2,  "cols": 2,  "rows": 1, "frameWidth": 45, "frameHeight": 58, "anchorX": 22, "footY": 57, "fps": 12, "loop": false },
         "walk":     { "file": "lv1/walk.png",      "frames": 24, "cols": 4,  "rows": 6, "frameWidth": 45, "frameHeight": 58, "anchorX": 22, "footY": 57, "fps": 16, "loop": true },
+        "run":      { "file": "lv1/run.png",       "frames": 24, "cols": 4,  "rows": 6, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 20, "loop": true },
+        "sprint":   { "file": "lv1/sprint.png",    "frames": 24, "cols": 4,  "rows": 6, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 24, "loop": true },
         "attack":   { "file": "lv1/attack.png",    "frames": 4,  "cols": 4,  "rows": 1, "frameWidth": 84, "frameHeight": 80, "anchorX": 52, "footY": 76, "fps": 10, "loop": false },
         "special":  { "file": "lv1/special.png",   "frames": 4,  "cols": 4,  "rows": 1, "frameWidth": 84, "frameHeight": 80, "anchorX": 52, "footY": 76, "fps": 9,  "loop": false },
         "hit":      { "file": "lv1/hit.png",       "frames": 4,  "cols": 4,  "rows": 1, "frameWidth": 84, "frameHeight": 80, "anchorX": 52, "footY": 76, "fps": 10, "loop": false },
         "victory":  { "file": "lv1/victory.png",   "frames": 4,  "cols": 4,  "rows": 1, "frameWidth": 84, "frameHeight": 80, "anchorX": 52, "footY": 76, "fps": 8,  "loop": false }
+      },
+      "weaponVariants": {
+        "axe": {
+          "idle":   { "file": "./assets/hero/weapons/axe/idle.png",   "frames": 10, "cols": 10, "rows": 1, "frameWidth": 96, "frameHeight": 96, "anchorX": 48, "footY": 84, "fps": 10, "loop": true },
+          "walk":   { "file": "./assets/hero/weapons/axe/walk.png",   "frames": 24, "cols": 4,  "rows": 6, "frameWidth": 96, "frameHeight": 96, "anchorX": 48, "footY": 84, "fps": 16, "loop": true },
+          "run":    { "file": "./assets/hero/weapons/axe/run.png",    "frames": 24, "cols": 4,  "rows": 6, "frameWidth": 96, "frameHeight": 96, "anchorX": 48, "footY": 84, "fps": 20, "loop": true },
+          "sprint": { "file": "./assets/hero/weapons/axe/sprint.png", "frames": 24, "cols": 4,  "rows": 6, "frameWidth": 96, "frameHeight": 96, "anchorX": 48, "footY": 84, "fps": 24, "loop": true }
+        },
+        "bow": {
+          "idle":   { "file": "./assets/hero/weapons/bow/idle.png",   "frames": 10, "cols": 10, "rows": 1, "frameWidth": 96, "frameHeight": 96, "anchorX": 48, "footY": 84, "fps": 10, "loop": true },
+          "walk":   { "file": "./assets/hero/weapons/bow/walk.png",   "frames": 24, "cols": 4,  "rows": 6, "frameWidth": 96, "frameHeight": 96, "anchorX": 48, "footY": 84, "fps": 16, "loop": true },
+          "run":    { "file": "./assets/hero/weapons/bow/run.png",    "frames": 24, "cols": 4,  "rows": 6, "frameWidth": 96, "frameHeight": 96, "anchorX": 48, "footY": 84, "fps": 20, "loop": true },
+          "sprint": { "file": "./assets/hero/weapons/bow/sprint.png", "frames": 24, "cols": 4,  "rows": 6, "frameWidth": 96, "frameHeight": 96, "anchorX": 48, "footY": 84, "fps": 24, "loop": true }
+        },
+        "boomerang": {
+          "idle":   { "file": "./assets/hero/weapons/boomerang/idle.png",   "frames": 10, "cols": 10, "rows": 1, "frameWidth": 96, "frameHeight": 96, "anchorX": 48, "footY": 84, "fps": 10, "loop": true },
+          "walk":   { "file": "./assets/hero/weapons/boomerang/walk.png",   "frames": 24, "cols": 4,  "rows": 6, "frameWidth": 96, "frameHeight": 96, "anchorX": 48, "footY": 84, "fps": 16, "loop": true },
+          "run":    { "file": "./assets/hero/weapons/boomerang/run.png",    "frames": 24, "cols": 4,  "rows": 6, "frameWidth": 96, "frameHeight": 96, "anchorX": 48, "footY": 84, "fps": 20, "loop": true },
+          "sprint": { "file": "./assets/hero/weapons/boomerang/sprint.png", "frames": 24, "cols": 4,  "rows": 6, "frameWidth": 96, "frameHeight": 96, "anchorX": 48, "footY": 84, "fps": 24, "loop": true }
+        }
       }
     },
     "lv3": {
@@ -33,10 +55,32 @@
       "animations": {
         "idle":    { "file": "lv3/idle.png",    "frames": 4, "cols": 4, "rows": 1, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 7,  "loop": true },
         "walk":    { "file": "lv3/walk.png",    "frames": 24, "cols": 4, "rows": 6, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 16, "loop": true },
+        "run":     { "file": "lv3/run.png",     "frames": 24, "cols": 4, "rows": 6, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 20, "loop": true },
+        "sprint":  { "file": "lv3/sprint.png",  "frames": 24, "cols": 4, "rows": 6, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 24, "loop": true },
         "attack":  { "file": "lv3/attack.png",  "frames": 4, "cols": 4, "rows": 1, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 10, "loop": false },
         "special": { "file": "lv3/special.png", "frames": 4, "cols": 4, "rows": 1, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 9,  "loop": false },
         "hit":     { "file": "lv3/hit.png",     "frames": 4, "cols": 4, "rows": 1, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 10, "loop": false },
         "victory": { "file": "lv3/victory.png", "frames": 4, "cols": 4, "rows": 1, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 8,  "loop": false }
+      },
+      "weaponVariants": {
+        "axe": {
+          "idle":   { "file": "lv3/axe-idle.png",   "frames": 4,  "cols": 4, "rows": 1, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 7,  "loop": true },
+          "walk":   { "file": "lv3/axe-walk.png",   "frames": 24, "cols": 4, "rows": 6, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 16, "loop": true },
+          "run":    { "file": "lv3/axe-run.png",    "frames": 24, "cols": 4, "rows": 6, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 20, "loop": true },
+          "sprint": { "file": "lv3/axe-sprint.png", "frames": 24, "cols": 4, "rows": 6, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 24, "loop": true }
+        },
+        "bow": {
+          "idle":   { "file": "lv3/bow-idle.png",   "frames": 4,  "cols": 4, "rows": 1, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 7,  "loop": true },
+          "walk":   { "file": "lv3/bow-walk.png",   "frames": 24, "cols": 4, "rows": 6, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 16, "loop": true },
+          "run":    { "file": "lv3/bow-run.png",    "frames": 24, "cols": 4, "rows": 6, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 20, "loop": true },
+          "sprint": { "file": "lv3/bow-sprint.png", "frames": 24, "cols": 4, "rows": 6, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 24, "loop": true }
+        },
+        "boomerang": {
+          "idle":   { "file": "lv3/boomerang-idle.png",   "frames": 4,  "cols": 4, "rows": 1, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 7,  "loop": true },
+          "walk":   { "file": "lv3/boomerang-walk.png",   "frames": 24, "cols": 4, "rows": 6, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 16, "loop": true },
+          "run":    { "file": "lv3/boomerang-run.png",    "frames": 24, "cols": 4, "rows": 6, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 20, "loop": true },
+          "sprint": { "file": "lv3/boomerang-sprint.png", "frames": 24, "cols": 4, "rows": 6, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 24, "loop": true }
+        }
       }
     },
     "lv5": {
@@ -47,10 +91,32 @@
       "animations": {
         "idle":    { "file": "lv5/idle.png",    "frames": 4, "cols": 4, "rows": 1, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 7,  "loop": true },
         "walk":    { "file": "lv5/walk.png",    "frames": 24, "cols": 4, "rows": 6, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 16, "loop": true },
+        "run":     { "file": "lv5/run.png",     "frames": 24, "cols": 4, "rows": 6, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 20, "loop": true },
+        "sprint":  { "file": "lv5/sprint.png",  "frames": 24, "cols": 4, "rows": 6, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 24, "loop": true },
         "attack":  { "file": "lv5/attack.png",  "frames": 4, "cols": 4, "rows": 1, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 10, "loop": false },
         "special": { "file": "lv5/special.png", "frames": 4, "cols": 4, "rows": 1, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 9,  "loop": false },
         "hit":     { "file": "lv5/hit.png",     "frames": 4, "cols": 4, "rows": 1, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 10, "loop": false },
         "victory": { "file": "lv5/victory.png", "frames": 4, "cols": 4, "rows": 1, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 8,  "loop": false }
+      },
+      "weaponVariants": {
+        "axe": {
+          "idle":   { "file": "lv5/axe-idle.png",   "frames": 4,  "cols": 4, "rows": 1, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 7,  "loop": true },
+          "walk":   { "file": "lv5/axe-walk.png",   "frames": 24, "cols": 4, "rows": 6, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 16, "loop": true },
+          "run":    { "file": "lv5/axe-run.png",    "frames": 24, "cols": 4, "rows": 6, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 20, "loop": true },
+          "sprint": { "file": "lv5/axe-sprint.png", "frames": 24, "cols": 4, "rows": 6, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 24, "loop": true }
+        },
+        "bow": {
+          "idle":   { "file": "lv5/bow-idle.png",   "frames": 4,  "cols": 4, "rows": 1, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 7,  "loop": true },
+          "walk":   { "file": "lv5/bow-walk.png",   "frames": 24, "cols": 4, "rows": 6, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 16, "loop": true },
+          "run":    { "file": "lv5/bow-run.png",    "frames": 24, "cols": 4, "rows": 6, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 20, "loop": true },
+          "sprint": { "file": "lv5/bow-sprint.png", "frames": 24, "cols": 4, "rows": 6, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 24, "loop": true }
+        },
+        "boomerang": {
+          "idle":   { "file": "lv5/boomerang-idle.png",   "frames": 4,  "cols": 4, "rows": 1, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 7,  "loop": true },
+          "walk":   { "file": "lv5/boomerang-walk.png",   "frames": 24, "cols": 4, "rows": 6, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 16, "loop": true },
+          "run":    { "file": "lv5/boomerang-run.png",    "frames": 24, "cols": 4, "rows": 6, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 20, "loop": true },
+          "sprint": { "file": "lv5/boomerang-sprint.png", "frames": 24, "cols": 4, "rows": 6, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 24, "loop": true }
+        }
       }
     },
     "lv7": {
@@ -61,10 +127,32 @@
       "animations": {
         "idle":    { "file": "lv7/idle.png",    "frames": 4, "cols": 4, "rows": 1, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 7,  "loop": true },
         "walk":    { "file": "lv7/walk.png",    "frames": 24, "cols": 4, "rows": 6, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 16, "loop": true },
+        "run":     { "file": "lv7/run.png",     "frames": 24, "cols": 4, "rows": 6, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 20, "loop": true },
+        "sprint":  { "file": "lv7/sprint.png",  "frames": 24, "cols": 4, "rows": 6, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 24, "loop": true },
         "attack":  { "file": "lv7/attack.png",  "frames": 4, "cols": 4, "rows": 1, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 10, "loop": false },
         "special": { "file": "lv7/special.png", "frames": 4, "cols": 4, "rows": 1, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 9,  "loop": false },
         "hit":     { "file": "lv7/hit.png",     "frames": 4, "cols": 4, "rows": 1, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 10, "loop": false },
         "victory": { "file": "lv7/victory.png", "frames": 4, "cols": 4, "rows": 1, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 8,  "loop": false }
+      },
+      "weaponVariants": {
+        "axe": {
+          "idle":   { "file": "lv7/axe-idle.png",   "frames": 4,  "cols": 4, "rows": 1, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 7,  "loop": true },
+          "walk":   { "file": "lv7/axe-walk.png",   "frames": 24, "cols": 4, "rows": 6, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 16, "loop": true },
+          "run":    { "file": "lv7/axe-run.png",    "frames": 24, "cols": 4, "rows": 6, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 20, "loop": true },
+          "sprint": { "file": "lv7/axe-sprint.png", "frames": 24, "cols": 4, "rows": 6, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 24, "loop": true }
+        },
+        "bow": {
+          "idle":   { "file": "lv7/bow-idle.png",   "frames": 4,  "cols": 4, "rows": 1, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 7,  "loop": true },
+          "walk":   { "file": "lv7/bow-walk.png",   "frames": 24, "cols": 4, "rows": 6, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 16, "loop": true },
+          "run":    { "file": "lv7/bow-run.png",    "frames": 24, "cols": 4, "rows": 6, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 20, "loop": true },
+          "sprint": { "file": "lv7/bow-sprint.png", "frames": 24, "cols": 4, "rows": 6, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 24, "loop": true }
+        },
+        "boomerang": {
+          "idle":   { "file": "lv7/boomerang-idle.png",   "frames": 4,  "cols": 4, "rows": 1, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 7,  "loop": true },
+          "walk":   { "file": "lv7/boomerang-walk.png",   "frames": 24, "cols": 4, "rows": 6, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 16, "loop": true },
+          "run":    { "file": "lv7/boomerang-run.png",    "frames": 24, "cols": 4, "rows": 6, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 20, "loop": true },
+          "sprint": { "file": "lv7/boomerang-sprint.png", "frames": 24, "cols": 4, "rows": 6, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 24, "loop": true }
+        }
       }
     },
     "lv10": {
@@ -75,10 +163,32 @@
       "animations": {
         "idle":    { "file": "lv10/idle.png",    "frames": 4, "cols": 4, "rows": 1, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 7,  "loop": true },
         "walk":    { "file": "lv10/walk.png",    "frames": 24, "cols": 4, "rows": 6, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 16, "loop": true },
+        "run":     { "file": "lv10/run.png",     "frames": 24, "cols": 4, "rows": 6, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 20, "loop": true },
+        "sprint":  { "file": "lv10/sprint.png",  "frames": 24, "cols": 4, "rows": 6, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 24, "loop": true },
         "attack":  { "file": "lv10/attack.png",  "frames": 4, "cols": 4, "rows": 1, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 10, "loop": false },
         "special": { "file": "lv10/special.png", "frames": 4, "cols": 4, "rows": 1, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 9,  "loop": false },
         "hit":     { "file": "lv10/hit.png",     "frames": 4, "cols": 4, "rows": 1, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 10, "loop": false },
         "victory": { "file": "lv10/victory.png", "frames": 4, "cols": 4, "rows": 1, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 8,  "loop": false }
+      },
+      "weaponVariants": {
+        "axe": {
+          "idle":   { "file": "lv10/axe-idle.png",   "frames": 4,  "cols": 4, "rows": 1, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 7,  "loop": true },
+          "walk":   { "file": "lv10/axe-walk.png",   "frames": 24, "cols": 4, "rows": 6, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 16, "loop": true },
+          "run":    { "file": "lv10/axe-run.png",    "frames": 24, "cols": 4, "rows": 6, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 20, "loop": true },
+          "sprint": { "file": "lv10/axe-sprint.png", "frames": 24, "cols": 4, "rows": 6, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 24, "loop": true }
+        },
+        "bow": {
+          "idle":   { "file": "lv10/bow-idle.png",   "frames": 4,  "cols": 4, "rows": 1, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 7,  "loop": true },
+          "walk":   { "file": "lv10/bow-walk.png",   "frames": 24, "cols": 4, "rows": 6, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 16, "loop": true },
+          "run":    { "file": "lv10/bow-run.png",    "frames": 24, "cols": 4, "rows": 6, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 20, "loop": true },
+          "sprint": { "file": "lv10/bow-sprint.png", "frames": 24, "cols": 4, "rows": 6, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 24, "loop": true }
+        },
+        "boomerang": {
+          "idle":   { "file": "lv10/boomerang-idle.png",   "frames": 4,  "cols": 4, "rows": 1, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 7,  "loop": true },
+          "walk":   { "file": "lv10/boomerang-walk.png",   "frames": 24, "cols": 4, "rows": 6, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 16, "loop": true },
+          "run":    { "file": "lv10/boomerang-run.png",    "frames": 24, "cols": 4, "rows": 6, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 20, "loop": true },
+          "sprint": { "file": "lv10/boomerang-sprint.png", "frames": 24, "cols": 4, "rows": 6, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 24, "loop": true }
+        }
       }
     }
   }

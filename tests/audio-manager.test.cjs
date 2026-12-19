@@ -189,6 +189,7 @@ test('switching playback modes keeps the current song but changes loop behavior 
 
 test('music previews work with background music disabled and stop cleanly', async () => {
   const { audio } = audioApi();
+  audio.configure({ music: false });
   assert.equal(await audio.previewTrack('baby-bear-v1'), true);
   assert.equal(audio.state().previewing, true);
   assert.equal(audio.state().currentTrack, 'baby-bear-v1');
@@ -216,9 +217,9 @@ test('effects and dialogue have independent switches; test tone works independen
 
 test('touching audio settings unlocks iOS audio before switches change', async () => {
   const { audio, listeners } = audioApi();
-  audio.configure({ sounds: false, music: false, dialogueSounds: false });
+  audio.configure({ sounds: false, music: false, dialogueSounds: false, musicMode: 'auto' });
   listeners.get('pointerdown')({ target: { closest: selector => selector === '.audio-settings' ? {} : null } });
-  audio.configure({ sounds: true, music: true });
+  audio.configure({ sounds: true, music: true, musicMode: 'auto' });
   await audio.unlock();
   await flushMusicLoad();
   assert.equal(audio.state().contextState, 'running');
@@ -237,7 +238,7 @@ test('effects requested while Safari resumes the context play after activation',
 
 test('story scene audio remains once-per-visit and audio pauses/resumes', async () => {
   const { audio } = audioApi();
-  audio.configure({ sounds: true, dialogueSounds: true, music: true });
+  audio.configure({ sounds: true, dialogueSounds: true, music: true, musicMode: 'auto' });
   await audio.unlock();
   const context = FakeContext.last;
   audio.setStoryScene('story-a', 'scene-1', { musicId: 'story', enterEffectId: 'quest-complete' }, true);
@@ -388,8 +389,8 @@ test('settings page is separate from Hero; all versioned tracks are cached for o
   const { manager } = audioApi();
   const serviceWorker = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
   const app = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-  assert.match(serviceWorker, /axiom-mobile-2026-12-19-v61/);
-  assert.match(app, /APP_VERSION='2\.32\.1'/);
+  assert.match(serviceWorker, /axiom-mobile-2026-12-19-v64/);
+  assert.match(app, /APP_VERSION='2\.34\.1'/);
   assert.match(app, /data-tab="settings"/);
   assert.match(app, /function settingsPage\(\)/);
   assert.match(app, /settingsReturnScroll=window.scrollY;settingsOpen=true/);
@@ -411,4 +412,58 @@ test('settings page is separate from Hero; all versioned tracks are cached for o
     assert.ok(file.subarray(0, 3).toString('ascii') === 'ID3' || (file[0] === 0xff && (file[1] & 0xe0) === 0xe0), `${track.id} is MP3`);
     assert.ok(serviceWorker.includes(track.src), `${track.id} is cached for offline use`);
   }
+});
+
+test('music defaults to enabled random playback from startup and can be turned off permanently in Settings', async () => {
+  const { manager, audio } = audioApi();
+  assert.equal(manager.DEFAULT_SETTINGS.music, true);
+  assert.equal(manager.DEFAULT_SETTINGS.musicMode, 'random');
+
+  // Auto-start plays a random track immediately when browser permits audio
+  assert.equal(await audio.attemptAutoStart(), true);
+  await flushMusicLoad();
+  assert.ok(manager.MUSIC_IDS.includes(audio.state().currentTrack), 'attemptAutoStart startet direkt einen Zufallstitel');
+  assert.equal(FakeContext.last.sources[0].loop, false, 'Zufallsmodus loopt Einzeltitel nicht endlos');
+
+  // When autoplay is blocked before gesture, attemptAutoStart does not corrupt nativeFallback and waits for first gesture
+  class BlockedThenGestureContext extends FakeContext {
+    constructor() { super(); this.blocked = true; }
+    async resume() {
+      if (this.blocked) return;
+      this.state = 'running';
+    }
+  }
+  const blocked = manager.create({ AudioContext: BlockedThenGestureContext, fetch: async () => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(16) }) });
+  assert.equal(await blocked.attemptAutoStart(), false);
+  assert.equal(blocked.state().nativeFallback, false, 'blockierter Autoplay zwingt keinen nativen Fallback');
+  BlockedThenGestureContext.last.blocked = false;
+  assert.equal(await blocked.unlock(), true);
+  await flushMusicLoad();
+  assert.ok(manager.MUSIC_IDS.includes(blocked.state().currentTrack), 'erste Geste startet Zufallsmusik sofort');
+
+  // Fresh app starts with music enabled on random and turns off via Settings -> Audio
+  const { createApp } = require('./support/app-harness.cjs');
+  const fresh = createApp();
+  assert.equal(fresh.get('state.hero.settings.music'), true);
+  assert.equal(fresh.get('state.hero.settings.musicMode'), 'random');
+  fresh.click({ tab: 'settings' });
+  fresh.click({ settings: 'audio' });
+  assert.match(fresh.markup(), /data-audio-setting="music" checked/);
+  assert.match(fresh.markup(), /<option value="random" selected>/);
+  fresh.change({ audioSetting: 'music' }, false);
+  assert.equal(fresh.get('state.hero.settings.music'), false);
+  assert.equal(fresh.get('audioManager.state().settings.music'), false);
+
+  // Turning music off stays off across reload (migration flag prevents re-enabling)
+  const reloadedOff = createApp({ storage: { ...fresh.store } });
+  assert.equal(reloadedOff.get('state.hero.settings.music'), false, 'ausgeschaltete Musik bleibt nach Neustart aus');
+
+  // Existing pre-update save with old untouched defaults (music: false, musicMode: auto) migrates once to random music on
+  const legacySaved = JSON.parse(fresh.store['axiom-mobile-v1']);
+  legacySaved.hero.settings.music = false;
+  legacySaved.hero.settings.musicMode = 'auto';
+  const migrated = createApp({ storage: { 'axiom-mobile-v1': JSON.stringify(legacySaved) } });
+  assert.equal(migrated.get('state.hero.settings.music'), true, 'Altstand mit früherem Default wird einmalig auf Musik an umgestellt');
+  assert.equal(migrated.get('state.hero.settings.musicMode'), 'random');
+  assert.equal(migrated.store['axiom.audio.default-random.v1'], '1');
 });

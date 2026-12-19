@@ -40,9 +40,9 @@ globalThis.AxiomAudioManager = (() => {
     comeback: { channel: 'effects', tones: [[440, 0, .12, 'triangle'], [660, .12, .14, 'triangle'], [880, .26, .2, 'sine']] }
   });
   const DEFAULT_SETTINGS = Object.freeze({
-    music: false, sounds: false, dialogueSounds: false,
+    music: true, sounds: false, dialogueSounds: false,
     musicVolume: .28, effectsVolume: .45, dialogueVolume: .32,
-    musicMode: 'auto', selectedMusicId: 'fantasy-orchestral-theme-v1'
+    musicMode: 'random', selectedMusicId: 'fantasy-orchestral-theme-v1'
   });
   const clampVolume = value => Number.isFinite(value) ? Math.max(0, Math.min(1, value)) : 0;
   const normalizeSettings = (value = {}, base = DEFAULT_SETTINGS) => {
@@ -468,6 +468,21 @@ globalThis.AxiomAudioManager = (() => {
       finally { if (timeoutId) clearTimeout(timeoutId); }
     }
 
+    async function attemptAutoStart() {
+      if (!settings.music || previewing) return false;
+      if (activeTrackId()) return true;
+      if (preferNativeMusic) {
+        return await playNativeTrack(preferredTrack());
+      }
+      if (!ensureContext()) return false;
+      if (context.state !== 'running') {
+        const resumed = await resumeContext();
+        if (!resumed) return false;
+      }
+      applyVolumes(0);
+      return await setSceneTrack(sceneTrack);
+    }
+
     async function unlock() {
       if (unlockPending) return unlockPending;
       unlockPending = (async () => {
@@ -622,16 +637,19 @@ globalThis.AxiomAudioManager = (() => {
 
     const onGesture = event => {
       const audioControl = event?.target?.closest?.('.audio-settings');
-      if (settings.music || settings.sounds || settings.dialogueSounds || audioControl) void unlock();
+      const needsMusicStart = settings.music && !activeTrackId();
+      const needsContext = (settings.music || settings.sounds || settings.dialogueSounds || audioControl) && context?.state !== 'running';
+      if (needsContext || needsMusicStart) void unlock();
     };
     if (typeof document !== 'undefined') {
       document.addEventListener('pointerdown', onGesture, { passive: true });
       document.addEventListener('touchend', onGesture, { passive: true });
+      document.addEventListener('click', onGesture, { passive: true });
       document.addEventListener('keydown', onGesture);
     }
 
     return {
-      configure, unlock, setTrack, setSceneTrack, setStoryScene, playEffect,
+      configure, unlock, attemptAutoStart, setTrack, setSceneTrack, setStoryScene, playEffect,
       previewTrack, stopPreview, testTone, pause, resume,
       state: () => ({ settings: { ...settings }, requestedTrack, currentTrack: activeTrackId(), previewing, previewTrack: previewing ? activeTrackId() || requestedTrack : '', contextState: context?.state || 'uninitialized', nativeFallback: nativeFallback || preferNativeMusic, gainControlled: !!context && (!!current || !!nativeMediaSource || (!nativeFallback && !preferNativeMusic)), loadedTracks: [...buffers.keys()] })
     };

@@ -54,7 +54,7 @@ test('manifest and catalog reference existing PNG files and every sw.js asset ex
       assert.ok(assetsList.includes(rel), `${tierId}/${animId} PNG fehlt in sw.js: ${rel}`);
     }
   }
-  assert.equal(tierPngCount, 31, 'alle 31 Evolutionstufen-PNGs (lv1–lv10 inkl. walk) sind im Manifest und in sw.js');
+  assert.equal(tierPngCount, 41, 'alle 41 Evolutionstufen-PNGs (lv1–lv10 inkl. walk, run & sprint) sind im Manifest und in sw.js');
   assert.ok(assetsList.includes('./assets/bosses/bosses-manifest.json'), 'bosses-manifest.json in sw.js');
   let bossPngCount = 0;
   for (const [bossId, boss] of Object.entries(bossesManifest.bosses)) {
@@ -899,7 +899,7 @@ test('weapon animations, projectiles, fallbacks and quiz obstacles integrate cle
     frameCalls.length = 0;
     const fn = mRaf.shift();
     if (fn) fn(120); // small performance.now() timestamp must NOT zero out Date.now() - startedAt
-    assert.ok(frameCalls.some(c => c.src.endsWith('/lv7/walk.png')), 'Live-mount() nutzt Date.now() für quizAnim.startedAt statt performance.now() und animiert lv7/walk.png');
+    assert.ok(frameCalls.some(c => c.src.endsWith('/lv7/axe-walk.png')), 'Live-mount() nutzt Date.now() für quizAnim.startedAt statt performance.now() und animiert lv7/axe-walk.png');
     const obsCall = frameCalls.find(c => c.src.endsWith('/assets/obstacles/rune-stone/idle.png'));
     assert.ok(obsCall && obsCall.dx < 250, `Hindernis ist bei 1,6s bereits sichtbar herangekommen (dx=${obsCall?.dx})`);
     h.destroy();
@@ -1011,10 +1011,12 @@ test('Mein Hero renders equipped weapon (sword, bow, axe, boomerang, staff) and 
     get src() { return this._src; }
   };
   try {
-    for (const [weaponId, weaponType, expectedAsset] of [
-      ['bow-hunter', 'bow', '/assets/items/weapons/bow-hunter.png'],
-      ['axe-battle', 'axe', '/assets/items/weapons/axe-battle.png'],
-      ['sword-axiom', 'sword', '/assets/items/weapons/sword-axiom.png']
+    // Native weapon-specific hero sprites (bow, axe, boomerang) replace the sword cleanly without double floating weapon overlay;
+    // special swords (sword-axiom) & shields continue rendering their crisp item overlay cleanly.
+    for (const [weaponId, weaponType, expectedNative] of [
+      ['bow-hunter', 'bow', '/assets/sprites/hero/lv7/bow-idle.png'],
+      ['axe-battle', 'axe', '/assets/sprites/hero/lv7/axe-idle.png'],
+      ['boomerang-silver', 'boomerang', '/assets/sprites/hero/lv7/boomerang-idle.png']
     ]) {
       drawnImages.length = 0;
       renderer.draw(canvas, {
@@ -1022,9 +1024,20 @@ test('Mein Hero renders equipped weapon (sword, bow, axe, boomerang, staff) and 
         weaponId, weaponType, shieldId: 'shield-crystal', hasShield: true,
         sceneEffect: 'idle', animate: true
       }, 225);
-      assert.ok(drawnImages.some(d => d.src.endsWith(expectedAsset)), `${weaponId} zeichnet echtes Item-Icon ${expectedAsset}`);
-      assert.ok(drawnImages.some(d => d.src.endsWith('/assets/items/weapons/shield-crystal.png')), 'ausgerüsteter Schild wird ebenfalls gezeichnet');
+      assert.ok(drawnImages.some(d => d.src.endsWith(expectedNative)), `${weaponId} nutzt direktes waffenspezifisches Hero-Sprite ${expectedNative}`);
+      assert.ok(!drawnImages.some(d => d.src.endsWith('/assets/sprites/hero/lv7/idle.png')), `${weaponId} zeigt kein doppeltes Schwert-Sprite mehr`);
+      assert.ok(!drawnImages.some(d => d.src.includes(`/assets/items/weapons/${weaponId}.png`)), `${weaponId} klebt kein doppeltes 32x32-Waffen-Overlay über das native Hero-Sprite`);
+      assert.ok(drawnImages.some(d => d.src.endsWith('/assets/items/weapons/shield-crystal.png')), 'ausgerüsteter Schild wird weiterhin gezeichnet');
     }
+
+    drawnImages.length = 0;
+    renderer.draw(canvas, {
+      scene: 'hero', world: 'frostpeak', level: 7, stage: 1,
+      weaponId: 'sword-axiom', weaponType: 'sword', shieldId: 'shield-crystal', hasShield: true,
+      sceneEffect: 'idle', animate: true
+    }, 225);
+    assert.ok(drawnImages.some(d => d.src.endsWith('/assets/items/weapons/sword-axiom.png')), 'sword-axiom zeichnet echtes Item-Icon');
+    assert.ok(drawnImages.some(d => d.src.endsWith('/assets/items/weapons/shield-crystal.png')), 'ausgerüsteter Schild wird ebenfalls gezeichnet');
 
     // Staff draws clean procedural pixel staff without crashing even without a dedicated staff PNG
     drawnImages.length = 0;
@@ -1205,4 +1218,204 @@ test('parallax backgrounds, seasons/times and new biomes (verdant-vale, ember-sp
   } finally {
     delete context.Image;
   }
+});
+
+test('weapon-specific Hero assets (axe, bow, boomerang) replace the sword cleanly across idle, walk, home-idle and tiers lv1..lv10', () => {
+  const swText = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
+  const assetsList = JSON.parse(swText.match(/const ASSETS=(\[[\s\S]*?\]);/)[1]);
+  const { context, sprites, renderer } = spriteEnv();
+  vm.runInContext(fs.readFileSync(path.join(root, 'game', 'hero-rpg.js'), 'utf8'), context);
+  sprites.loadData(manifest, catalog, bossesManifest, weaponEffectsManifest, homeIdleManifest, obstaclesManifest, backgroundsManifest);
+
+  // 1. All 42 new weapon-specific hero PNGs exist on disk and are precached in sw.js
+  for (const wType of ['axe', 'bow', 'boomerang']) {
+    for (const anim of ['idle', 'walk', 'weapon-check', 'look-around', 'sit-jump', 'ready-pose']) {
+      const rel = `./assets/hero/weapons/${wType}/${anim}.png`;
+      assert.ok(fs.existsSync(path.join(root, rel.slice(2))), `Datei existiert: ${rel}`);
+      assert.ok(assetsList.includes(rel), `In sw.js gecacht: ${rel}`);
+    }
+    for (const tier of ['lv3', 'lv5', 'lv7', 'lv10']) {
+      for (const anim of ['idle', 'walk']) {
+        const rel = `./assets/sprites/hero/${tier}/${wType}-${anim}.png`;
+        assert.ok(fs.existsSync(path.join(root, rel.slice(2))), `Tier-Datei existiert: ${rel}`);
+        assert.ok(assetsList.includes(rel), `Tier-Datei in sw.js gecacht: ${rel}`);
+      }
+    }
+  }
+
+  // 2. Sword keeps existing assets untouched; axe, bow & boomerang resolve dedicated weapon variants
+  assert.equal(sprites.resolveAnimation('idle', { level: 1, weaponType: 'sword' }).src, './assets/sprites/hero/lv1/idle.png');
+  assert.equal(sprites.resolveHomeIdleAnimation('home-weapon-check', { weaponType: 'sword' }).src, './assets/hero/home-idle/home-weapon-check.png');
+
+  for (const [wType, weaponId] of [['axe', 'axe-battle'], ['bow', 'bow-hunter'], ['boomerang', 'boomerang-silver']]) {
+    const lv1Idle = sprites.resolveAnimation('idle', { level: 1, weaponId });
+    const lv1Walk = sprites.resolveAnimation('walk', { level: 1, weaponType: wType });
+    const lv5Idle = sprites.resolveAnimation('idle', { level: 5, weaponType: wType });
+    const lv10Walk = sprites.resolveAnimation('walk', { level: 10, weaponType: wType });
+    assert.equal(lv1Idle.src, `./assets/hero/weapons/${wType}/idle.png`);
+    assert.equal(lv1Idle.weaponVariant, wType);
+    assert.equal(lv1Walk.src, `./assets/hero/weapons/${wType}/walk.png`);
+    assert.equal(lv5Idle.src, `./assets/sprites/hero/lv5/${wType}-idle.png`);
+    assert.equal(lv10Walk.src, `./assets/sprites/hero/lv10/${wType}-walk.png`);
+
+    for (const [homeId, fileKey] of [
+      ['home-walk', 'walk'],
+      ['home-weapon-check', 'weapon-check'],
+      ['home-look-around', 'look-around'],
+      ['home-sit-jump', 'sit-jump'],
+      ['home-ready-pose', 'ready-pose']
+    ]) {
+      const homeSpec = sprites.resolveHomeIdleAnimation(homeId, { weaponType: wType });
+      assert.equal(homeSpec.src, `./assets/hero/weapons/${wType}/${fileKey}.png`, `${wType} ${homeId} nutzt eigenes Sheet`);
+      assert.equal(homeSpec.weaponVariant, wType);
+    }
+  }
+
+  // 3. Mein Hero draws weapon-specific weapon-check, walk, sit-jump & look-around sheets without sword flash
+  const drawn = [];
+  const ctx = {
+    clearRect() {}, fillRect() {},
+    drawImage(img) { drawn.push(img.src); },
+    save() {}, restore() {}, translate() {}, scale() {},
+    globalAlpha: 1, fillStyle: '', imageSmoothingEnabled: true
+  };
+  const canvas = { width: 320, height: 180, style: {}, getContext: () => ctx, hasAttribute: () => true, setAttribute() {} };
+  context.Image = class ReadyWeaponHeroImage {
+    set src(value) { this._src = value; this.complete = true; this.naturalWidth = 576; this.onload?.(); }
+    get src() { return this._src; }
+  };
+  try {
+    for (const wType of ['axe', 'bow', 'boomerang']) {
+      for (const [behavior, expected] of [
+        ['weapon-check', `/assets/hero/weapons/${wType}/weapon-check.png`],
+        ['walk-right', `/assets/hero/weapons/${wType}/walk.png`],
+        ['look-around', `/assets/hero/weapons/${wType}/look-around.png`],
+        ['sit-jump', `/assets/hero/weapons/${wType}/sit-jump.png`],
+        ['ready-pose', `/assets/hero/weapons/${wType}/ready-pose.png`]
+      ]) {
+        drawn.length = 0;
+        renderer.draw(canvas, {
+          scene: 'hero', world: 'ruins', level: 1, stage: 0,
+          weaponType: wType, sceneEffect: 'idle', animate: true,
+          homeBehavior: { kind: behavior, startedAt: 100 }, homeNow: 450
+        }, 450);
+        assert.ok(drawn.some(s => s.endsWith(expected)), `Mein Hero (${wType}, ${behavior}) zeichnet ${expected}`);
+        assert.ok(!drawn.some(s => s.includes('/assets/hero/home-idle/home-')), `Mein Hero (${wType}, ${behavior}) fällt nicht auf Schwert-Home-Idle zurück`);
+      }
+
+      // Higher tier (lv5) weapon-check keeps evolved bow/axe/boomerang sprite instead of flashing sword attack sheet
+      drawn.length = 0;
+      renderer.draw(canvas, {
+        scene: 'hero', world: 'frostpeak', level: 5, stage: 1,
+        weaponType: wType, sceneEffect: 'idle', animate: true,
+        homeBehavior: { kind: 'weapon-check', startedAt: 100 }, homeNow: 450
+      }, 450);
+      assert.ok(drawn.some(s => s.endsWith(`/assets/sprites/hero/lv5/${wType}-idle.png`)), `lv5 ${wType} bleibt schwertfrei bei weapon-check`);
+      assert.ok(!drawn.some(s => s.endsWith('/assets/sprites/hero/lv5/attack.png')), `lv5 ${wType} blitzt kein Schwert-Attack-Sheet auf`);
+    }
+
+    // Reduced motion (animations:false) stays calmly on weapon-specific idle
+    drawn.length = 0;
+    renderer.draw(canvas, {
+      scene: 'hero', world: 'frostpeak', level: 1, stage: 0,
+      weaponType: 'bow', sceneEffect: 'idle', animate: false,
+      homeBehavior: { kind: 'weapon-check', startedAt: 100 }, homeNow: 450
+    }, 450);
+    assert.ok(drawn.some(s => s.endsWith('/assets/hero/weapons/bow/idle.png')), 'animate:false bleibt ruhig auf bow/idle.png');
+  } finally {
+    delete context.Image;
+  }
+});
+
+test('Quiz combo-driven locomotion (walk 0-2, run 3-4, sprint 5+) covers all Hero levels (lv1..lv10), weapons, parallax speed & sw.js', () => {
+  const swText = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
+  const assetsList = JSON.parse(swText.match(/const ASSETS=(\[[\s\S]*?\]);/)[1]);
+  const { context, sprites, renderer } = spriteEnv();
+  vm.runInContext(fs.readFileSync(path.join(root, 'game', 'hero-rpg.js'), 'utf8'), context);
+  sprites.loadData(manifest, catalog, bossesManifest, weaponEffectsManifest, homeIdleManifest, obstaclesManifest, backgroundsManifest);
+
+  // 1. Threshold mapping: 0-2 -> walk, 3-4 -> run, 5+ -> sprint
+  for (const [combo, expected] of [[0, 'walk'], [1, 'walk'], [2, 'walk'], [3, 'run'], [4, 'run'], [5, 'sprint'], [9, 'sprint']]) {
+    assert.equal(sprites.locomotionForCombo(combo), expected, `AxiomHeroSprites.locomotionForCombo(${combo}) === ${expected}`);
+    assert.equal(renderer.locomotionForCombo(combo), expected, `AxiomPixelGame.locomotionForCombo(${combo}) === ${expected}`);
+  }
+
+  // 2. All 40 new run/sprint sheets exist on disk and are precached in sw.js for all 5 levels & weapon types
+  for (const [tier, lvl] of [['lv1', 1], ['lv3', 3], ['lv5', 5], ['lv7', 7], ['lv10', 10]]) {
+    for (const mode of ['run', 'sprint']) {
+      const rel = `./assets/sprites/hero/${tier}/${mode}.png`;
+      assert.ok(fs.existsSync(path.join(root, rel.slice(2))), `Datei existiert: ${rel}`);
+      assert.ok(assetsList.includes(rel), `In sw.js gecacht: ${rel}`);
+      const spec = sprites.resolveAnimation(mode, { level: lvl });
+      assert.equal(spec.src, rel, `Level ${lvl} (${tier}) löst ${mode} auf ${rel} auf`);
+      assert.equal(spec.frameCount, 24);
+      assert.equal(spec.fps, mode === 'sprint' ? 24 : 20);
+
+      for (const wType of ['axe', 'bow', 'boomerang']) {
+        const wRel = tier === 'lv1'
+          ? `./assets/hero/weapons/${wType}/${mode}.png`
+          : `./assets/sprites/hero/${tier}/${wType}-${mode}.png`;
+        assert.ok(fs.existsSync(path.join(root, wRel.slice(2))), `Waffen-Locomotion existiert: ${wRel}`);
+        assert.ok(assetsList.includes(wRel), `Waffen-Locomotion in sw.js gecacht: ${wRel}`);
+        const wSpec = sprites.resolveAnimation(mode, { level: lvl, weaponType: wType });
+        assert.equal(wSpec.src, wRel, `Level ${lvl} ${wType} löst ${mode} schwertfrei auf ${wRel} auf`);
+        assert.equal(wSpec.weaponVariant, wType);
+      }
+    }
+  }
+
+  // 3. Quiz choreography scales heroAnim & parallax scrollMultiplier with combo
+  const cWalk = renderer.resolveQuizAdventureChoreography({ animId: 'from-idle', elapsedMs: 600, combo: 2, animate: true, time: 600 });
+  const cRun = renderer.resolveQuizAdventureChoreography({ animId: 'from-idle', elapsedMs: 600, combo: 3, animate: true, time: 600 });
+  const cSprint = renderer.resolveQuizAdventureChoreography({ animId: 'from-idle', elapsedMs: 600, combo: 5, animate: true, time: 600 });
+  assert.equal(cWalk.heroAnim, 'walk');
+  assert.equal(cWalk.scrollMultiplier, 1);
+  assert.equal(cRun.heroAnim, 'run');
+  assert.equal(cRun.scrollMultiplier, 1.35);
+  assert.equal(cSprint.heroAnim, 'sprint');
+  assert.equal(cSprint.scrollMultiplier, 1.75);
+
+  // 4. Canvas draws level-matched run/sprint sheets in Quiz for both default & non-sword weapons
+  const drawn = [];
+  const ctx = {
+    clearRect() {}, fillRect() {},
+    drawImage(img) { drawn.push(img.src); },
+    save() {}, restore() {}, translate() {}, scale() {},
+    globalAlpha: 1, fillStyle: '', imageSmoothingEnabled: true
+  };
+  const canvas = { width: 320, height: 180, style: {}, getContext: () => ctx, hasAttribute: () => true, setAttribute() {} };
+  context.Image = class ReadyLocoImage {
+    set src(value) { this._src = value; this.complete = true; this.naturalWidth = 384; this.onload?.(); }
+    get src() { return this._src; }
+  };
+  try {
+    drawn.length = 0;
+    renderer.draw(canvas, {
+      scene: 'quiz', world: 'frostpeak', level: 10, stage: 2,
+      weaponType: 'sword', combo: 3, quizAnim: { id: 'from-idle', startedAt: 100 }, now: 900, animate: true
+    }, 900);
+    assert.ok(drawn.some(s => s.endsWith('/assets/sprites/hero/lv10/run.png')), 'Combo 3 zeichnet lv10/run.png im Quiz');
+
+    drawn.length = 0;
+    renderer.draw(canvas, {
+      scene: 'quiz', world: 'moonarchive', level: 5, stage: 1,
+      weaponType: 'bow', combo: 5, quizAnim: { id: 'from-idle', startedAt: 100 }, now: 900, animate: true
+    }, 900);
+    assert.ok(drawn.some(s => s.endsWith('/assets/sprites/hero/lv5/bow-sprint.png')), 'Combo 5 mit Bogen zeichnet lv5/bow-sprint.png im Quiz');
+  } finally {
+    delete context.Image;
+  }
+
+  // 5. Live app quiz stage exposes data-quiz-speed & combo-speed pill cleanly
+  const app = createApp();
+  app.click({ tab: 'learn' });
+  app.click({ action: 'newquiz' });
+  app.click({ action: 'start' });
+  assert.match(app.markup(), /data-quiz-speed="walk"/);
+  app.run('state.hero.combo=3;render()');
+  assert.match(app.markup(), /data-quiz-speed="run"/);
+  assert.match(app.markup(), /Rennen · 3×/);
+  app.run('state.hero.combo=5;render()');
+  assert.match(app.markup(), /data-quiz-speed="sprint"/);
+  assert.match(app.markup(), /Sprinten! · 5×/);
 });
