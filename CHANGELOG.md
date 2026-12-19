@@ -2,6 +2,14 @@
 
 Wichtige Änderungen pro veröffentlichter Axiom-Version. Versionsnummern folgen `MAJOR.MINOR.PATCH`.
 
+## 2.29.4 — 19. Dezember 2026
+
+### Sichtbarer & spürbarer Spezialangriff im Bosskampf
+
+- **Spezialangriff-Choreografie & Energie-Effekte (`game/pixel-renderer.js`):** Trennt den Helden-Spezialangriff (`kind === 'special'`) in `resolveArenaChoreography` visuell klar von normalen Angriffen: goldene Auflade-Aura am Startplatz (`specialCharge`), schneller Energie-Dash mit Lichtstrahl (`slashBeam`), 1,35× vergrößertes waffenspezifisches Spezial-VFX samt markantem Pixel-Art-Slash-Bogen, Schockwellenring, 24 großen Funken (auch als vollwertiger Fallback ohne geladenes Spezial-PNG), stärkerem Boss-Treffer-Shake und kurzem Arena-Flash (`screenFlash`).
+- **Deutliches Spezial-UI-Feedback & Priorisierung (`game/boss-ui.js`, `index.html`):** Zeigt beim ausgelösten Spezialangriff das hervorgehobene Schadens-Popup `⚡ SPEZIAL! KRIT! −XX LP`, ein goldenes `⚡ SPEZIALANGRIFF!`-Banner über der Arena, einen stärkeren Doppel-Screen-Shake (`.is-special-shaking`), goldenes Arena-Leuchten und einen intensiveren `is-crit`-Flash. Hero-Spezialangriffe werden in derselben Runde gegenüber Boss-Reaktionen priorisiert.
+- **Offline-Cache & Tests (`sw.js`, `tests/boss-combat.test.cjs`):** Erhöht den Service-Worker-Cache auf `axiom-mobile-2026-12-19-v57` und ergänzt automatisierte Tests für Spezial-Choreografie, Flash-/Banner-/Popup-Feedback und Priorisierung.
+
 ## 2.29.3 — 19. Dezember 2026
 
 ### Fix: Service-Worker-Update umgeht GitHub-Pages-HTTP-Cache & flüssige 60-FPS-Canvas-Schleife

@@ -182,12 +182,12 @@ globalThis.AxiomPixelGame = (() => {
     let bossDodge=a.side==='boss'&&a.kind==='dodge';
     let effWeaponType=a.weaponType||weaponType||'';
     let useShield=Boolean(a.hasShield||hasShield);
-    let base={phase:'settled',attacker:null,heroX:ARENA_TIMING.heroHomeX,heroY:ARENA_TIMING.groundY,bossX:ARENA_TIMING.bossHomeX,bossY:ARENA_TIMING.groundY,heroFaceRight:true,bossFaceRight:false,heroAnim:'idle',bossAnim:'idle',heroElapsed:t,bossElapsed:t,heroRepeats:1,bossRepeats:1,useWeaponAnim:false,weaponAnimType:'',projectile:null,impact:null};
+    let base={phase:'settled',attacker:null,heroX:ARENA_TIMING.heroHomeX,heroY:ARENA_TIMING.groundY,bossX:ARENA_TIMING.bossHomeX,bossY:ARENA_TIMING.groundY,heroFaceRight:true,bossFaceRight:false,heroAnim:'idle',bossAnim:'idle',heroElapsed:t,bossElapsed:t,heroRepeats:1,bossRepeats:1,useWeaponAnim:false,weaponAnimType:'',projectile:null,impact:null,specialCharge:false,specialBurst:false,screenFlash:0,slashBeam:null};
     if(!animate){
       base.phase='reduced';base.heroElapsed=0;base.bossElapsed=0;
       if(outcome==='hero'){base.heroAnim='victory';base.bossAnim='defeat';return base}
       if(outcome==='boss'){base.heroAnim='defeat';base.bossAnim='special';return base}
-      if(heroMelee){base.heroAnim=a.kind;base.bossAnim='hit';if(a.kind==='attack'&&effWeaponType){base.useWeaponAnim=true;base.weaponAnimType=effWeaponType}return base}
+      if(heroMelee){base.heroAnim=a.kind;base.bossAnim='hit';if(a.kind==='attack'&&effWeaponType){base.useWeaponAnim=true;base.weaponAnimType=effWeaponType}if(a.kind==='special'){base.specialBurst=true;base.slashBeam={x1:ARENA_TIMING.heroHomeX+22,x2:ARENA_TIMING.bossHomeX,y:100,progress:.6}}return base}
       if(bossMelee){base.heroAnim=useShield?'action-shield-block':'hit';base.bossAnim=bossStrikeKind;if(useShield){base.useWeaponAnim=true;base.weaponAnimType='shield'}return base}
       if(bossDodge){base.bossAnim='dodge';return base}
       return base;
@@ -236,14 +236,34 @@ globalThis.AxiomPixelGame = (() => {
           return base;
         }
         if(elapsed<approachMs){
-          let p=easeInOut(clamp(elapsed/approachMs,0,1));
-          base.phase='approach';base.heroX=Math.round(heroHomeX+(heroStrikeX-heroHomeX)*p);base.heroAnim='walk';base.heroElapsed=elapsed;
+          let isHeroSpecial=a.kind==='special';
+          if(isHeroSpecial){
+            let chargeEnd=150;
+            base.phase='approach';base.specialCharge=true;
+            if(elapsed<chargeEnd){
+              base.heroX=heroHomeX;base.heroAnim='special';base.heroElapsed=elapsed;
+              base.screenFlash=.18*(elapsed/chargeEnd);
+            }else{
+              let p=easeInOut(clamp((elapsed-chargeEnd)/Math.max(1,approachMs-chargeEnd),0,1));
+              base.heroX=Math.round(heroHomeX+(heroStrikeX-heroHomeX)*p);base.heroAnim='special';base.heroElapsed=elapsed;
+              base.slashBeam={x1:heroHomeX,x2:base.heroX,y:106,progress:p};
+            }
+          }else{
+            let p=easeInOut(clamp(elapsed/approachMs,0,1));
+            base.phase='approach';base.heroX=Math.round(heroHomeX+(heroStrikeX-heroHomeX)*p);base.heroAnim='walk';base.heroElapsed=elapsed;
+          }
         }else if(elapsed<strikeEnd){
-          let se=elapsed-approachMs;
+          let se=elapsed-approachMs,isHeroSpecial=a.kind==='special';
           base.phase='strike';base.heroX=heroStrikeX;base.heroAnim=a.kind;base.heroElapsed=se;
           if(a.kind==='attack'&&(effWeaponType==='sword'||effWeaponType==='axe')){base.useWeaponAnim=true;base.weaponAnimType=effWeaponType}
-          base.bossX=bossHomeX+Math.round(Math.sin(se*.08)*3);base.bossAnim=outcome==='hero'?'defeat':'hit';base.bossElapsed=se;
+          base.bossX=bossHomeX+Math.round(Math.sin(se*(isHeroSpecial?.14:.08))*(isHeroSpecial?5:3));base.bossAnim=outcome==='hero'?'defeat':'hit';base.bossElapsed=se;
           base.impact={x:Math.round((heroStrikeX+bossHomeX)/2),y:100,kind:a.kind,target:'boss'};
+          if(isHeroSpecial){
+            let sp=clamp(se/Math.max(1,strikeMs),0,1);
+            base.specialBurst=true;
+            base.screenFlash=se<180?Math.max(0,.55*(1-se/180)):0;
+            base.slashBeam={x1:heroStrikeX-12,x2:bossHomeX+18,y:98,progress:sp};
+          }
         }else{
           let p=easeInOut(clamp((elapsed-strikeEnd)/retreatMs,0,1));
           base.phase='retreat';base.heroX=Math.round(heroStrikeX+(heroHomeX-heroStrikeX)*p);base.heroAnim='walk';base.heroFaceRight=false;base.heroElapsed=elapsed-strikeEnd;
@@ -311,7 +331,44 @@ globalThis.AxiomPixelGame = (() => {
   }
   function sprite(c,rows,palette,cx,foot,scale,flip,offsetX=0,offsetY=0){let width=Math.max(...rows.map(r=>r.length)),x=Math.round(cx-width*scale/2+offsetX),y=Math.round(foot-rows.length*scale+offsetY);c.save();if(flip){c.translate(x*2+width*scale,0);c.scale(-1,1);x=0}for(let ry=0;ry<rows.length;ry++){let row=rows[ry];for(let rx=0;rx<row.length;rx++){let ch=row[rx],color=palette[ch];if(color&&ch!=='.')rect(c,x+rx*scale,y+ry*scale,scale,scale,color)}}c.restore();return {x:x,y,width:width*scale,height:rows.length*scale}}
   function heroGear(c,cx,foot,scale,stage,palette,back=false){if(stage<1)return;let top=foot-20*scale;if(back&&stage>=2){let cape=stage>=3?'#8f4656':'#564879';rect(c,cx-17,top+43,7,23,cape);rect(c,cx+10,top+43,7,23,cape);rect(c,cx-21,top+61,9,13,cape);rect(c,cx+12,top+61,9,13,cape);if(stage>=3){rect(c,cx-18,top+77,7,12,'#d7a94f');rect(c,cx+11,top+77,7,12,'#d7a94f')}}else if(!back){let armor=stage>=3?'#e4b85c':stage>=2?'#9b93c4':'#4e8d95';rect(c,cx-23,top+35,9,9,armor);rect(c,cx+14,top+35,9,9,armor);rect(c,cx-25,top+38,3,7,palette.Y);rect(c,cx+22,top+38,3,7,palette.Y);rect(c,cx-19,top+60,5,4,stage>=2?'#c3d4dd':'#a9b5b6');rect(c,cx+14,top+60,5,4,stage>=2?'#c3d4dd':'#a9b5b6');if(stage>=2){rect(c,cx+19,top+48,3,18,'#dbe6e8');rect(c,cx+16,top+45,9,4,stage>=3?'#ffd877':'#7e94aa');rect(c,cx-4,top+40,8,7,stage>=3?'#ffd877':'#c3d4dd');rect(c,cx-2,top+42,4,3,'#fff1ad')}if(stage>=3){rect(c,cx-8,top-5,16,4,'#e7bd60');rect(c,cx-3,top-10,6,6,'#ffe79a');rect(c,cx-22,top+32,7,4,'#fff0a3');rect(c,cx+15,top+32,7,4,'#fff0a3')}}}
-  function effect(c,x,y,tint,kind,time,animate){if(!animate)return;let age=(time%720)/720;if(kind==='levelup'){for(let i=0;i<14;i++){let px=x-45+(i*31)%90,py=150-((time*.08+i*17)%115);rect(c,px,py,2,2,tint,.8)}}else{for(let i=0;i<(kind==='special'?18:9);i++){let phase=i*2.4,reach=(age*38+i*3)%42,px=x+Math.round(Math.cos(phase)*reach),py=y+Math.round(Math.sin(phase)*reach*.55);rect(c,px,py,2,2,i%2?tint:'#fff1ad',1-age*.55)}}}
+  function drawSpecialSlashOverlay(c,x1,x2,y,accent,progress,time,animate){
+    let p=clamp(Number(progress)||0,0,1),cx=Math.round((x1+x2)/2),span=Math.max(24,Math.abs(x2-x1)),fade=animate?Math.max(0,1-Math.max(0,p-.55)/.45):.85;
+    if(fade<=.02)return;
+    // Broad glowing energy beam + diagonal slash arcs
+    rect(c,Math.min(x1,x2),y-4,span,8,accent,.35*fade);
+    rect(c,Math.min(x1,x2),y-2,span,4,'#fff5c4',.78*fade);
+    for(let i=-4;i<=4;i++){
+      let sx=cx+i*7,sy=y+i*4;
+      rect(c,sx-3,sy-2,7,4,i%2===0?'#fff8d6':accent,.88*fade);
+    }
+    // Expanding pixel shockwave ring around boss hit point
+    let rx=Math.round(10+p*28),ry=Math.round(8+p*20),bx=Math.max(x1,x2)-14;
+    rect(c,bx-rx,y-ry,rx*2,2,accent,.7*fade);
+    rect(c,bx-rx,y+ry,rx*2,2,accent,.7*fade);
+    rect(c,bx-rx,y-ry,2,ry*2,'#fff5c4',.65*fade);
+    rect(c,bx+rx,y-ry,2,ry*2,'#fff5c4',.65*fade);
+    if(animate){
+      for(let i=0;i<16;i++){
+        let ang=i*(Math.PI/8)+p*1.6,dist=8+p*38+(i%3)*5;
+        let px=bx+Math.round(Math.cos(ang)*dist),py=y+Math.round(Math.sin(ang)*dist*.7);
+        rect(c,px,py,i%3===0?4:3,i%2===0?3:2,i%2?'#fff8d6':accent,.9*fade);
+      }
+    }
+  }
+  function drawSpecialChargeAura(c,cx,foot,accent,time,animate){
+    let pulse=animate?.65+.35*Math.sin(time*.03):.75;
+    rect(c,cx-22,foot-70,44,70,accent,.18*pulse);
+    rect(c,cx-14,foot-78,28,78,'#fff6cc',.22*pulse);
+    rect(c,cx-28,foot-4,56,4,accent,.75*pulse);
+    rect(c,cx-20,foot-2,40,2,'#fff8d6',.9*pulse);
+    if(animate){
+      for(let i=0;i<10;i++){
+        let px=cx-24+((i*13)%48),py=foot-6-((time*.16+i*11)%68);
+        rect(c,px,py,3,4,i%2?'#fff8d6':accent,.85);
+      }
+    }
+  }
+  function effect(c,x,y,tint,kind,time,animate){if(!animate)return;let age=(time%720)/720;if(kind==='levelup'){for(let i=0;i<14;i++){let px=x-45+(i*31)%90,py=150-((time*.08+i*17)%115);rect(c,px,py,2,2,tint,.8)}}else{for(let i=0;i<(kind==='special'?24:9);i++){let phase=i*2.4,reach=(age*42+i*3)%46,px=x+Math.round(Math.cos(phase)*reach),py=y+Math.round(Math.sin(phase)*reach*.6),sz=kind==='special'?(i%3===0?4:3):2;rect(c,px,py,sz,sz,i%2?tint:'#fff1ad',1-age*.5)}}}
   function drawWorldMap(c,nodes,world,time,animate,opts={}){let p=A.worlds[world]||A.worlds.frostpeak,items=(nodes||[]).slice(0,12),points=items.map((node,i)=>({x:items.length<2?160:Math.round(28+i*264/(items.length-1)),y:108+Math.round(Math.sin(i*1.6)*17),node}));for(let i=1;i<points.length;i++){let from=points[i-1],to=points[i],steps=Math.max(1,Math.floor(Math.hypot(to.x-from.x,to.y-from.y)/5));for(let step=0;step<=steps;step+=2){let ratio=step/steps;rect(c,from.x+(to.x-from.x)*ratio,from.y+(to.y-from.y)*ratio,4,2,p.accent,.75)}}for(const point of points){let {x,y,node}=point,known=node.progress>0,lit=node.complete?1:known?.8:.45,platform=node.complete?p.accent:p.near;rect(c,x-14,y+11,28,5,platform);rect(c,x-10,y+16,20,2,'#121e2c',.75);if(world==='frostpeak'){rect(c,x-5,y-8,5,19,known?p.light:'#7890a0',lit);rect(c,x,y-13,5,24,known?p.accent:'#627b8c',lit);rect(c,x+5,y-5,4,16,known?p.light:'#7890a0',lit)}else if(world==='emberfoundry'){rect(c,x-9,y-8,18,18,known?'#b76850':'#62504a',lit);rect(c,x-6,y-14,12,7,known?p.accent:'#77634e',lit);rect(c,x-3,y+1,6,9,known?'#f0aa61':'#876953',lit)}else if(world==='moonarchive'){rect(c,x-7,y-14,14,25,known?'#9b6aa2':'#685772',lit);rect(c,x-3,y-20,6,8,known?p.light:'#938294',lit);rect(c,x-11,y-6,4,12,known?p.accent:'#62536d',lit);rect(c,x+7,y-6,4,12,known?p.accent:'#62536d',lit)}else{rect(c,x-10,y-10,20,20,known?'#8f856e':'#625f5a',lit);rect(c,x-7,y-15,14,6,known?p.accent:'#797365',lit);rect(c,x-4,y-4,8,14,known?'#4c5655':'#51565a',lit);rect(c,x-2,y-8,4,3,known?p.light:'#827e72',lit)}if(node.complete){rect(c,x-2,y-24,4,3,p.light,animate?.8+.2*Math.sin(time*.004+x):1);rect(c,x-1,y-29,2,3,p.accent)}else if(node.active){rect(c,x-2,y-24,4,3,p.light,animate?.7+.3*Math.sin(time*.006+x):1)}if(known&&animate&&node.complete)for(let k=0;k<3;k++)rect(c,x-12+k*11,y-21-((time*.025+k*9)%12),2,2,p.light,.75)}let activePoint=points.find(pt=>pt.node.active)||points[0];if(activePoint){let hx=activePoint.x,hy=activePoint.y+12;rect(c,hx-10,hy-1,20,2,'#0c1421',.55);let drawn=drawHeroAsset(c,'idle',time,hx,hy,{level:opts.level||1,animate,faceRight:true,scale:.72});if(!drawn)sprite(c,A.hero,A.palettes.hero,hx,hy,2,false,0,animate?Math.sin(time*.004)*1.5:0)}rect(c,0,141,W,2,'#111a27',.55)}
   function draw(canvas,options,time){let c=canvas.getContext('2d',{alpha:false});if(!c)return;c.imageSmoothingEnabled=false;c.clearRect(0,0,W,H);let animate=options.animate!==false&&!(globalThis.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches),t=animate?time:0,world=options.world||'frostpeak';backdrop(c,world,t,animate);if(options.scene==='story')storyLandmark(c,options.backgroundId,world,t,animate);
     let arena=options.scene==='arena',quizScene=options.scene==='quiz',stage=clamp(options.stage||0,0,3),level=Math.max(1,Number(options.level)||(stage>=3?20:stage===2?10:stage===1?5:1)),boss=options.boss||'frostwarden',meta=A.bossesMeta[boss]||A.bossesMeta.frostwarden,heroRows=A.hero,bossRows=A.bosses[boss]||A.bosses.frostwarden;
@@ -367,8 +424,11 @@ globalThis.AxiomPixelGame = (() => {
       if(choreo.impact&&animate)effect(c,choreo.impact.x,choreo.impact.y,choreo.impact.target==='hero'?(hasShield?'#ffe79a':'#e05a65'):p.accent,choreo.impact.kind,t,animate);
     }else if(arena){let action=options.action||{},nowTs=Number.isFinite(options.now)?options.now:Date.now(),elapsedMs=action.at?Math.max(0,nowTs-action.at):Infinity;
       let choreo=resolveArenaChoreography({action,outcome:options.outcome||null,elapsedMs,animate,time:t,weaponType:action.weaponType||options.weaponType||'',hasShield:Boolean(action.hasShield??options.hasShield)});
-      let {heroX,heroY,bossX,bossY,heroAnim,bossAnim,heroFaceRight,bossFaceRight,heroElapsed,bossElapsed,heroRepeats,bossRepeats,useWeaponAnim,weaponAnimType,projectile,impact,attacker}=choreo;
+      let {heroX,heroY,bossX,bossY,heroAnim,bossAnim,heroFaceRight,bossFaceRight,heroElapsed,bossElapsed,heroRepeats,bossRepeats,useWeaponAnim,weaponAnimType,projectile,impact,attacker,specialCharge,specialBurst,screenFlash,slashBeam}=choreo;
       let heroPalette={...A.palettes.hero};if(stage===1){heroPalette.T='#238c83';heroPalette.C='#8cebd1'}if(stage===2){heroPalette.T='#5756a5';heroPalette.C='#c1a8ff'}if(stage>=3){heroPalette.T='#a85f42';heroPalette.C='#ffd877';heroPalette.Y='#fff0a3'}
+      let weaponId=action.weaponId||options.weaponId||'';
+      let weaponAccent=globalThis.AxiomHeroRpg?.itemById?.(weaponId)?.accent||heroPalette.Y;
+      if(specialCharge)drawSpecialChargeAura(c,heroX,heroY,weaponAccent,t,animate);
       let heroScale=stage>=2?5:4,heroDraw=null,bDraw=null;
       const drawHeroActor=()=>{let heroSheet=resolveSpriteFrame('hero',heroAnim,t,{stage,animate});heroDraw=heroSheet?drawSpriteSheet(c,heroSheet,heroX,heroY,!heroFaceRight,0,heroAnim==='victory'?-6:0):useWeaponAnim?drawHeroWeaponAsset(c,weaponAnimType,heroElapsed,heroX,heroY,{level,animate,faceRight:heroFaceRight,repeatCount:1}):drawHeroAsset(c,heroAnim==='defeat'?'hit':heroAnim,heroElapsed,heroX,heroY,{level,animate,faceRight:heroFaceRight,repeatCount:heroRepeats});if(!heroDraw){heroGear(c,heroX,heroY,heroScale,stage,heroPalette,true);heroDraw=sprite(c,heroRows,heroPalette,heroX,heroY,heroScale,!heroFaceRight,0,heroAnim==='walk'?Math.abs(Math.sin(t*.014))*-3:heroAnim==='idle'?Math.sin(t*.004)*2:heroAnim==='victory'?-6:0);heroGear(c,heroX,heroY,heroScale,stage,heroPalette,false)}};
       const drawBossActor=()=>{bDraw=drawBossAsset(c,boss,bossAnim,bossElapsed,bossX,bossY,{animate,faceRight:bossFaceRight,repeatCount:bossRepeats});if(!bDraw)bDraw=sprite(c,bossRows,A.palettes[meta.palette],bossX,bossY,4,!bossFaceRight,0,bossAnim==='idle'?Math.sin(t*.003+1)*2:0)};
@@ -376,15 +436,16 @@ globalThis.AxiomPixelGame = (() => {
       if(projectile)drawProjectileAsset(c,projectile,{animate});
       if(stage>0){for(let i=0;i<5;i++){let a=t*.0015+i*1.25,px=heroX+Math.cos(a)*25,py=98+Math.sin(a)*26;rect(c,px,py,2,2,heroPalette.C,.7)}}
       if(options.sceneEffect==='training'||heroAnim==='training'){let barY=heroY-45+Math.sin(t*.009)*5;rect(c,heroX-23,barY,46,3,heroPalette.Y);rect(c,heroX-28,barY-5,5,13,'#c8d6dd');rect(c,heroX+23,barY-5,5,13,'#c8d6dd')}
-      let weaponId=action.weaponId||options.weaponId||'';
-      let weaponAccent=globalThis.AxiomHeroRpg?.itemById?.(weaponId)?.accent||heroPalette.Y;
+      if(slashBeam)drawSpecialSlashOverlay(c,slashBeam.x1,slashBeam.x2,slashBeam.y,weaponAccent,slashBeam.progress,t,animate);
       if(impact){
-        let weaponSpecialDrawn=impact.target==='boss'&&impact.kind==='special'?drawWeaponSpecialEffect(c,weaponId,heroElapsed,Math.round((heroX+bossX)/2)+12,98,{animate}):null;
+        let weaponSpecialDrawn=impact.target==='boss'&&impact.kind==='special'?drawWeaponSpecialEffect(c,weaponId,heroElapsed,Math.round((heroX+bossX)/2)+14,96,{animate,scale:1.35}):null;
         if(!weaponSpecialDrawn){effect(c,impact.x,impact.y,impact.target==='boss'?(impact.kind==='special'?weaponAccent:heroPalette.C):A.worlds[world].accent,impact.kind,t,animate);if(impact.kind==='special')effect(c,impact.target==='boss'?bossX-18:heroX+18,90,impact.target==='boss'?weaponAccent:heroPalette.Y,'special',t,animate)}
+        else if(impact.kind==='special'){effect(c,bossX-6,96,weaponAccent,'special',t,animate)}
         effect(c,impact.target==='boss'?bossX:heroX,100,'#fff1ad','hit',t,animate);
       }else if(!animate&&choreo.phase==='reduced'&&action.side==='hero'&&action.kind==='special'){
-        drawWeaponSpecialEffect(c,weaponId,200,Math.round((heroX+bossX)/2)+28,98,{animate:false});
+        drawWeaponSpecialEffect(c,weaponId,200,Math.round((heroX+bossX)/2)+28,96,{animate:false,scale:1.35});
       }
+      if(screenFlash>0&&animate)rect(c,0,0,W,H,'#fff6cc',screenFlash);
       if(options.outcome==='hero'&&choreo.phase==='settled')effect(c,heroX,102,heroPalette.Y,'levelup',t,animate);
       rect(c,heroDraw.x+4,heroDraw.y+23,2,2,'#fff',.45);rect(c,bDraw.x+20,bDraw.y+26,2,2,'#fff',.6);
     }else if(options.scene==='map'){
