@@ -12,16 +12,16 @@
       "id": "home-walk",
       "label": "Spazieren (Links/Rechts)",
       "file": "assets/hero/home-idle/home-walk.png",
-      "frames": 6,
-      "cols": 6,
-      "rows": 1,
+      "frames": 24,
+      "cols": 4,
+      "rows": 6,
       "frameWidth": 96,
       "frameHeight": 96,
       "anchorX": 48,
       "footY": 84,
-      "fps": 10,
+      "fps": 16,
       "loop": true,
-      "durationMs": 600
+      "durationMs": 1500
     },
     "home-sit-jump": {
       "id": "home-sit-jump",
