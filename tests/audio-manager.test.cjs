@@ -52,13 +52,15 @@ function audioApi() {
 
 test('central music library has stable IDs, actual titles, and versioned offline assets', () => {
   const { manager } = audioApi();
-  assert.equal(manager.MUSIC_LIBRARY.length, 12);
+  assert.equal(manager.MUSIC_LIBRARY.length, 3);
+  assert.deepEqual(Array.from(manager.MUSIC_LIBRARY, t => t.id), ['fantasy-orchestral-theme-v1', 'getting-a-haircut-v1', 'baby-bear-v1']);
   assert.equal(manager.MUSIC_LIBRARY.find(track => track.id === 'getting-a-haircut-v1').title, 'Getting a Haircut');
   assert.equal(manager.MUSIC_LIBRARY.find(track => track.id === 'getting-a-haircut-v1').artist, 'Purrple Cat');
   assert.equal(manager.MUSIC_LIBRARY.find(track => track.id === 'baby-bear-v1').title, 'Baby Bear');
-  assert.equal(manager.trackForRegion('frostpeak'), 'region-frostpeak');
-  assert.equal(manager.trackForRegion('unknown'), 'world-map');
+  assert.equal(manager.trackForRegion('frostpeak'), 'baby-bear-v1');
+  assert.equal(manager.trackForRegion('unknown'), 'fantasy-orchestral-theme-v1');
   assert.equal(manager.isMusicId('main-menu'), true, 'legacy story IDs remain valid');
+  assert.equal(manager.isMusicId('region-frostpeak'), true, 'removed synthetic region IDs remain valid legacy aliases for stories');
   assert.equal(manager.isMusicId('hero'), true, 'legacy Hero audio cue remains valid');
   assert.equal(manager.isMusicId('unknown-track'), false);
   assert.deepEqual(Object.keys(manager.DEFAULT_SETTINGS).sort(), ['dialogueSounds', 'dialogueVolume', 'effectsVolume', 'music', 'musicMode', 'musicVolume', 'selectedMusicId', 'sounds'].sort());
@@ -80,7 +82,7 @@ test('automatic playback waits for user activation and the Hero scene continues 
   assert.equal(audio.state().currentTrack, 'fantasy-orchestral-theme-v1');
   assert.equal(context.sources.length, 1, 'entering Mein Hero does not restart or replace the current track');
   await audio.setSceneTrack('region-ruins');
-  assert.equal(audio.state().currentTrack, 'region-ruins');
+  assert.equal(audio.state().currentTrack, 'getting-a-haircut-v1');
   assert.equal(context.sources.filter(source => !source.stopped).length, 1, 'a scene transition leaves one active track after its fade');
 });
 
@@ -162,7 +164,7 @@ test('random mode advances through a shuffled playlist without replaying the sam
   await audio.unlock();
   await flushMusicLoad();
   const context = FakeContext.last, first = audio.state().currentTrack;
-  assert.ok(['fantasy-orchestral-theme-v1', 'getting-a-haircut-v1', 'baby-bear-v1', 'world-map', 'region-ruins', 'region-frostpeak', 'region-emberfoundry', 'region-moonarchive', 'story', 'boss', 'victory', 'defeat'].includes(first));
+  assert.ok(['fantasy-orchestral-theme-v1', 'getting-a-haircut-v1', 'baby-bear-v1'].includes(first));
   assert.equal(context.sources[0].loop, false, 'random playback advances after each track');
   const advance = [...timers.values()][0];
   assert.equal(typeof advance, 'function', 'the next title is scheduled before the current file ends');
@@ -245,7 +247,7 @@ test('story scene audio remains once-per-visit and audio pauses/resumes', async 
   audio.setStoryScene('story-a', 'scene-1', { musicId: 'story', enterEffectId: 'quest-complete' }, true);
   await new Promise(resolve => setImmediate(resolve));
   await new Promise(resolve => setImmediate(resolve));
-  assert.equal(audio.state().currentTrack, 'story');
+  assert.equal(audio.state().currentTrack, 'getting-a-haircut-v1');
   assert.equal(context.oscillators.length, 6, 'scene entry and dialogue cues are each played once');
   await audio.pause();
   assert.equal(audio.state().contextState, 'suspended');
@@ -389,8 +391,8 @@ test('settings page is separate from Hero; all versioned tracks are cached for o
   const { manager } = audioApi();
   const serviceWorker = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
   const app = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-  assert.match(serviceWorker, /axiom-mobile-2026-12-19-v64/);
-  assert.match(app, /APP_VERSION='2\.34\.1'/);
+  assert.match(serviceWorker, /axiom-mobile-2026-12-19-v65/);
+  assert.match(app, /APP_VERSION='2\.34\.2'/);
   assert.match(app, /data-tab="settings"/);
   assert.match(app, /function settingsPage\(\)/);
   assert.match(app, /settingsReturnScroll=window.scrollY;settingsOpen=true/);
@@ -403,7 +405,7 @@ test('settings page is separate from Hero; all versioned tracks are cached for o
   assert.match(app, /data-audio-setting="selectedMusicId"/);
   assert.match(app, /audio-preview/);
   assert.match(app, /function syncAudioScene\(\)/);
-  assert.doesNotMatch(serviceWorker, /\.\/game\/audio\/(?:hero|main-menu)\.mp3/);
+  assert.doesNotMatch(serviceWorker, /\.\/game\/audio\/(?:hero|main-menu|world-map-v1|region-ruins-v1|region-frostpeak-v1|region-emberfoundry-v1|region-moonarchive-v1|story-v1|boss-v1|victory-v1|defeat-v1)\.mp3/);
   assert.doesNotMatch(fs.readFileSync(path.join(root, 'game/audio-manager.js'), 'utf8'), /\.\/game\/audio\/hero\.mp3/);
   for (const track of manager.MUSIC_LIBRARY) {
     const relative = track.src.replace('./game/audio/', '');

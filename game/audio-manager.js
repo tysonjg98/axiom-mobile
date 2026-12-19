@@ -3,24 +3,27 @@ globalThis.AxiomAudioManager = (() => {
   const MUSIC_LIBRARY = Object.freeze([
     { id: 'fantasy-orchestral-theme-v1', title: 'Fantasy Orchestral Theme', src: './game/audio/fantasy-orchestral-theme-v1.mp3', random: true },
     { id: 'getting-a-haircut-v1', title: 'Getting a Haircut', artist: 'Purrple Cat', src: './game/audio/getting-a-haircut-v1.mp3', random: true },
-    { id: 'baby-bear-v1', title: 'Baby Bear', src: './game/audio/baby-bear-v1.mp3', random: true },
-    { id: 'world-map', title: 'Weltkarte', src: './game/audio/world-map-v1.mp3', random: true },
-    { id: 'region-ruins', title: 'Vergessene Ruinen', src: './game/audio/region-ruins-v1.mp3', random: true },
-    { id: 'region-frostpeak', title: 'Kristallgebirge', src: './game/audio/region-frostpeak-v1.mp3', random: true },
-    { id: 'region-emberfoundry', title: 'Unterirdische Schmiede', src: './game/audio/region-emberfoundry-v1.mp3', random: true },
-    { id: 'region-moonarchive', title: 'Astrale Inseln', src: './game/audio/region-moonarchive-v1.mp3', random: true },
-    { id: 'story', title: 'Geschichte', src: './game/audio/story-v1.mp3', random: true },
-    { id: 'boss', title: 'Bosskampf', src: './game/audio/boss-v1.mp3', random: true },
-    { id: 'victory', title: 'Sieg', src: './game/audio/victory-v1.mp3', random: true },
-    { id: 'defeat', title: 'Niederlage', src: './game/audio/defeat-v1.mp3', random: true }
+    { id: 'baby-bear-v1', title: 'Baby Bear', src: './game/audio/baby-bear-v1.mp3', random: true }
   ].map(item => Object.freeze(item)));
   const MUSIC = Object.freeze(Object.fromEntries(MUSIC_LIBRARY.map(item => [item.id, item.src])));
-  const MUSIC_IDS = Object.freeze([...MUSIC_LIBRARY.map(item => item.id), 'main-menu', 'hero']);
-  const LEGACY_MUSIC_ALIASES = Object.freeze({ 'main-menu': 'fantasy-orchestral-theme-v1', hero: 'continue' });
+  const LEGACY_MUSIC_ALIASES = Object.freeze({
+    'main-menu': 'fantasy-orchestral-theme-v1',
+    hero: 'continue',
+    'world-map': 'fantasy-orchestral-theme-v1',
+    'region-ruins': 'getting-a-haircut-v1',
+    'region-frostpeak': 'baby-bear-v1',
+    'region-emberfoundry': 'fantasy-orchestral-theme-v1',
+    'region-moonarchive': 'getting-a-haircut-v1',
+    story: 'getting-a-haircut-v1',
+    boss: 'fantasy-orchestral-theme-v1',
+    victory: 'fantasy-orchestral-theme-v1',
+    defeat: 'baby-bear-v1'
+  });
+  const MUSIC_IDS = Object.freeze([...MUSIC_LIBRARY.map(item => item.id), ...Object.keys(LEGACY_MUSIC_ALIASES)]);
   const REGION_TRACKS = Object.freeze({
-    ruins: 'region-ruins', frostpeak: 'region-frostpeak',
-    emberfoundry: 'region-emberfoundry', moonarchive: 'region-moonarchive',
-    'verdant-vale': 'region-ruins', 'ember-spire': 'region-emberfoundry'
+    ruins: 'getting-a-haircut-v1', frostpeak: 'baby-bear-v1',
+    emberfoundry: 'fantasy-orchestral-theme-v1', moonarchive: 'getting-a-haircut-v1',
+    'verdant-vale': 'getting-a-haircut-v1', 'ember-spire': 'fantasy-orchestral-theme-v1'
   });
   const EFFECTS = Object.freeze({
     'answer-correct': { channel: 'effects', tones: [[659, 0, .1, 'square'], [880, .09, .16, 'triangle']] },
@@ -60,7 +63,7 @@ globalThis.AxiomAudioManager = (() => {
   };
   const isMusicId = id => MUSIC_IDS.includes(id);
 
-  function trackForRegion(world) { return REGION_TRACKS[world] || 'world-map'; }
+  function trackForRegion(world) { return REGION_TRACKS[world] || 'fantasy-orchestral-theme-v1'; }
 
   function create(options = {}) {
     let context = null, master = null, musicBus = null, effectsBus = null, dialogueBus = null;

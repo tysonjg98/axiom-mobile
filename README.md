@@ -1,4 +1,4 @@
-# Axiom Mobile 2.34.1
+# Axiom Mobile 2.34.2
 
 Eine eigenständige, mobil optimierte Progressive Web App (PWA) ohne API, Ollama, Python-Backend, Datenbankserver oder externe Bibliotheken. Das Startpaket enthält 16 Fragen und 10 Begriffe zu Abschnitt 2.4 des Algebra-Skripts von Christoph Schweigert (Stand 21.10.2026), gedruckte Seiten 35–37. Das Skript selbst ist nicht Bestandteil der App.
 
@@ -34,7 +34,7 @@ Laufende Quizrunden werden mit Fragen-Snapshots dauerhaft gespeichert, über Tab
 
 ## Zentrales Audio-System
 
-Der zentrale AudioManager stellt zwölf lokale, versionierte MP3-Titel über eine erweiterbare Musikbibliothek bereit. Unter Einstellungen lassen sich Hintergrundmusik, Effekte und Dialogsounds getrennt ein- und ausschalten, Lautstärken anpassen, Titel auswählen, eine Musikvorschau starten und ein Testton abspielen. Die Einstellungen bleiben im bestehenden lokalen Spielstand und Backup erhalten.
+Der zentrale AudioManager stellt drei kuratierte, lokale MP3-Titel (*Fantasy Orchestral Theme*, *Getting a Haircut*, *Baby Bear*) über eine erweiterbare Musikbibliothek bereit. Unter Einstellungen lassen sich Hintergrundmusik, Effekte und Dialogsounds getrennt ein- und ausschalten, Lautstärken anpassen, Titel auswählen, eine Musikvorschau starten und ein Testton abspielen. Die Einstellungen bleiben im bestehenden lokalen Spielstand und Backup erhalten.
 
 Die Modi sind Automatisch (Musik folgt der Spielumgebung), Individuell (ein gewählter Titel läuft durchgehend) und Zufällig (Titel werden in zufälliger Reihenfolge ohne direkte Wiederholung abgespielt). Beim Wechsel zu „Mein Hero“ läuft der bisherige Titel weiter; ein eigener Hero-Soundtrack wird nicht mehr verwendet. Kurze Übergänge wechseln zwischen Titeln. Musik bleibt bei App-Tabs und Einstellungswechseln erhalten. Auch auf iPhone und iPad regelt der AudioManager Musik-, Effekt- und Dialoglautstärke getrennt über die Web Audio API (`GainNode`), damit Lautstärkeänderungen während der Wiedergabe unmittelbar wirken und `0 %` den jeweiligen Kanal vollständig stummschaltet; unterbrochene iOS-Audio-Kontexte werden bei der nächsten Nutzerinteraktion wiederhergestellt. Die OGG-Datei „Baby Bear“ wurde zur breiten iOS-Safari-Kompatibilität in eine versionierte MP3-Datei umgewandelt. Sämtliche verwendeten MP3-Dateien werden vom Service Worker offline bereitgestellt.
 
