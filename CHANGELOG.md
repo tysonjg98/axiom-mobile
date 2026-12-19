@@ -2,6 +2,17 @@
 
 Wichtige Änderungen pro veröffentlichter Axiom-Version. Versionsnummern folgen `MAJOR.MINOR.PATCH`.
 
+## 2.29.1 — 19. Dezember 2026
+
+### Fix: Quiz-Hindernis-Annäherung, Treffer-Bewegung & flüssige Animationen
+
+- **Zeitbasis-Fix für Quiz & Bossarena (`game/pixel-renderer.js`):** Trennt den `requestAnimationFrame`-Takt (`homeNow`) sauber von `Date.now()`-Timestamps (`quizAnim.startedAt`, `action.at`), sodass `elapsedMs` im Live-Canvas nicht mehr auf `0` hängen bleibt und Sprite-Frames im Quiz und in der Bossarena flüssig durchlaufen.
+- **Lebendige Hindernis-Choreografie im Quiz (`resolveQuizAdventureChoreography`):**
+  - **Offene Frage (`from-idle`):** Das Hindernis kommt kontinuierlich von rechts (`296 px` → `198 px`) auf den Helden zu und schwebt danach lebendig weiter; der Held wechselt nach dem Aufbruch flüssig in den `walk`-Loop (auch auf `lv3`–`lv10`).
+  - **Richtige Antwort (Nahkampf & Fernkampf):** Der Held fängt/zerstört das herankommende Hindernis (`smash` / `bomb` → `cleared`), feiert kurz und geht danach flüssig in die Weiterlauf-Animation (`walk`) über, während die Trümmer aus dem Bild scrollen.
+  - **Falsche Antwort (mit/ohne Schild):** Das Hindernis rückt sichtbar zum Helden vor (`218 px` → `146 px`), löst den Treffer bzw. den Schildblock (`action-shield-block`) aus und prallt danach flüssig in den `idle`-Loop zurück, ohne auf einem Frame einzufrieren.
+- **Offline-Cache & Tests (`sw.js`, `tests/hero-sprites.test.cjs`):** Aktualisiert den Service-Worker-Cache auf `axiom-mobile-2026-12-19-v54` und sichert alle drei Quiz-Szenarien (offene Frage, Nah-/Fernkampf-Treffer, falsche Antwort mit/ohne Schild sowie Live-`mount()`-Frame-Fortschritt) per Test ab.
+
 ## 2.29.0 — 19. Dezember 2026
 
 ### Shop-Erweiterung, Waffen-Animationen, Projektile & Quiz-Hindernisse
