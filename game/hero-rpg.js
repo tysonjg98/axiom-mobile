@@ -204,6 +204,7 @@ globalThis.AxiomHeroRpg = (() => {
     if (/^axe-/.test(id)) return 'axe';
     if (/^bow-/.test(id)) return 'bow';
     if (/^boomerang-/.test(id)) return 'boomerang';
+    if (/^staff-/.test(id)) return 'staff';
     if (/^shield-/.test(id)) return 'shield';
     return 'sword';
   }

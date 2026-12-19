@@ -479,14 +479,27 @@ globalThis.AxiomHeroHome = (() => {
         `<div class="hero-skills">${skills.map(([id, label]) => `<div class="hero-skill"><div class="row"><span>${app.esc(label)}</span><b>${h.skills[id]} XP</b></div><div class="hero-skill-track"><span style="width:${Math.min(100, h.skills[id] % 100)}%"></span></div></div>`).join('')}</div>` +
       `</section>`;
 
+    const activeWeaponId = app.weaponId || equippedWeapon?.id || 'blade-standard';
+    const activeWeaponType = app.weaponType || (rpgApi && typeof rpgApi.weaponTypeFor === 'function' ? rpgApi.weaponTypeFor(equippedWeapon || activeWeaponId) : 'sword');
+    const activeShield = rpgApi && typeof rpgApi.equippedShield === 'function' ? rpgApi.equippedShield(rpg) : null;
+    const activeShieldId = app.shieldId !== undefined ? app.shieldId : (activeShield?.id || '');
+    const activeHasShield = app.hasShield !== undefined ? !!app.hasShield : !!activeShieldId;
+
     if (globalThis.AxiomHeroSprites?.preloadHomeIdle) {
       globalThis.AxiomHeroSprites.preloadHomeIdle();
+    }
+    if (globalThis.AxiomHeroSprites?.preloadItemIcons) {
+      globalThis.AxiomHeroSprites.preloadItemIcons([activeWeaponId, activeShieldId].filter(Boolean));
     }
     app.mount(app.$('#hero-pixel-canvas'), {
       scene: 'hero',
       world,
       level,
       stage,
+      weaponId: activeWeaponId,
+      weaponType: activeWeaponType,
+      shieldId: activeShieldId,
+      hasShield: activeHasShield,
       sceneEffect: app.transition || 'idle',
       animate: h.settings.animations
     });

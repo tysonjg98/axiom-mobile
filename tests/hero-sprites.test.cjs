@@ -964,3 +964,107 @@ test('weapon animations, projectiles, fallbacks and quiz obstacles integrate cle
   app.click({ action: 'start' });
   assert.match(app.markup(), /data-quiz-obstacle="(rune-stone|crystal-barrier|magma-totem|arcane-gate)"/);
 });
+
+test('Mein Hero renders equipped weapon (sword, bow, axe, boomerang, staff) and shield in hand synchronously with idle breathing & walking', () => {
+  const { context, sprites, renderer } = spriteEnv();
+  vm.runInContext(fs.readFileSync(path.join(root, 'game', 'hero-rpg.js'), 'utf8'), context);
+  sprites.loadData(manifest, catalog, bossesManifest, weaponEffectsManifest, homeIdleManifest, obstaclesManifest);
+
+  // 1. Default starter blade keeps built-in sprite clean; special swords, bow, axe, boomerang & staff render in hand
+  const stdPose = renderer.resolveHeroEquippedWeaponPose({ weaponId: 'blade-standard', weaponType: 'sword', drawCx: 160, foot: 144, time: 200, animate: true });
+  assert.equal(stdPose.showWeapon, false, 'Standard-Startklinge wird nicht doppelt überlagert');
+
+  for (const [weaponId, weaponType] of [
+    ['sword-axiom', 'sword'],
+    ['bow-hunter', 'bow'],
+    ['axe-battle', 'axe'],
+    ['boomerang-silver', 'boomerang'],
+    ['staff-arcane', 'staff']
+  ]) {
+    const p0 = renderer.resolveHeroEquippedWeaponPose({ weaponId, weaponType, drawCx: 160, foot: 144, faceRight: true, time: 0, animate: true });
+    const pPeak = renderer.resolveHeroEquippedWeaponPose({ weaponId, weaponType, drawCx: 160, foot: 144, faceRight: true, time: 225, animate: true });
+    const pDip = renderer.resolveHeroEquippedWeaponPose({ weaponId, weaponType, drawCx: 160, foot: 144, faceRight: true, time: 675, animate: true });
+    const pStill = renderer.resolveHeroEquippedWeaponPose({ weaponId, weaponType, drawCx: 160, foot: 144, faceRight: true, time: 225, animate: false });
+    const pLeft = renderer.resolveHeroEquippedWeaponPose({ weaponId, weaponType, drawCx: 160, foot: 144, faceRight: false, time: 0, animate: true });
+
+    assert.equal(p0.showWeapon, true, `${weaponId} (${weaponType}) wird in der Hand angezeigt`);
+    assert.ok(p0.x > 160, 'bei Blick nach rechts sitzt die Waffe in der vorderen rechten Hand');
+    assert.ok(pLeft.x < 160, 'bei Blick nach links spiegelt die Waffe sauber mit');
+    assert.notEqual(pPeak.y, pDip.y, `${weaponType} bewegt sich synchron mit der Idle-Atmung`);
+    assert.equal(pStill.bobY, 0, 'bei animate:false bleibt die Waffe ruhig ohne Bobbing');
+  }
+
+  // 2. Canvas draws actual pixel-art item PNGs for bow, axe, special sword & shield, and procedural pixel art for staff
+  const drawnImages = [];
+  let fillCount = 0;
+  const ctx = {
+    clearRect() {},
+    fillRect() { fillCount++; },
+    drawImage(img, sx, sy, sw, sh, dx, dy) { drawnImages.push({ src: img.src, dx, dy }); },
+    save() {}, restore() {}, translate() {}, scale() {},
+    globalAlpha: 1, fillStyle: '', imageSmoothingEnabled: true
+  };
+  const canvas = { width: 320, height: 180, style: {}, getContext: () => ctx, hasAttribute: () => true, setAttribute() {} };
+  context.Image = class ReadyHeroGearImage {
+    set src(value) { this._src = value; this.complete = true; this.naturalWidth = 512; this.onload?.(); }
+    get src() { return this._src; }
+  };
+  try {
+    for (const [weaponId, weaponType, expectedAsset] of [
+      ['bow-hunter', 'bow', '/assets/items/weapons/bow-hunter.png'],
+      ['axe-battle', 'axe', '/assets/items/weapons/axe-battle.png'],
+      ['sword-axiom', 'sword', '/assets/items/weapons/sword-axiom.png']
+    ]) {
+      drawnImages.length = 0;
+      renderer.draw(canvas, {
+        scene: 'hero', world: 'frostpeak', level: 7, stage: 1,
+        weaponId, weaponType, shieldId: 'shield-crystal', hasShield: true,
+        sceneEffect: 'idle', animate: true
+      }, 225);
+      assert.ok(drawnImages.some(d => d.src.endsWith(expectedAsset)), `${weaponId} zeichnet echtes Item-Icon ${expectedAsset}`);
+      assert.ok(drawnImages.some(d => d.src.endsWith('/assets/items/weapons/shield-crystal.png')), 'ausgerüsteter Schild wird ebenfalls gezeichnet');
+    }
+
+    // Staff draws clean procedural pixel staff without crashing even without a dedicated staff PNG
+    drawnImages.length = 0;
+    fillCount = 0;
+    renderer.draw(canvas, { scene: 'hero', world: 'moonarchive', level: 7, stage: 1, weaponId: 'staff-arcane', weaponType: 'staff', sceneEffect: 'idle', animate: true }, 225);
+    const staffFills = fillCount;
+    fillCount = 0;
+    renderer.draw(canvas, { scene: 'hero', world: 'moonarchive', level: 7, stage: 1, weaponId: 'blade-standard', weaponType: 'sword', sceneEffect: 'idle', animate: true }, 225);
+    assert.ok(staffFills > fillCount, 'Stab (staff) rendert eigenes Pixel-Art-Waffen-Overlay');
+  } finally {
+    delete context.Image;
+  }
+
+  // 3. Live heroPage() passes equipped weaponId, weaponType, shieldId & hasShield through AxiomHeroHome.renderPage to mount()
+  const app = createApp();
+  app.run(`
+    state.rpg.inventory = [{ id: 'bow-hunter', qty: 1 }, { id: 'shield-iron', qty: 1 }];
+    state.rpg.loadout = { weapon: 'bow-hunter', offhand: 'shield-iron', head: '', body: '', cloak: '', ring: '', amulet: '', talisman: '', title: '' };
+    globalThis.__lastHeroPageArgs = null;
+    globalThis.__lastHeroMount = null;
+    const origRender = AxiomHeroHome.renderPage;
+    AxiomHeroHome.renderPage = args => {
+      globalThis.__lastHeroPageArgs = { weaponId: args.weaponId, weaponType: args.weaponType, shieldId: args.shieldId, hasShield: args.hasShield };
+      return origRender({
+        ...args,
+        $: sel => (sel === '#hero-pixel-canvas' ? { width: 320, height: 180 } : args.$(sel)),
+        mount: (cv, opts) => { globalThis.__lastHeroMount = opts; }
+      });
+    };
+    save(state, false);
+    render();
+  `);
+  const pageArgs = app.get('globalThis.__lastHeroPageArgs');
+  const mounted = app.get('globalThis.__lastHeroMount');
+  assert.equal(pageArgs.weaponId, 'bow-hunter');
+  assert.equal(pageArgs.weaponType, 'bow');
+  assert.equal(pageArgs.shieldId, 'shield-iron');
+  assert.equal(pageArgs.hasShield, true);
+  assert.equal(mounted.scene, 'hero');
+  assert.equal(mounted.weaponId, 'bow-hunter');
+  assert.equal(mounted.weaponType, 'bow');
+  assert.equal(mounted.shieldId, 'shield-iron');
+  assert.equal(mounted.hasShield, true);
+});
