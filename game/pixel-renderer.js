@@ -490,22 +490,26 @@ globalThis.AxiomPixelGame = (() => {
       if(animate){for(let i=0;i<16;i++){let ang=i*(Math.PI/8)+p*1.6,dist=8+p*38+(i%3)*5,px=bx+Math.round(Math.cos(ang)*dist),py=y+Math.round(Math.sin(ang)*dist*.7);rect(c,px,py,i%3===0?4:3,i%2===0?3:2,i%2?sec:pri,.9*fade)}}
     }
   }
-  function drawCanvasHitFlashAndDamage(c,x,y,damage,isSpecial,progress,accent,animate){
+  function drawCanvasHitFlashAndDamage(c,x,y,damage,isSpecial,progress,accent,animate,isHeroTarget=false){
     let p=clamp(Number(progress)||0,0,1),flashAlpha=animate?Math.max(0,1-p*2.6):.45;
     if(flashAlpha>.05){
-      let r=isSpecial?22:14;
+      let r=isSpecial?22:14,crossColor=isHeroTarget?'#ff9e9e':(isSpecial?(accent||'#ffd866'):'#fff6cc');
       rect(c,x-r,y-r,r*2,r*2,'#ffffff',flashAlpha*(isSpecial?.48:.3));
-      rect(c,x-r-4,y-2,(r+4)*2,4,isSpecial?(accent||'#ffd866'):'#fff6cc',flashAlpha*.75);
-      rect(c,x-2,y-r-4,4,(r+4)*2,isSpecial?(accent||'#ffd866'):'#fff6cc',flashAlpha*.75);
+      rect(c,x-r-4,y-2,(r+4)*2,4,crossColor,flashAlpha*.75);
+      rect(c,x-2,y-r-4,4,(r+4)*2,crossColor,flashAlpha*.75);
     }
     let dmg=Math.round(Number(damage)||0);
     if(dmg>0&&typeof c.fillText==='function'){
       let rise=animate?Math.round(p*24):10,alpha=animate?Math.max(0,1-Math.max(0,p-.65)/.35):1;
       if(alpha>.04){
-        let txt=isSpecial?`-${dmg}!`:`-${dmg}`,ty=Math.max(16,Math.round(y-34-rise));
+        let txt=isSpecial?`-${dmg}!`:`-${dmg}`,tx=clamp(Math.round(x),26,W-26),ty=clamp(Math.round(y-34-rise),18,H-10);
+        let pillW=Math.max(24,txt.length*(isSpecial?8:7)+8),pillH=isSpecial?15:13;
+        rect(c,tx-Math.round(pillW/2),ty-pillH+3,pillW,pillH,'#09111f',alpha*.78);
         c.save();c.globalAlpha=alpha;c.font=isSpecial?'bold 12px monospace':'bold 10px monospace';c.textAlign='center';
-        c.fillStyle='#09111f';c.fillText(txt,Math.round(x)+1,ty+1);c.fillText(txt,Math.round(x)-1,ty+1);
-        c.fillStyle=isSpecial?'#fff099':'#9cf7d8';c.fillText(txt,Math.round(x),ty);
+        c.fillStyle='#09111f';
+        c.fillText(txt,tx-1,ty);c.fillText(txt,tx+1,ty);c.fillText(txt,tx,ty-1);c.fillText(txt,tx,ty+1);c.fillText(txt,tx+1,ty+1);
+        c.fillStyle=isHeroTarget?'#ff9e9e':(isSpecial?'#fff099':'#9cf7d8');
+        c.fillText(txt,tx,ty);
         c.restore();
       }
     }
@@ -608,10 +612,10 @@ globalThis.AxiomPixelGame = (() => {
         else if(impact.kind==='special'){effect(c,bossX-6,96,weaponSpecialStyle.primary,'special',t,animate)}
         effect(c,impact.target==='boss'?bossX:heroX,100,'#fff1ad','hit',t,animate);
         let impactProgress=slashBeam?slashBeam.progress:clamp((bossElapsed||heroElapsed||0)/700,0,1);
-        drawCanvasHitFlashAndDamage(c,impact.target==='boss'?bossX:heroX,100,action.damage||0,impact.kind==='special',impactProgress,weaponSpecialStyle.primary,animate);
+        drawCanvasHitFlashAndDamage(c,impact.target==='boss'?bossX:heroX,100,action.damage||0,impact.kind==='special',impactProgress,weaponSpecialStyle.primary,animate,impact.target==='hero');
       }else if(!animate&&choreo.phase==='reduced'&&action.side==='hero'&&action.kind==='special'){
         drawWeaponSpecialEffect(c,weaponId,200,Math.round((heroX+bossX)/2)+28,96,{animate:false,scale:1.35});
-        drawCanvasHitFlashAndDamage(c,bossX,100,action.damage||0,true,.25,weaponSpecialStyle.primary,false);
+        drawCanvasHitFlashAndDamage(c,bossX,100,action.damage||0,true,.25,weaponSpecialStyle.primary,false,false);
       }
       if(screenFlash>0&&animate)rect(c,0,0,W,H,'#fff6cc',screenFlash);
       if(options.outcome==='hero'&&choreo.phase==='settled')effect(c,heroX,102,heroPalette.Y,'levelup',t,animate);

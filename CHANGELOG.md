@@ -2,6 +2,14 @@
 
 Wichtige Änderungen pro veröffentlichter Axiom-Version. Versionsnummern folgen `MAJOR.MINOR.PATCH`.
 
+## 2.32.1 — 19. Dezember 2026
+
+### Feinschliff: iOS-Safari-Kompatibilität, Fokus-Barrierefreiheit & Boss-Canvas-Lesbarkeit
+
+- **3D-Trophäen-Overlay für iOS Safari & Tastatur (`index.html`):** Ergänzt `-webkit-transform` und `-webkit-backface-visibility: hidden` gegen 3D-Compositing-Flackern, einen Farbfallback vor `color-mix()` für ältere iOS-Safari-Versionen, `overflow-y: auto` inkl. Safe-Area-Padding auf dem Backdrop sowie ein 44×44-px-Schließen-Ziel. Beim Öffnen springt der Fokus sauber in das Overlay, beim Schließen (`Schließen`, `Escape` oder Backdrop) kehrt der Fokus zur auslösenden Trophäe zurück; die Inspektions-Bühne lässt sich jetzt auch per Tastatur (`Enter`/`Leertaste`) aktivieren und deaktiviert bei `animations: false` bzw. `prefers-reduced-motion` die 3D-Neigung samt `touch-action: manipulation`.
+- **Bosskampf-Canvas-Schadenszahlen bei `320×180` (`game/pixel-renderer.js`):** Versieht schwebende Canvas-Schadenszahlen mit abgedunkelter Hintergrund-Kapsel, 4-seitiger Pixel-Kontur, sicherem Rand-Clamping (`[26..294]`) sowie klarer Farbcodierung (Korallrot `#ff9e9e` bei Treffern gegen den Hero, Mint `#9cf7d8` bzw. Gold `#fff099` bei Treffern gegen den Boss).
+- **Offline-Cache & Tests (`sw.js`, `tests/hero-home.test.cjs`):** Aktualisiert den Service-Worker-Cache auf `axiom-mobile-2026-12-19-v61`, prüft den vollständigen Public-Build (`385` Assets inkl. `game/pixel-icons.js` und 201 Parallax-Layern, 0 fehlende/geleakte Dateien) und ergänzt automatisierte Tests für Fokus-Rückkehr, `trophy-inspect`-Stummschaltung, reduzierte Bewegung und Canvas-Kontrast.
+
 ## 2.32.0 — 19. Dezember 2026
 
 ### Interaktive 3D-Trophäen-Inspektion, Pixel-Art-SVGs & waffenspezifische Spezialangriff-Effekte

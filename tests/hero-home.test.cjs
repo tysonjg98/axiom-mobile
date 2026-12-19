@@ -551,11 +551,12 @@ test('AxiomPixelIcons provides crisp SVGs, 3D trophy inspection modal works for 
     width: 320, height: 180, style: {},
     setAttribute() {}, hasAttribute() { return false; },
     getContext() {
-      return {
+      const ctx = {
         imageSmoothingEnabled: true, globalAlpha: 1, fillStyle: '', font: '', textAlign: '',
         clearRect() {}, fillRect() {}, drawImage() {}, save() {}, restore() {}, translate() {}, scale() {},
-        fillText(txt) { drawnTexts.push(txt); }
+        fillText(txt, x, y) { drawnTexts.push({ txt, x, y, color: ctx.fillStyle }); }
       };
+      return ctx;
     }
   };
   for (const [weaponId, weaponType] of [['blade-crystal', 'sword'], ['axe-battle', 'axe'], ['bow-star', 'bow'], ['boomerang-silver', 'boomerang'], ['sword-axiom', 'sword']]) {
@@ -565,5 +566,52 @@ test('AxiomPixelIcons provides crisp SVGs, 3D trophy inspection modal works for 
       action: { side: 'hero', kind: 'special', at: 1000, damage: 42, weaponId, weaponType }
     }, 450);
   }
-  assert.ok(drawnTexts.includes('-42!'), 'Canvas zeichnet pixel-scharfe Spezial-Schadenszahl -42!');
+  const specialHit = drawnTexts.find(t => t.txt === '-42!' && t.color === '#fff099');
+  assert.ok(specialHit, 'Canvas zeichnet goldene Spezial-Schadenszahl -42!');
+  assert.ok(specialHit.x >= 26 && specialHit.x <= 294 && specialHit.y >= 18 && specialHit.y <= 170, 'Schadenszahl bleibt sicher im 320×180-Canvas');
+
+  // Boss hitting hero renders distinct coral-red damage number
+  drawnTexts.length = 0;
+  renderer.draw(fakeCanvas, {
+    scene: 'arena', world: 'frostpeak', boss: 'frostwarden', level: 5, stage: 1,
+    animate: true, now: 1550,
+    action: { side: 'boss', kind: 'attack', at: 1000, damage: 18 }
+  }, 550);
+  const heroHit = drawnTexts.find(t => t.txt === '-18' && t.color === '#ff9e9e');
+  assert.ok(heroHit, 'Boss-Treffer auf dem Hero zeigt deutlich korallrote Schadenszahl -18');
+
+  // 4. iOS Safari CSS, focus restoration, and trophy-inspect audio mute guard
+  const indexHtml = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  assert.match(indexHtml, /-webkit-transform:rotateX\(var\(--rx,0deg\)\) rotateY\(var\(--ry,0deg\)\)/, 'iOS Safari -webkit-transform auf 3D-Trophäenkarte');
+  assert.match(indexHtml, /-webkit-backface-visibility:hidden/, 'iOS Safari backface-visibility Schutz');
+  assert.match(indexHtml, /\.trophy-modal-close\{width:44px;height:44px;/, '44×44 px Touch-Ziel für Schließen-Button');
+  assert.match(indexHtml, /overflow-y:auto;-webkit-overflow-scrolling:touch;padding:max\(16px,env\(safe-area-inset-top\)\)/, 'Safe-Area-Padding & Scrollschutz auf Backdrop');
+  assert.match(indexHtml, /\.trophy-modal\.is-unlocked\{border-color:#d8b352;.*color-mix\(/, 'Fallback vor color-mix() für älteres iOS Safari');
+
+  // Audio guard: trophy-inspect stays silent when sounds disabled or volume 0, plays when enabled
+  const audioMgr = app.get('audioManager');
+  audioMgr.configure({ sounds: false, effectsVolume: 0.5 });
+  assert.equal(audioMgr.playEffect('trophy-inspect'), false, 'trophy-inspect bleibt bei sounds:false stumm');
+  audioMgr.configure({ sounds: true, effectsVolume: 0 });
+  assert.equal(audioMgr.playEffect('trophy-inspect'), false, 'trophy-inspect bleibt bei effectsVolume:0 stumm');
+  audioMgr.configure({ sounds: true, effectsVolume: 0.6 });
+  assert.equal(audioMgr.playEffect('trophy-inspect'), true, 'trophy-inspect spielt bei aktivierten Soundeffekten ab');
+
+  // Focus moves to close button on open and restores to triggering trophy button on close
+  app.run(`
+    state.hero.settings.animations = true;
+    globalThis.__focusLog = [];
+    const origQuery = document.querySelector.bind(document);
+    document.querySelector = sel => {
+      if (sel === '.trophy-modal-close') return { focus() { globalThis.__focusLog.push('close'); } };
+      if (sel === '[data-trophy-inspect="correct-100"]') return { focus() { globalThis.__focusLog.push('trigger:correct-100'); } };
+      return origQuery(sel);
+    };
+  `);
+  app.click({ action: 'trophy-close' });
+  app.run('globalThis.__focusLog.length = 0;');
+  app.click({ trophyInspect: 'correct-100' });
+  assert.deepEqual(Array.from(app.get('globalThis.__focusLog')), ['close'], 'Öffnen fokussiert den Schließen-Button');
+  app.click({ action: 'trophy-close' });
+  assert.deepEqual(Array.from(app.get('globalThis.__focusLog')), ['close', 'trigger:correct-100'], 'Schließen stellt Fokus auf den Trophäen-Button zurück');
 });
