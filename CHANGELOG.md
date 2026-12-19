@@ -2,6 +2,14 @@
 
 Wichtige Änderungen pro veröffentlichter Axiom-Version. Versionsnummern folgen `MAJOR.MINOR.PATCH`.
 
+## 2.34.2 — 19. Dezember 2026
+
+### Synthetische Musik-Tracks entfernt (nur noch 3 kuratierte Soundtracks)
+
+- **Musikbibliothek bereinigt (`game/audio-manager.js`, `game/audio/`, `index.html`):** Entfernt die 9 synthetischen/generierten Stücke (*Weltkarte*, *Vergessene Ruinen*, *Kristallgebirge*, *Unterirdische Schmiede*, *Astrale Inseln*, *Geschichte*, *Bosskampf*, *Sieg*, *Niederlage*) vollständig aus der Musikauswahl, der Zufallswiedergabe und dem Ordner `game/audio/`. Es verbleiben ausschließlich die 3 echten Titel: *Fantasy Orchestral Theme*, *Getting a Haircut* (Purrple Cat) und *Baby Bear*.
+- **Abwärtskompatibilität für bestehende Storys & Backups:** Alle bisherigen Szenen- und Regions-IDs (`world-map`, `region-*`, `story`, `boss`, `victory`, `defeat`) bleiben über `LEGACY_MUSIC_ALIASES` für importierte `axiom-story-v1`-Geschichten und Alt-Backups gültig und spielen sauber einen der 3 verbleibenden Soundtracks ab.
+- **Offline-Cache & Tests (`sw.js`, `tests/audio-manager.test.cjs`):** Entfernt die 9 gelöschten MP3s aus dem Service-Worker-Cache (`axiom-mobile-2026-12-19-v65`, 458 Assets) und passt die Audio-Tests entsprechend an.
+
 ## 2.34.1 — 19. Dezember 2026
 
 ### Hintergrundmusik standardmäßig aktiv im Zufallsmodus
