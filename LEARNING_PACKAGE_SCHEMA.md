@@ -579,7 +579,8 @@ Das Schema bildet die Pflichtfelder und Typen des aktuellen Importers ab. IDs un
             "victory",
             "defeat",
             "combo",
-            "comeback"
+            "comeback",
+            "trophy-inspect"
           ],
           "description": "Ein Effekt beim ersten Öffnen dieser Szene."
         },
@@ -599,7 +600,8 @@ Das Schema bildet die Pflichtfelder und Typen des aktuellen Importers ab. IDs un
             "victory",
             "defeat",
             "combo",
-            "comeback"
+            "comeback",
+            "trophy-inspect"
           ],
           "description": "Effekt pro Szene mit Dialogzeilen; Standard ist dialogue."
         }
@@ -622,7 +624,7 @@ Jede kanonische Story-Szene darf ein optionales `audio`-Objekt enthalten. Diese 
 }
 ```
 
-`musicId` darf die Bibliotheks-IDs `fantasy-orchestral-theme-v1`, `getting-a-haircut-v1`, `baby-bear-v1`, `world-map`, `region-ruins`, `region-frostpeak`, `region-emberfoundry`, `region-moonarchive`, `story`, `boss`, `victory` oder `defeat` verwenden. Die veralteten Szenen-IDs `main-menu` und `hero` bleiben gültige Aliase: `main-menu` verweist auf `fantasy-orchestral-theme-v1`; `hero` bedeutet, den laufenden Titel fortzusetzen. Die Dateipfade aller Titel sind lokal, MP3-kompatibel und versionsgebunden (zum Beispiel `getting-a-haircut-v1.mp3`). Wiedergabemodus, Titelauswahl und Lautstärken sind lokale App-Einstellungen und gehören nicht in Lernpakete. `enterEffectId` und `dialogueEffectId` verwenden `answer-correct`, `answer-wrong`, `navigation`, `dialogue`, `attack`, `hit`, `critical-hit`, `level-up`, `quest-complete`, `item-unlock`, `victory`, `defeat`, `combo` oder `comeback`. Dialogeffekte werden pro geöffneter Szene höchstens einmal gespielt.
+`musicId` darf die Bibliotheks-IDs `fantasy-orchestral-theme-v1`, `getting-a-haircut-v1`, `baby-bear-v1`, `world-map`, `region-ruins`, `region-frostpeak`, `region-emberfoundry`, `region-moonarchive`, `story`, `boss`, `victory` oder `defeat` verwenden. Die veralteten Szenen-IDs `main-menu` und `hero` bleiben gültige Aliase: `main-menu` verweist auf `fantasy-orchestral-theme-v1`; `hero` bedeutet, den laufenden Titel fortzusetzen. Die Dateipfade aller Titel sind lokal, MP3-kompatibel und versionsgebunden (zum Beispiel `getting-a-haircut-v1.mp3`). Wiedergabemodus, Titelauswahl und Lautstärken sind lokale App-Einstellungen und gehören nicht in Lernpakete. `enterEffectId` und `dialogueEffectId` verwenden `answer-correct`, `answer-wrong`, `navigation`, `dialogue`, `attack`, `hit`, `critical-hit`, `level-up`, `quest-complete`, `item-unlock`, `victory`, `defeat`, `combo`, `comeback` oder `trophy-inspect`. Dialogeffekte werden pro geöffneter Szene höchstens einmal gespielt.
 
 ## Eigenständiges Story-Format
 

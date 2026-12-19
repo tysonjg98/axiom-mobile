@@ -2,6 +2,23 @@
 
 Wichtige Änderungen pro veröffentlichter Axiom-Version. Versionsnummern folgen `MAJOR.MINOR.PATCH`.
 
+## 2.32.0 — 19. Dezember 2026
+
+### Interaktive 3D-Trophäen-Inspektion, Pixel-Art-SVGs & waffenspezifische Spezialangriff-Effekte
+
+- **Crisp Pixel-Art-SVG-Modul (`game/pixel-icons.js`):** Liefert 16×16-Pixel-Art-SVGs mit `shape-rendering="crispEdges"` ohne externe Abhängigkeiten für alle 11 Trophäen (inkl. Wissens-Pokal, Boss-Krone, Combo-Flamme, Mathe-Foliant, Diamant-Schild), die Axiom-Goldmünze sowie Heil- und Fokustrank (jetzt direkt im Shop und in den Bosskampf-Trank-Buttons sichtbar).
+- **Fancy Trophäen-Regal & 3D-Inspektions-Overlay (`game/hero-home.js`, `game/audio-manager.js`, `index.html`):** Freigeschaltete Trophäen schweben dezent im Regal und erhalten einen Gold-/Licht-Shimmer, während unverdiente Trophäen matt und abgedunkelt bleiben. Ein Tipp/Klick auf eine Trophäe öffnet ein kompaktes Inspektions-Overlay mit großer 3D-Ansicht (`rotateY`-Drehung + interaktives Neigen/Drehen per Touch oder Maus), Funkel-/Konfetti-Ausbruch, Licht-Sweep, optionalem Glanz-Soundeffekt (`trophy-inspect`), Motiv/Seltenheit, Freischalt-Bedingung und Freischalt-Datum (mit vollständigem `animations: false`- und `prefers-reduced-motion`-Schutz).
+- **Waffenspezifische Spezialangriff-Effekte & Canvas-Trefferfeedback (`game/pixel-renderer.js`):** Ergänzt `resolveWeaponSpecialStyle` mit sechs eigenständigen prozeduralen 16-Bit-Effekten für alle Waffen im Spiel (`rune-wave`, `frost-lance`, `ember-cleave`, `astral-beam`, `arrow-volley`, `whirl-vortex`) sowie einem Canvas-Treffer-Flash und schwebenden Pixel-Schadenszahlen direkt in der Bosskampfarena.
+- **Offline-Cache & Tests (`sw.js`, `tests/hero-home.test.cjs`, `tests/boss-combat.test.cjs`):** Cacht `game/pixel-icons.js` offline (`axiom-mobile-2026-12-19-v60`) und sichert Pixel-Art-SVGs, 3D-Trophäen-Inspektion, Freischalt-Datum, reduzierte Bewegungen und alle waffenspezifischen Spezialangriff-Stile per Test ab.
+
+## 2.31.0 — 19. Dezember 2026
+
+### Parallax-Hintergründe, Jahreszeiten & neue Biome (Smaragdtal & Glutturm)
+
+- **Neue Biome & Metadaten (`game/pixel-assets.js`, `game/world-map.js`, `game/hero-home.js`, `game/learning-world.js`, `game/audio-manager.js`):** Registriert die neuen Welten `verdant-vale` (*Smaragdtal*) und `ember-spire` (*Glutturm*) mit passenden Farbpaletten, Wetter, Weltkarten-Stationen (Kapitel 5 & 6 bzw. Weltkarten-Rotation), Dungeon-Umgebungen, Audio-Zuordnung und Hindernis-Zuordnung. Alle 4 bestehenden Basis-Biome (`ruins`, `frostpeak`, `moonarchive`, `emberfoundry`) bleiben unverändert kompatibel.
+- **3-Layer-Parallax-Loader & saisonale Tageszeiten (`game/hero-sprites.js`, `game/pixel-renderer.js`, `index.html`):** Bindet [`assets/backgrounds/backgrounds-manifest.json`](assets/backgrounds/backgrounds-manifest.json) sowie alle nahtlosen `320×180`-Parallax-Ebenen (`far`, `mid`, `ground` mit Geschwindigkeiten `0.15 / 0.45 / 1.0`) ein. Die 4 Basis-Biome passen sich automatisch an aktuelle Jahreszeit (`spring`, `summer`, `autumn`, `winter`) und Tageszeit (`morning`, `noon`, `evening`, `night`) an; `verdant-vale` und `ember-spire` nutzen ihre dedizierten 3-Layer-Biome. Im Quiz scrollen die Layer nahtlos beim Laufen des Helden, auf „Mein Hero“, Weltkarte und Arena driftet der ferne Hintergrund dezent – mit sauberem Fallback auf die prozeduralen Kulissen und voller Unterstützung für `prefers-reduced-motion` / `animations: false`.
+- **Offline-Cache, Pages-Build & Tests (`sw.js`, `scripts/build_public_site.py`, `tests/*.test.cjs`):** Aktualisiert den Service-Worker-Cache auf `axiom-mobile-2026-12-19-v59` (inkl. `backgrounds-manifest.json`, 201 Parallax-Layer-PNGs und gestaffeltem Batch-Precache für zuverlässige iOS-Safari-Installation), ergänzt `backgrounds-manifest.json` in der Pages-Whitelist und erweitert die Tests um Biom-Registrierung, Jahres-/Tageszeit-Auflösung und Parallax-Rendering in Quiz, Mein Hero und Weltkarte.
+
 ## 2.30.0 — 19. Dezember 2026
 
 ### Ausgerüstete Waffe & Schild sichtbar in der Hand auf „Mein Hero“

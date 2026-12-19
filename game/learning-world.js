@@ -5,13 +5,17 @@ globalThis.AxiomLearningWorld = (() => {
     ruins: 'Vergessene Ruinen',
     frostpeak: 'Kristallgebirge',
     emberfoundry: 'Unterirdische Schmiede',
-    moonarchive: 'Astrale Inseln'
+    moonarchive: 'Astrale Inseln',
+    'verdant-vale': 'Smaragdtal',
+    'ember-spire': 'Glutturm'
   });
   const WORLD_BOSSES = Object.freeze({
     frostpeak: 'frostwarden',
     moonarchive: 'mothscribe',
     emberfoundry: 'ironmonger',
-    ruins: 'ironmonger'
+    ruins: 'ironmonger',
+    'verdant-vale': 'mothscribe',
+    'ember-spire': 'ironmonger'
   });
   const OUTCOME_LABELS = Object.freeze({
     hero: 'Sieg',

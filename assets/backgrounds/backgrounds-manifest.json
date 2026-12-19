@@ -1,104 +1,2178 @@
 {
-  "version": 1,
+  "version": 3,
   "width": 320,
   "height": 180,
   "seamlessHorizontal": true,
   "groundLineY": 142,
+  "walkableBand": {
+    "topY": 138,
+    "bottomY": 180
+  },
   "parallaxSpeeds": {
-    "far": 0.18,
-    "mid": 0.48,
+    "far": 0.15,
+    "mid": 0.45,
     "ground": 1
   },
-  "biomes": {
+  "seasons": [
+    "spring",
+    "summer",
+    "autumn",
+    "winter"
+  ],
+  "times": [
+    "morning",
+    "noon",
+    "evening",
+    "night"
+  ],
+  "totalBackgrounds": 64,
+  "totalLayerFiles": 192,
+  "scenes": {
+    "ruins": {
+      "id": "ruins",
+      "name": "Vergessene Ruinen",
+      "seasons": {
+        "spring": {
+          "morning": "assets/backgrounds/ruins/spring-morning.png",
+          "noon": "assets/backgrounds/ruins/spring-noon.png",
+          "evening": "assets/backgrounds/ruins/spring-evening.png",
+          "night": "assets/backgrounds/ruins/spring-night.png"
+        },
+        "summer": {
+          "morning": "assets/backgrounds/ruins/summer-morning.png",
+          "noon": "assets/backgrounds/ruins/summer-noon.png",
+          "evening": "assets/backgrounds/ruins/summer-evening.png",
+          "night": "assets/backgrounds/ruins/summer-night.png"
+        },
+        "autumn": {
+          "morning": "assets/backgrounds/ruins/autumn-morning.png",
+          "noon": "assets/backgrounds/ruins/autumn-noon.png",
+          "evening": "assets/backgrounds/ruins/autumn-evening.png",
+          "night": "assets/backgrounds/ruins/autumn-night.png"
+        },
+        "winter": {
+          "morning": "assets/backgrounds/ruins/winter-morning.png",
+          "noon": "assets/backgrounds/ruins/winter-noon.png",
+          "evening": "assets/backgrounds/ruins/winter-evening.png",
+          "night": "assets/backgrounds/ruins/winter-night.png"
+        }
+      },
+      "parallax": {
+        "spring": {
+          "morning": {
+            "far": "assets/backgrounds/ruins/spring-morning-far.png",
+            "mid": "assets/backgrounds/ruins/spring-morning-mid.png",
+            "ground": "assets/backgrounds/ruins/spring-morning-ground.png",
+            "composite": "assets/backgrounds/ruins/spring-morning.png",
+            "parallax": {
+              "far": 0.15,
+              "mid": 0.45,
+              "ground": 1
+            }
+          },
+          "noon": {
+            "far": "assets/backgrounds/ruins/spring-noon-far.png",
+            "mid": "assets/backgrounds/ruins/spring-noon-mid.png",
+            "ground": "assets/backgrounds/ruins/spring-noon-ground.png",
+            "composite": "assets/backgrounds/ruins/spring-noon.png",
+            "parallax": {
+              "far": 0.15,
+              "mid": 0.45,
+              "ground": 1
+            }
+          },
+          "evening": {
+            "far": "assets/backgrounds/ruins/spring-evening-far.png",
+            "mid": "assets/backgrounds/ruins/spring-evening-mid.png",
+            "ground": "assets/backgrounds/ruins/spring-evening-ground.png",
+            "composite": "assets/backgrounds/ruins/spring-evening.png",
+            "parallax": {
+              "far": 0.15,
+              "mid": 0.45,
+              "ground": 1
+            }
+          },
+          "night": {
+            "far": "assets/backgrounds/ruins/spring-night-far.png",
+            "mid": "assets/backgrounds/ruins/spring-night-mid.png",
+            "ground": "assets/backgrounds/ruins/spring-night-ground.png",
+            "composite": "assets/backgrounds/ruins/spring-night.png",
+            "parallax": {
+              "far": 0.15,
+              "mid": 0.45,
+              "ground": 1
+            }
+          }
+        },
+        "summer": {
+          "morning": {
+            "far": "assets/backgrounds/ruins/summer-morning-far.png",
+            "mid": "assets/backgrounds/ruins/summer-morning-mid.png",
+            "ground": "assets/backgrounds/ruins/summer-morning-ground.png",
+            "composite": "assets/backgrounds/ruins/summer-morning.png",
+            "parallax": {
+              "far": 0.15,
+              "mid": 0.45,
+              "ground": 1
+            }
+          },
+          "noon": {
+            "far": "assets/backgrounds/ruins/summer-noon-far.png",
+            "mid": "assets/backgrounds/ruins/summer-noon-mid.png",
+            "ground": "assets/backgrounds/ruins/summer-noon-ground.png",
+            "composite": "assets/backgrounds/ruins/summer-noon.png",
+            "parallax": {
+              "far": 0.15,
+              "mid": 0.45,
+              "ground": 1
+            }
+          },
+          "evening": {
+            "far": "assets/backgrounds/ruins/summer-evening-far.png",
+            "mid": "assets/backgrounds/ruins/summer-evening-mid.png",
+            "ground": "assets/backgrounds/ruins/summer-evening-ground.png",
+            "composite": "assets/backgrounds/ruins/summer-evening.png",
+            "parallax": {
+              "far": 0.15,
+              "mid": 0.45,
+              "ground": 1
+            }
+          },
+          "night": {
+            "far": "assets/backgrounds/ruins/summer-night-far.png",
+            "mid": "assets/backgrounds/ruins/summer-night-mid.png",
+            "ground": "assets/backgrounds/ruins/summer-night-ground.png",
+            "composite": "assets/backgrounds/ruins/summer-night.png",
+            "parallax": {
+              "far": 0.15,
+              "mid": 0.45,
+              "ground": 1
+            }
+          }
+        },
+        "autumn": {
+          "morning": {
+            "far": "assets/backgrounds/ruins/autumn-morning-far.png",
+            "mid": "assets/backgrounds/ruins/autumn-morning-mid.png",
+            "ground": "assets/backgrounds/ruins/autumn-morning-ground.png",
+            "composite": "assets/backgrounds/ruins/autumn-morning.png",
+            "parallax": {
+              "far": 0.15,
+              "mid": 0.45,
+              "ground": 1
+            }
+          },
+          "noon": {
+            "far": "assets/backgrounds/ruins/autumn-noon-far.png",
+            "mid": "assets/backgrounds/ruins/autumn-noon-mid.png",
+            "ground": "assets/backgrounds/ruins/autumn-noon-ground.png",
+            "composite": "assets/backgrounds/ruins/autumn-noon.png",
+            "parallax": {
+              "far": 0.15,
+              "mid": 0.45,
+              "ground": 1
+            }
+          },
+          "evening": {
+            "far": "assets/backgrounds/ruins/autumn-evening-far.png",
+            "mid": "assets/backgrounds/ruins/autumn-evening-mid.png",
+            "ground": "assets/backgrounds/ruins/autumn-evening-ground.png",
+            "composite": "assets/backgrounds/ruins/autumn-evening.png",
+            "parallax": {
+              "far": 0.15,
+              "mid": 0.45,
+              "ground": 1
+            }
+          },
+          "night": {
+            "far": "assets/backgrounds/ruins/autumn-night-far.png",
+            "mid": "assets/backgrounds/ruins/autumn-night-mid.png",
+            "ground": "assets/backgrounds/ruins/autumn-night-ground.png",
+            "composite": "assets/backgrounds/ruins/autumn-night.png",
+            "parallax": {
+              "far": 0.15,
+              "mid": 0.45,
+              "ground": 1
+            }
+          }
+        },
+        "winter": {
+          "morning": {
+            "far": "assets/backgrounds/ruins/winter-morning-far.png",
+            "mid": "assets/backgrounds/ruins/winter-morning-mid.png",
+            "ground": "assets/backgrounds/ruins/winter-morning-ground.png",
+            "composite": "assets/backgrounds/ruins/winter-morning.png",
+            "parallax": {
+              "far": 0.15,
+              "mid": 0.45,
+              "ground": 1
+            }
+          },
+          "noon": {
+            "far": "assets/backgrounds/ruins/winter-noon-far.png",
+            "mid": "assets/backgrounds/ruins/winter-noon-mid.png",
+            "ground": "assets/backgrounds/ruins/winter-noon-ground.png",
+            "composite": "assets/backgrounds/ruins/winter-noon.png",
+            "parallax": {
+              "far": 0.15,
+              "mid": 0.45,
+              "ground": 1
+            }
+          },
+          "evening": {
+            "far": "assets/backgrounds/ruins/winter-evening-far.png",
+            "mid": "assets/backgrounds/ruins/winter-evening-mid.png",
+            "ground": "assets/backgrounds/ruins/winter-evening-ground.png",
+            "composite": "assets/backgrounds/ruins/winter-evening.png",
+            "parallax": {
+              "far": 0.15,
+              "mid": 0.45,
+              "ground": 1
+            }
+          },
+          "night": {
+            "far": "assets/backgrounds/ruins/winter-night-far.png",
+            "mid": "assets/backgrounds/ruins/winter-night-mid.png",
+            "ground": "assets/backgrounds/ruins/winter-night-ground.png",
+            "composite": "assets/backgrounds/ruins/winter-night.png",
+            "parallax": {
+              "far": 0.15,
+              "mid": 0.45,
+              "ground": 1
+            }
+          }
+        }
+      }
+    },
     "frostpeak": {
       "id": "frostpeak",
-      "name": "Frostpeak",
-      "subtitle": "Icy Peaks, Aurora Sky & Crisp Stone Path",
-      "groundLineY": 142,
-      "layers": {
-        "far": {
-          "file": "assets/backgrounds/frostpeak/far.png",
-          "width": 320,
-          "height": 180,
-          "opaque": true,
-          "speed": 0.18
+      "name": "Kristallgebirge",
+      "seasons": {
+        "spring": {
+          "morning": "assets/backgrounds/frostpeak/spring-morning.png",
+          "noon": "assets/backgrounds/frostpeak/spring-noon.png",
+          "evening": "assets/backgrounds/frostpeak/spring-evening.png",
+          "night": "assets/backgrounds/frostpeak/spring-night.png"
         },
-        "mid": {
-          "file": "assets/backgrounds/frostpeak/mid.png",
-          "width": 320,
-          "height": 180,
-          "opaque": false,
-          "speed": 0.48
+        "summer": {
+          "morning": "assets/backgrounds/frostpeak/summer-morning.png",
+          "noon": "assets/backgrounds/frostpeak/summer-noon.png",
+          "evening": "assets/backgrounds/frostpeak/summer-evening.png",
+          "night": "assets/backgrounds/frostpeak/summer-night.png"
         },
-        "ground": {
-          "file": "assets/backgrounds/frostpeak/ground.png",
-          "width": 320,
-          "height": 180,
-          "opaque": false,
-          "speed": 1
+        "autumn": {
+          "morning": "assets/backgrounds/frostpeak/autumn-morning.png",
+          "noon": "assets/backgrounds/frostpeak/autumn-noon.png",
+          "evening": "assets/backgrounds/frostpeak/autumn-evening.png",
+          "night": "assets/backgrounds/frostpeak/autumn-night.png"
+        },
+        "winter": {
+          "morning": "assets/backgrounds/frostpeak/winter-morning.png",
+          "noon": "assets/backgrounds/frostpeak/winter-noon.png",
+          "evening": "assets/backgrounds/frostpeak/winter-evening.png",
+          "night": "assets/backgrounds/frostpeak/winter-night.png"
         }
       },
-      "composite": "assets/backgrounds/frostpeak/composite.png"
+      "parallax": {
+        "spring": {
+          "morning": {
+            "far": "assets/backgrounds/frostpeak/spring-morning-far.png",
+            "mid": "assets/backgrounds/frostpeak/spring-morning-mid.png",
+            "ground": "assets/backgrounds/frostpeak/spring-morning-ground.png",
+            "composite": "assets/backgrounds/frostpeak/spring-morning.png",
+            "parallax": {
+              "far": 0.15,
+              "mid": 0.45,
+              "ground": 1
+            }
+          },
+          "noon": {
+            "far": "assets/backgrounds/frostpeak/spring-noon-far.png",
+            "mid": "assets/backgrounds/frostpeak/spring-noon-mid.png",
+            "ground": "assets/backgrounds/frostpeak/spring-noon-ground.png",
+            "composite": "assets/backgrounds/frostpeak/spring-noon.png",
+            "parallax": {
+              "far": 0.15,
+              "mid": 0.45,
+              "ground": 1
+            }
+          },
+          "evening": {
+            "far": "assets/backgrounds/frostpeak/spring-evening-far.png",
+            "mid": "assets/backgrounds/frostpeak/spring-evening-mid.png",
+            "ground": "assets/backgrounds/frostpeak/spring-evening-ground.png",
+            "composite": "assets/backgrounds/frostpeak/spring-evening.png",
+            "parallax": {
+              "far": 0.15,
+              "mid": 0.45,
+              "ground": 1
+            }
+          },
+          "night": {
+            "far": "assets/backgrounds/frostpeak/spring-night-far.png",
+            "mid": "assets/backgrounds/frostpeak/spring-night-mid.png",
+            "ground": "assets/backgrounds/frostpeak/spring-night-ground.png",
+            "composite": "assets/backgrounds/frostpeak/spring-night.png",
+            "parallax": {
+              "far": 0.15,
+              "mid": 0.45,
+              "ground": 1
+            }
+          }
+        },
+        "summer": {
+          "morning": {
+            "far": "assets/backgrounds/frostpeak/summer-morning-far.png",
+            "mid": "assets/backgrounds/frostpeak/summer-morning-mid.png",
+            "ground": "assets/backgrounds/frostpeak/summer-morning-ground.png",
+            "composite": "assets/backgrounds/frostpeak/summer-morning.png",
+            "parallax": {
+              "far": 0.15,
+              "mid": 0.45,
+              "ground": 1
+            }
+          },
+          "noon": {
+            "far": "assets/backgrounds/frostpeak/summer-noon-far.png",
+            "mid": "assets/backgrounds/frostpeak/summer-noon-mid.png",
+            "ground": "assets/backgrounds/frostpeak/summer-noon-ground.png",
+            "composite": "assets/backgrounds/frostpeak/summer-noon.png",
+            "parallax": {
+              "far": 0.15,
+              "mid": 0.45,
+              "ground": 1
+            }
+          },
+          "evening": {
+            "far": "assets/backgrounds/frostpeak/summer-evening-far.png",
+            "mid": "assets/backgrounds/frostpeak/summer-evening-mid.png",
+            "ground": "assets/backgrounds/frostpeak/summer-evening-ground.png",
+            "composite": "assets/backgrounds/frostpeak/summer-evening.png",
+            "parallax": {
+              "far": 0.15,
+              "mid": 0.45,
+              "ground": 1
+            }
+          },
+          "night": {
+            "far": "assets/backgrounds/frostpeak/summer-night-far.png",
+            "mid": "assets/backgrounds/frostpeak/summer-night-mid.png",
+            "ground": "assets/backgrounds/frostpeak/summer-night-ground.png",
+            "composite": "assets/backgrounds/frostpeak/summer-night.png",
+            "parallax": {
+              "far": 0.15,
+              "mid": 0.45,
+              "ground": 1
+            }
+          }
+        },
+        "autumn": {
+          "morning": {
+            "far": "assets/backgrounds/frostpeak/autumn-morning-far.png",
+            "mid": "assets/backgrounds/frostpeak/autumn-morning-mid.png",
+            "ground": "assets/backgrounds/frostpeak/autumn-morning-ground.png",
+            "composite": "assets/backgrounds/frostpeak/autumn-morning.png",
+            "parallax": {
+              "far": 0.15,
+              "mid": 0.45,
+              "ground": 1
+            }
+          },
+          "noon": {
+            "far": "assets/backgrounds/frostpeak/autumn-noon-far.png",
+            "mid": "assets/backgrounds/frostpeak/autumn-noon-mid.png",
+            "ground": "assets/backgrounds/frostpeak/autumn-noon-ground.png",
+            "composite": "assets/backgrounds/frostpeak/autumn-noon.png",
+            "parallax": {
+              "far": 0.15,
+              "mid": 0.45,
+              "ground": 1
+            }
+          },
+          "evening": {
+            "far": "assets/backgrounds/frostpeak/autumn-evening-far.png",
+            "mid": "assets/backgrounds/frostpeak/autumn-evening-mid.png",
+            "ground": "assets/backgrounds/frostpeak/autumn-evening-ground.png",
+            "composite": "assets/backgrounds/frostpeak/autumn-evening.png",
+            "parallax": {
+              "far": 0.15,
+              "mid": 0.45,
+              "ground": 1
+            }
+          },
+          "night": {
+            "far": "assets/backgrounds/frostpeak/autumn-night-far.png",
+            "mid": "assets/backgrounds/frostpeak/autumn-night-mid.png",
+            "ground": "assets/backgrounds/frostpeak/autumn-night-ground.png",
+            "composite": "assets/backgrounds/frostpeak/autumn-night.png",
+            "parallax": {
+              "far": 0.15,
+              "mid": 0.45,
+              "ground": 1
+            }
+          }
+        },
+        "winter": {
+          "morning": {
+            "far": "assets/backgrounds/frostpeak/winter-morning-far.png",
+            "mid": "assets/backgrounds/frostpeak/winter-morning-mid.png",
+            "ground": "assets/backgrounds/frostpeak/winter-morning-ground.png",
+            "composite": "assets/backgrounds/frostpeak/winter-morning.png",
+            "parallax": {
+              "far": 0.15,
+              "mid": 0.45,
+              "ground": 1
+            }
+          },
+          "noon": {
+            "far": "assets/backgrounds/frostpeak/winter-noon-far.png",
+            "mid": "assets/backgrounds/frostpeak/winter-noon-mid.png",
+            "ground": "assets/backgrounds/frostpeak/winter-noon-ground.png",
+            "composite": "assets/backgrounds/frostpeak/winter-noon.png",
+            "parallax": {
+              "far": 0.15,
+              "mid": 0.45,
+              "ground": 1
+            }
+          },
+          "evening": {
+            "far": "assets/backgrounds/frostpeak/winter-evening-far.png",
+            "mid": "assets/backgrounds/frostpeak/winter-evening-mid.png",
+            "ground": "assets/backgrounds/frostpeak/winter-evening-ground.png",
+            "composite": "assets/backgrounds/frostpeak/winter-evening.png",
+            "parallax": {
+              "far": 0.15,
+              "mid": 0.45,
+              "ground": 1
+            }
+          },
+          "night": {
+            "far": "assets/backgrounds/frostpeak/winter-night-far.png",
+            "mid": "assets/backgrounds/frostpeak/winter-night-mid.png",
+            "ground": "assets/backgrounds/frostpeak/winter-night-ground.png",
+            "composite": "assets/backgrounds/frostpeak/winter-night.png",
+            "parallax": {
+              "far": 0.15,
+              "mid": 0.45,
+              "ground": 1
+            }
+          }
+        }
+      }
     },
-    "verdant-vale": {
-      "id": "verdant-vale",
-      "name": "Verdant Vale",
-      "subtitle": "Sunlit Canopy, Mossy Ruins & Cobble Path",
-      "groundLineY": 142,
-      "layers": {
-        "far": {
-          "file": "assets/backgrounds/verdant-vale/far.png",
-          "width": 320,
-          "height": 180,
-          "opaque": true,
-          "speed": 0.18
+    "emberfoundry": {
+      "id": "emberfoundry",
+      "name": "Unterirdische Schmiede",
+      "seasons": {
+        "spring": {
+          "morning": "assets/backgrounds/emberfoundry/spring-morning.png",
+          "noon": "assets/backgrounds/emberfoundry/spring-noon.png",
+          "evening": "assets/backgrounds/emberfoundry/spring-evening.png",
+          "night": "assets/backgrounds/emberfoundry/spring-night.png"
         },
-        "mid": {
-          "file": "assets/backgrounds/verdant-vale/mid.png",
-          "width": 320,
-          "height": 180,
-          "opaque": false,
-          "speed": 0.48
+        "summer": {
+          "morning": "assets/backgrounds/emberfoundry/summer-morning.png",
+          "noon": "assets/backgrounds/emberfoundry/summer-noon.png",
+          "evening": "assets/backgrounds/emberfoundry/summer-evening.png",
+          "night": "assets/backgrounds/emberfoundry/summer-night.png"
         },
-        "ground": {
-          "file": "assets/backgrounds/verdant-vale/ground.png",
-          "width": 320,
-          "height": 180,
-          "opaque": false,
-          "speed": 1
+        "autumn": {
+          "morning": "assets/backgrounds/emberfoundry/autumn-morning.png",
+          "noon": "assets/backgrounds/emberfoundry/autumn-noon.png",
+          "evening": "assets/backgrounds/emberfoundry/autumn-evening.png",
+          "night": "assets/backgrounds/emberfoundry/autumn-night.png"
+        },
+        "winter": {
+          "morning": "assets/backgrounds/emberfoundry/winter-morning.png",
+          "noon": "assets/backgrounds/emberfoundry/winter-noon.png",
+          "evening": "assets/backgrounds/emberfoundry/winter-evening.png",
+          "night": "assets/backgrounds/emberfoundry/winter-night.png"
         }
       },
-      "composite": "assets/backgrounds/verdant-vale/composite.png"
+      "parallax": {
+        "spring": {
+          "morning": {
+            "far": "assets/backgrounds/emberfoundry/spring-morning-far.png",
+            "mid": "assets/backgrounds/emberfoundry/spring-morning-mid.png",
+            "ground": "assets/backgrounds/emberfoundry/spring-morning-ground.png",
+            "composite": "assets/backgrounds/emberfoundry/spring-morning.png",
+            "parallax": {
+              "far": 0.15,
+              "mid": 0.45,
+              "ground": 1
+            }
+          },
+          "noon": {
+            "far": "assets/backgrounds/emberfoundry/spring-noon-far.png",
+            "mid": "assets/backgrounds/emberfoundry/spring-noon-mid.png",
+            "ground": "assets/backgrounds/emberfoundry/spring-noon-ground.png",
+            "composite": "assets/backgrounds/emberfoundry/spring-noon.png",
+            "parallax": {
+              "far": 0.15,
+              "mid": 0.45,
+              "ground": 1
+            }
+          },
+          "evening": {
+            "far": "assets/backgrounds/emberfoundry/spring-evening-far.png",
+            "mid": "assets/backgrounds/emberfoundry/spring-evening-mid.png",
+            "ground": "assets/backgrounds/emberfoundry/spring-evening-ground.png",
+            "composite": "assets/backgrounds/emberfoundry/spring-evening.png",
+            "parallax": {
+              "far": 0.15,
+              "mid": 0.45,
+              "ground": 1
+            }
+          },
+          "night": {
+            "far": "assets/backgrounds/emberfoundry/spring-night-far.png",
+            "mid": "assets/backgrounds/emberfoundry/spring-night-mid.png",
+            "ground": "assets/backgrounds/emberfoundry/spring-night-ground.png",
+            "composite": "assets/backgrounds/emberfoundry/spring-night.png",
+            "parallax": {
+              "far": 0.15,
+              "mid": 0.45,
+              "ground": 1
+            }
+          }
+        },
+        "summer": {
+          "morning": {
+            "far": "assets/backgrounds/emberfoundry/summer-morning-far.png",
+            "mid": "assets/backgrounds/emberfoundry/summer-morning-mid.png",
+            "ground": "assets/backgrounds/emberfoundry/summer-morning-ground.png",
+            "composite": "assets/backgrounds/emberfoundry/summer-morning.png",
+            "parallax": {
+              "far": 0.15,
+              "mid": 0.45,
+              "ground": 1
+            }
+          },
+          "noon": {
+            "far": "assets/backgrounds/emberfoundry/summer-noon-far.png",
+            "mid": "assets/backgrounds/emberfoundry/summer-noon-mid.png",
+            "ground": "assets/backgrounds/emberfoundry/summer-noon-ground.png",
+            "composite": "assets/backgrounds/emberfoundry/summer-noon.png",
+            "parallax": {
+              "far": 0.15,
+              "mid": 0.45,
+              "ground": 1
+            }
+          },
+          "evening": {
+            "far": "assets/backgrounds/emberfoundry/summer-evening-far.png",
+            "mid": "assets/backgrounds/emberfoundry/summer-evening-mid.png",
+            "ground": "assets/backgrounds/emberfoundry/summer-evening-ground.png",
+            "composite": "assets/backgrounds/emberfoundry/summer-evening.png",
+            "parallax": {
+              "far": 0.15,
+              "mid": 0.45,
+              "ground": 1
+            }
+          },
+          "night": {
+            "far": "assets/backgrounds/emberfoundry/summer-night-far.png",
+            "mid": "assets/backgrounds/emberfoundry/summer-night-mid.png",
+            "ground": "assets/backgrounds/emberfoundry/summer-night-ground.png",
+            "composite": "assets/backgrounds/emberfoundry/summer-night.png",
+            "parallax": {
+              "far": 0.15,
+              "mid": 0.45,
+              "ground": 1
+            }
+          }
+        },
+        "autumn": {
+          "morning": {
+            "far": "assets/backgrounds/emberfoundry/autumn-morning-far.png",
+            "mid": "assets/backgrounds/emberfoundry/autumn-morning-mid.png",
+            "ground": "assets/backgrounds/emberfoundry/autumn-morning-ground.png",
+            "composite": "assets/backgrounds/emberfoundry/autumn-morning.png",
+            "parallax": {
+              "far": 0.15,
+              "mid": 0.45,
+              "ground": 1
+            }
+          },
+          "noon": {
+            "far": "assets/backgrounds/emberfoundry/autumn-noon-far.png",
+            "mid": "assets/backgrounds/emberfoundry/autumn-noon-mid.png",
+            "ground": "assets/backgrounds/emberfoundry/autumn-noon-ground.png",
+            "composite": "assets/backgrounds/emberfoundry/autumn-noon.png",
+            "parallax": {
+              "far": 0.15,
+              "mid": 0.45,
+              "ground": 1
+            }
+          },
+          "evening": {
+            "far": "assets/backgrounds/emberfoundry/autumn-evening-far.png",
+            "mid": "assets/backgrounds/emberfoundry/autumn-evening-mid.png",
+            "ground": "assets/backgrounds/emberfoundry/autumn-evening-ground.png",
+            "composite": "assets/backgrounds/emberfoundry/autumn-evening.png",
+            "parallax": {
+              "far": 0.15,
+              "mid": 0.45,
+              "ground": 1
+            }
+          },
+          "night": {
+            "far": "assets/backgrounds/emberfoundry/autumn-night-far.png",
+            "mid": "assets/backgrounds/emberfoundry/autumn-night-mid.png",
+            "ground": "assets/backgrounds/emberfoundry/autumn-night-ground.png",
+            "composite": "assets/backgrounds/emberfoundry/autumn-night.png",
+            "parallax": {
+              "far": 0.15,
+              "mid": 0.45,
+              "ground": 1
+            }
+          }
+        },
+        "winter": {
+          "morning": {
+            "far": "assets/backgrounds/emberfoundry/winter-morning-far.png",
+            "mid": "assets/backgrounds/emberfoundry/winter-morning-mid.png",
+            "ground": "assets/backgrounds/emberfoundry/winter-morning-ground.png",
+            "composite": "assets/backgrounds/emberfoundry/winter-morning.png",
+            "parallax": {
+              "far": 0.15,
+              "mid": 0.45,
+              "ground": 1
+            }
+          },
+          "noon": {
+            "far": "assets/backgrounds/emberfoundry/winter-noon-far.png",
+            "mid": "assets/backgrounds/emberfoundry/winter-noon-mid.png",
+            "ground": "assets/backgrounds/emberfoundry/winter-noon-ground.png",
+            "composite": "assets/backgrounds/emberfoundry/winter-noon.png",
+            "parallax": {
+              "far": 0.15,
+              "mid": 0.45,
+              "ground": 1
+            }
+          },
+          "evening": {
+            "far": "assets/backgrounds/emberfoundry/winter-evening-far.png",
+            "mid": "assets/backgrounds/emberfoundry/winter-evening-mid.png",
+            "ground": "assets/backgrounds/emberfoundry/winter-evening-ground.png",
+            "composite": "assets/backgrounds/emberfoundry/winter-evening.png",
+            "parallax": {
+              "far": 0.15,
+              "mid": 0.45,
+              "ground": 1
+            }
+          },
+          "night": {
+            "far": "assets/backgrounds/emberfoundry/winter-night-far.png",
+            "mid": "assets/backgrounds/emberfoundry/winter-night-mid.png",
+            "ground": "assets/backgrounds/emberfoundry/winter-night-ground.png",
+            "composite": "assets/backgrounds/emberfoundry/winter-night.png",
+            "parallax": {
+              "far": 0.15,
+              "mid": 0.45,
+              "ground": 1
+            }
+          }
+        }
+      }
     },
-    "ember-spire": {
-      "id": "ember-spire",
-      "name": "Ember Spire",
-      "subtitle": "Volcanic Twilight, Obsidian Arches & Ash Path",
-      "groundLineY": 142,
-      "layers": {
-        "far": {
-          "file": "assets/backgrounds/ember-spire/far.png",
-          "width": 320,
-          "height": 180,
-          "opaque": true,
-          "speed": 0.18
+    "moonarchive": {
+      "id": "moonarchive",
+      "name": "Astrale Inseln",
+      "seasons": {
+        "spring": {
+          "morning": "assets/backgrounds/moonarchive/spring-morning.png",
+          "noon": "assets/backgrounds/moonarchive/spring-noon.png",
+          "evening": "assets/backgrounds/moonarchive/spring-evening.png",
+          "night": "assets/backgrounds/moonarchive/spring-night.png"
         },
-        "mid": {
-          "file": "assets/backgrounds/ember-spire/mid.png",
-          "width": 320,
-          "height": 180,
-          "opaque": false,
-          "speed": 0.48
+        "summer": {
+          "morning": "assets/backgrounds/moonarchive/summer-morning.png",
+          "noon": "assets/backgrounds/moonarchive/summer-noon.png",
+          "evening": "assets/backgrounds/moonarchive/summer-evening.png",
+          "night": "assets/backgrounds/moonarchive/summer-night.png"
         },
-        "ground": {
-          "file": "assets/backgrounds/ember-spire/ground.png",
-          "width": 320,
-          "height": 180,
-          "opaque": false,
-          "speed": 1
+        "autumn": {
+          "morning": "assets/backgrounds/moonarchive/autumn-morning.png",
+          "noon": "assets/backgrounds/moonarchive/autumn-noon.png",
+          "evening": "assets/backgrounds/moonarchive/autumn-evening.png",
+          "night": "assets/backgrounds/moonarchive/autumn-night.png"
+        },
+        "winter": {
+          "morning": "assets/backgrounds/moonarchive/winter-morning.png",
+          "noon": "assets/backgrounds/moonarchive/winter-noon.png",
+          "evening": "assets/backgrounds/moonarchive/winter-evening.png",
+          "night": "assets/backgrounds/moonarchive/winter-night.png"
         }
       },
-      "composite": "assets/backgrounds/ember-spire/composite.png"
+      "parallax": {
+        "spring": {
+          "morning": {
+            "far": "assets/backgrounds/moonarchive/spring-morning-far.png",
+            "mid": "assets/backgrounds/moonarchive/spring-morning-mid.png",
+            "ground": "assets/backgrounds/moonarchive/spring-morning-ground.png",
+            "composite": "assets/backgrounds/moonarchive/spring-morning.png",
+            "parallax": {
+              "far": 0.15,
+              "mid": 0.45,
+              "ground": 1
+            }
+          },
+          "noon": {
+            "far": "assets/backgrounds/moonarchive/spring-noon-far.png",
+            "mid": "assets/backgrounds/moonarchive/spring-noon-mid.png",
+            "ground": "assets/backgrounds/moonarchive/spring-noon-ground.png",
+            "composite": "assets/backgrounds/moonarchive/spring-noon.png",
+            "parallax": {
+              "far": 0.15,
+              "mid": 0.45,
+              "ground": 1
+            }
+          },
+          "evening": {
+            "far": "assets/backgrounds/moonarchive/spring-evening-far.png",
+            "mid": "assets/backgrounds/moonarchive/spring-evening-mid.png",
+            "ground": "assets/backgrounds/moonarchive/spring-evening-ground.png",
+            "composite": "assets/backgrounds/moonarchive/spring-evening.png",
+            "parallax": {
+              "far": 0.15,
+              "mid": 0.45,
+              "ground": 1
+            }
+          },
+          "night": {
+            "far": "assets/backgrounds/moonarchive/spring-night-far.png",
+            "mid": "assets/backgrounds/moonarchive/spring-night-mid.png",
+            "ground": "assets/backgrounds/moonarchive/spring-night-ground.png",
+            "composite": "assets/backgrounds/moonarchive/spring-night.png",
+            "parallax": {
+              "far": 0.15,
+              "mid": 0.45,
+              "ground": 1
+            }
+          }
+        },
+        "summer": {
+          "morning": {
+            "far": "assets/backgrounds/moonarchive/summer-morning-far.png",
+            "mid": "assets/backgrounds/moonarchive/summer-morning-mid.png",
+            "ground": "assets/backgrounds/moonarchive/summer-morning-ground.png",
+            "composite": "assets/backgrounds/moonarchive/summer-morning.png",
+            "parallax": {
+              "far": 0.15,
+              "mid": 0.45,
+              "ground": 1
+            }
+          },
+          "noon": {
+            "far": "assets/backgrounds/moonarchive/summer-noon-far.png",
+            "mid": "assets/backgrounds/moonarchive/summer-noon-mid.png",
+            "ground": "assets/backgrounds/moonarchive/summer-noon-ground.png",
+            "composite": "assets/backgrounds/moonarchive/summer-noon.png",
+            "parallax": {
+              "far": 0.15,
+              "mid": 0.45,
+              "ground": 1
+            }
+          },
+          "evening": {
+            "far": "assets/backgrounds/moonarchive/summer-evening-far.png",
+            "mid": "assets/backgrounds/moonarchive/summer-evening-mid.png",
+            "ground": "assets/backgrounds/moonarchive/summer-evening-ground.png",
+            "composite": "assets/backgrounds/moonarchive/summer-evening.png",
+            "parallax": {
+              "far": 0.15,
+              "mid": 0.45,
+              "ground": 1
+            }
+          },
+          "night": {
+            "far": "assets/backgrounds/moonarchive/summer-night-far.png",
+            "mid": "assets/backgrounds/moonarchive/summer-night-mid.png",
+            "ground": "assets/backgrounds/moonarchive/summer-night-ground.png",
+            "composite": "assets/backgrounds/moonarchive/summer-night.png",
+            "parallax": {
+              "far": 0.15,
+              "mid": 0.45,
+              "ground": 1
+            }
+          }
+        },
+        "autumn": {
+          "morning": {
+            "far": "assets/backgrounds/moonarchive/autumn-morning-far.png",
+            "mid": "assets/backgrounds/moonarchive/autumn-morning-mid.png",
+            "ground": "assets/backgrounds/moonarchive/autumn-morning-ground.png",
+            "composite": "assets/backgrounds/moonarchive/autumn-morning.png",
+            "parallax": {
+              "far": 0.15,
+              "mid": 0.45,
+              "ground": 1
+            }
+          },
+          "noon": {
+            "far": "assets/backgrounds/moonarchive/autumn-noon-far.png",
+            "mid": "assets/backgrounds/moonarchive/autumn-noon-mid.png",
+            "ground": "assets/backgrounds/moonarchive/autumn-noon-ground.png",
+            "composite": "assets/backgrounds/moonarchive/autumn-noon.png",
+            "parallax": {
+              "far": 0.15,
+              "mid": 0.45,
+              "ground": 1
+            }
+          },
+          "evening": {
+            "far": "assets/backgrounds/moonarchive/autumn-evening-far.png",
+            "mid": "assets/backgrounds/moonarchive/autumn-evening-mid.png",
+            "ground": "assets/backgrounds/moonarchive/autumn-evening-ground.png",
+            "composite": "assets/backgrounds/moonarchive/autumn-evening.png",
+            "parallax": {
+              "far": 0.15,
+              "mid": 0.45,
+              "ground": 1
+            }
+          },
+          "night": {
+            "far": "assets/backgrounds/moonarchive/autumn-night-far.png",
+            "mid": "assets/backgrounds/moonarchive/autumn-night-mid.png",
+            "ground": "assets/backgrounds/moonarchive/autumn-night-ground.png",
+            "composite": "assets/backgrounds/moonarchive/autumn-night.png",
+            "parallax": {
+              "far": 0.15,
+              "mid": 0.45,
+              "ground": 1
+            }
+          }
+        },
+        "winter": {
+          "morning": {
+            "far": "assets/backgrounds/moonarchive/winter-morning-far.png",
+            "mid": "assets/backgrounds/moonarchive/winter-morning-mid.png",
+            "ground": "assets/backgrounds/moonarchive/winter-morning-ground.png",
+            "composite": "assets/backgrounds/moonarchive/winter-morning.png",
+            "parallax": {
+              "far": 0.15,
+              "mid": 0.45,
+              "ground": 1
+            }
+          },
+          "noon": {
+            "far": "assets/backgrounds/moonarchive/winter-noon-far.png",
+            "mid": "assets/backgrounds/moonarchive/winter-noon-mid.png",
+            "ground": "assets/backgrounds/moonarchive/winter-noon-ground.png",
+            "composite": "assets/backgrounds/moonarchive/winter-noon.png",
+            "parallax": {
+              "far": 0.15,
+              "mid": 0.45,
+              "ground": 1
+            }
+          },
+          "evening": {
+            "far": "assets/backgrounds/moonarchive/winter-evening-far.png",
+            "mid": "assets/backgrounds/moonarchive/winter-evening-mid.png",
+            "ground": "assets/backgrounds/moonarchive/winter-evening-ground.png",
+            "composite": "assets/backgrounds/moonarchive/winter-evening.png",
+            "parallax": {
+              "far": 0.15,
+              "mid": 0.45,
+              "ground": 1
+            }
+          },
+          "night": {
+            "far": "assets/backgrounds/moonarchive/winter-night-far.png",
+            "mid": "assets/backgrounds/moonarchive/winter-night-mid.png",
+            "ground": "assets/backgrounds/moonarchive/winter-night-ground.png",
+            "composite": "assets/backgrounds/moonarchive/winter-night.png",
+            "parallax": {
+              "far": 0.15,
+              "mid": 0.45,
+              "ground": 1
+            }
+          }
+        }
+      }
     }
-  }
+  },
+  "backgrounds": [
+    {
+      "id": "ruins-spring-morning",
+      "biome": "ruins",
+      "biomeName": "Vergessene Ruinen",
+      "season": "spring",
+      "time": "morning",
+      "file": "assets/backgrounds/ruins/spring-morning.png",
+      "width": 320,
+      "height": 180,
+      "layers": {
+        "far": "assets/backgrounds/ruins/spring-morning-far.png",
+        "mid": "assets/backgrounds/ruins/spring-morning-mid.png",
+        "ground": "assets/backgrounds/ruins/spring-morning-ground.png"
+      },
+      "parallax": {
+        "far": 0.15,
+        "mid": 0.45,
+        "ground": 1
+      }
+    },
+    {
+      "id": "ruins-spring-noon",
+      "biome": "ruins",
+      "biomeName": "Vergessene Ruinen",
+      "season": "spring",
+      "time": "noon",
+      "file": "assets/backgrounds/ruins/spring-noon.png",
+      "width": 320,
+      "height": 180,
+      "layers": {
+        "far": "assets/backgrounds/ruins/spring-noon-far.png",
+        "mid": "assets/backgrounds/ruins/spring-noon-mid.png",
+        "ground": "assets/backgrounds/ruins/spring-noon-ground.png"
+      },
+      "parallax": {
+        "far": 0.15,
+        "mid": 0.45,
+        "ground": 1
+      }
+    },
+    {
+      "id": "ruins-spring-evening",
+      "biome": "ruins",
+      "biomeName": "Vergessene Ruinen",
+      "season": "spring",
+      "time": "evening",
+      "file": "assets/backgrounds/ruins/spring-evening.png",
+      "width": 320,
+      "height": 180,
+      "layers": {
+        "far": "assets/backgrounds/ruins/spring-evening-far.png",
+        "mid": "assets/backgrounds/ruins/spring-evening-mid.png",
+        "ground": "assets/backgrounds/ruins/spring-evening-ground.png"
+      },
+      "parallax": {
+        "far": 0.15,
+        "mid": 0.45,
+        "ground": 1
+      }
+    },
+    {
+      "id": "ruins-spring-night",
+      "biome": "ruins",
+      "biomeName": "Vergessene Ruinen",
+      "season": "spring",
+      "time": "night",
+      "file": "assets/backgrounds/ruins/spring-night.png",
+      "width": 320,
+      "height": 180,
+      "layers": {
+        "far": "assets/backgrounds/ruins/spring-night-far.png",
+        "mid": "assets/backgrounds/ruins/spring-night-mid.png",
+        "ground": "assets/backgrounds/ruins/spring-night-ground.png"
+      },
+      "parallax": {
+        "far": 0.15,
+        "mid": 0.45,
+        "ground": 1
+      }
+    },
+    {
+      "id": "ruins-summer-morning",
+      "biome": "ruins",
+      "biomeName": "Vergessene Ruinen",
+      "season": "summer",
+      "time": "morning",
+      "file": "assets/backgrounds/ruins/summer-morning.png",
+      "width": 320,
+      "height": 180,
+      "layers": {
+        "far": "assets/backgrounds/ruins/summer-morning-far.png",
+        "mid": "assets/backgrounds/ruins/summer-morning-mid.png",
+        "ground": "assets/backgrounds/ruins/summer-morning-ground.png"
+      },
+      "parallax": {
+        "far": 0.15,
+        "mid": 0.45,
+        "ground": 1
+      }
+    },
+    {
+      "id": "ruins-summer-noon",
+      "biome": "ruins",
+      "biomeName": "Vergessene Ruinen",
+      "season": "summer",
+      "time": "noon",
+      "file": "assets/backgrounds/ruins/summer-noon.png",
+      "width": 320,
+      "height": 180,
+      "layers": {
+        "far": "assets/backgrounds/ruins/summer-noon-far.png",
+        "mid": "assets/backgrounds/ruins/summer-noon-mid.png",
+        "ground": "assets/backgrounds/ruins/summer-noon-ground.png"
+      },
+      "parallax": {
+        "far": 0.15,
+        "mid": 0.45,
+        "ground": 1
+      }
+    },
+    {
+      "id": "ruins-summer-evening",
+      "biome": "ruins",
+      "biomeName": "Vergessene Ruinen",
+      "season": "summer",
+      "time": "evening",
+      "file": "assets/backgrounds/ruins/summer-evening.png",
+      "width": 320,
+      "height": 180,
+      "layers": {
+        "far": "assets/backgrounds/ruins/summer-evening-far.png",
+        "mid": "assets/backgrounds/ruins/summer-evening-mid.png",
+        "ground": "assets/backgrounds/ruins/summer-evening-ground.png"
+      },
+      "parallax": {
+        "far": 0.15,
+        "mid": 0.45,
+        "ground": 1
+      }
+    },
+    {
+      "id": "ruins-summer-night",
+      "biome": "ruins",
+      "biomeName": "Vergessene Ruinen",
+      "season": "summer",
+      "time": "night",
+      "file": "assets/backgrounds/ruins/summer-night.png",
+      "width": 320,
+      "height": 180,
+      "layers": {
+        "far": "assets/backgrounds/ruins/summer-night-far.png",
+        "mid": "assets/backgrounds/ruins/summer-night-mid.png",
+        "ground": "assets/backgrounds/ruins/summer-night-ground.png"
+      },
+      "parallax": {
+        "far": 0.15,
+        "mid": 0.45,
+        "ground": 1
+      }
+    },
+    {
+      "id": "ruins-autumn-morning",
+      "biome": "ruins",
+      "biomeName": "Vergessene Ruinen",
+      "season": "autumn",
+      "time": "morning",
+      "file": "assets/backgrounds/ruins/autumn-morning.png",
+      "width": 320,
+      "height": 180,
+      "layers": {
+        "far": "assets/backgrounds/ruins/autumn-morning-far.png",
+        "mid": "assets/backgrounds/ruins/autumn-morning-mid.png",
+        "ground": "assets/backgrounds/ruins/autumn-morning-ground.png"
+      },
+      "parallax": {
+        "far": 0.15,
+        "mid": 0.45,
+        "ground": 1
+      }
+    },
+    {
+      "id": "ruins-autumn-noon",
+      "biome": "ruins",
+      "biomeName": "Vergessene Ruinen",
+      "season": "autumn",
+      "time": "noon",
+      "file": "assets/backgrounds/ruins/autumn-noon.png",
+      "width": 320,
+      "height": 180,
+      "layers": {
+        "far": "assets/backgrounds/ruins/autumn-noon-far.png",
+        "mid": "assets/backgrounds/ruins/autumn-noon-mid.png",
+        "ground": "assets/backgrounds/ruins/autumn-noon-ground.png"
+      },
+      "parallax": {
+        "far": 0.15,
+        "mid": 0.45,
+        "ground": 1
+      }
+    },
+    {
+      "id": "ruins-autumn-evening",
+      "biome": "ruins",
+      "biomeName": "Vergessene Ruinen",
+      "season": "autumn",
+      "time": "evening",
+      "file": "assets/backgrounds/ruins/autumn-evening.png",
+      "width": 320,
+      "height": 180,
+      "layers": {
+        "far": "assets/backgrounds/ruins/autumn-evening-far.png",
+        "mid": "assets/backgrounds/ruins/autumn-evening-mid.png",
+        "ground": "assets/backgrounds/ruins/autumn-evening-ground.png"
+      },
+      "parallax": {
+        "far": 0.15,
+        "mid": 0.45,
+        "ground": 1
+      }
+    },
+    {
+      "id": "ruins-autumn-night",
+      "biome": "ruins",
+      "biomeName": "Vergessene Ruinen",
+      "season": "autumn",
+      "time": "night",
+      "file": "assets/backgrounds/ruins/autumn-night.png",
+      "width": 320,
+      "height": 180,
+      "layers": {
+        "far": "assets/backgrounds/ruins/autumn-night-far.png",
+        "mid": "assets/backgrounds/ruins/autumn-night-mid.png",
+        "ground": "assets/backgrounds/ruins/autumn-night-ground.png"
+      },
+      "parallax": {
+        "far": 0.15,
+        "mid": 0.45,
+        "ground": 1
+      }
+    },
+    {
+      "id": "ruins-winter-morning",
+      "biome": "ruins",
+      "biomeName": "Vergessene Ruinen",
+      "season": "winter",
+      "time": "morning",
+      "file": "assets/backgrounds/ruins/winter-morning.png",
+      "width": 320,
+      "height": 180,
+      "layers": {
+        "far": "assets/backgrounds/ruins/winter-morning-far.png",
+        "mid": "assets/backgrounds/ruins/winter-morning-mid.png",
+        "ground": "assets/backgrounds/ruins/winter-morning-ground.png"
+      },
+      "parallax": {
+        "far": 0.15,
+        "mid": 0.45,
+        "ground": 1
+      }
+    },
+    {
+      "id": "ruins-winter-noon",
+      "biome": "ruins",
+      "biomeName": "Vergessene Ruinen",
+      "season": "winter",
+      "time": "noon",
+      "file": "assets/backgrounds/ruins/winter-noon.png",
+      "width": 320,
+      "height": 180,
+      "layers": {
+        "far": "assets/backgrounds/ruins/winter-noon-far.png",
+        "mid": "assets/backgrounds/ruins/winter-noon-mid.png",
+        "ground": "assets/backgrounds/ruins/winter-noon-ground.png"
+      },
+      "parallax": {
+        "far": 0.15,
+        "mid": 0.45,
+        "ground": 1
+      }
+    },
+    {
+      "id": "ruins-winter-evening",
+      "biome": "ruins",
+      "biomeName": "Vergessene Ruinen",
+      "season": "winter",
+      "time": "evening",
+      "file": "assets/backgrounds/ruins/winter-evening.png",
+      "width": 320,
+      "height": 180,
+      "layers": {
+        "far": "assets/backgrounds/ruins/winter-evening-far.png",
+        "mid": "assets/backgrounds/ruins/winter-evening-mid.png",
+        "ground": "assets/backgrounds/ruins/winter-evening-ground.png"
+      },
+      "parallax": {
+        "far": 0.15,
+        "mid": 0.45,
+        "ground": 1
+      }
+    },
+    {
+      "id": "ruins-winter-night",
+      "biome": "ruins",
+      "biomeName": "Vergessene Ruinen",
+      "season": "winter",
+      "time": "night",
+      "file": "assets/backgrounds/ruins/winter-night.png",
+      "width": 320,
+      "height": 180,
+      "layers": {
+        "far": "assets/backgrounds/ruins/winter-night-far.png",
+        "mid": "assets/backgrounds/ruins/winter-night-mid.png",
+        "ground": "assets/backgrounds/ruins/winter-night-ground.png"
+      },
+      "parallax": {
+        "far": 0.15,
+        "mid": 0.45,
+        "ground": 1
+      }
+    },
+    {
+      "id": "frostpeak-spring-morning",
+      "biome": "frostpeak",
+      "biomeName": "Kristallgebirge",
+      "season": "spring",
+      "time": "morning",
+      "file": "assets/backgrounds/frostpeak/spring-morning.png",
+      "width": 320,
+      "height": 180,
+      "layers": {
+        "far": "assets/backgrounds/frostpeak/spring-morning-far.png",
+        "mid": "assets/backgrounds/frostpeak/spring-morning-mid.png",
+        "ground": "assets/backgrounds/frostpeak/spring-morning-ground.png"
+      },
+      "parallax": {
+        "far": 0.15,
+        "mid": 0.45,
+        "ground": 1
+      }
+    },
+    {
+      "id": "frostpeak-spring-noon",
+      "biome": "frostpeak",
+      "biomeName": "Kristallgebirge",
+      "season": "spring",
+      "time": "noon",
+      "file": "assets/backgrounds/frostpeak/spring-noon.png",
+      "width": 320,
+      "height": 180,
+      "layers": {
+        "far": "assets/backgrounds/frostpeak/spring-noon-far.png",
+        "mid": "assets/backgrounds/frostpeak/spring-noon-mid.png",
+        "ground": "assets/backgrounds/frostpeak/spring-noon-ground.png"
+      },
+      "parallax": {
+        "far": 0.15,
+        "mid": 0.45,
+        "ground": 1
+      }
+    },
+    {
+      "id": "frostpeak-spring-evening",
+      "biome": "frostpeak",
+      "biomeName": "Kristallgebirge",
+      "season": "spring",
+      "time": "evening",
+      "file": "assets/backgrounds/frostpeak/spring-evening.png",
+      "width": 320,
+      "height": 180,
+      "layers": {
+        "far": "assets/backgrounds/frostpeak/spring-evening-far.png",
+        "mid": "assets/backgrounds/frostpeak/spring-evening-mid.png",
+        "ground": "assets/backgrounds/frostpeak/spring-evening-ground.png"
+      },
+      "parallax": {
+        "far": 0.15,
+        "mid": 0.45,
+        "ground": 1
+      }
+    },
+    {
+      "id": "frostpeak-spring-night",
+      "biome": "frostpeak",
+      "biomeName": "Kristallgebirge",
+      "season": "spring",
+      "time": "night",
+      "file": "assets/backgrounds/frostpeak/spring-night.png",
+      "width": 320,
+      "height": 180,
+      "layers": {
+        "far": "assets/backgrounds/frostpeak/spring-night-far.png",
+        "mid": "assets/backgrounds/frostpeak/spring-night-mid.png",
+        "ground": "assets/backgrounds/frostpeak/spring-night-ground.png"
+      },
+      "parallax": {
+        "far": 0.15,
+        "mid": 0.45,
+        "ground": 1
+      }
+    },
+    {
+      "id": "frostpeak-summer-morning",
+      "biome": "frostpeak",
+      "biomeName": "Kristallgebirge",
+      "season": "summer",
+      "time": "morning",
+      "file": "assets/backgrounds/frostpeak/summer-morning.png",
+      "width": 320,
+      "height": 180,
+      "layers": {
+        "far": "assets/backgrounds/frostpeak/summer-morning-far.png",
+        "mid": "assets/backgrounds/frostpeak/summer-morning-mid.png",
+        "ground": "assets/backgrounds/frostpeak/summer-morning-ground.png"
+      },
+      "parallax": {
+        "far": 0.15,
+        "mid": 0.45,
+        "ground": 1
+      }
+    },
+    {
+      "id": "frostpeak-summer-noon",
+      "biome": "frostpeak",
+      "biomeName": "Kristallgebirge",
+      "season": "summer",
+      "time": "noon",
+      "file": "assets/backgrounds/frostpeak/summer-noon.png",
+      "width": 320,
+      "height": 180,
+      "layers": {
+        "far": "assets/backgrounds/frostpeak/summer-noon-far.png",
+        "mid": "assets/backgrounds/frostpeak/summer-noon-mid.png",
+        "ground": "assets/backgrounds/frostpeak/summer-noon-ground.png"
+      },
+      "parallax": {
+        "far": 0.15,
+        "mid": 0.45,
+        "ground": 1
+      }
+    },
+    {
+      "id": "frostpeak-summer-evening",
+      "biome": "frostpeak",
+      "biomeName": "Kristallgebirge",
+      "season": "summer",
+      "time": "evening",
+      "file": "assets/backgrounds/frostpeak/summer-evening.png",
+      "width": 320,
+      "height": 180,
+      "layers": {
+        "far": "assets/backgrounds/frostpeak/summer-evening-far.png",
+        "mid": "assets/backgrounds/frostpeak/summer-evening-mid.png",
+        "ground": "assets/backgrounds/frostpeak/summer-evening-ground.png"
+      },
+      "parallax": {
+        "far": 0.15,
+        "mid": 0.45,
+        "ground": 1
+      }
+    },
+    {
+      "id": "frostpeak-summer-night",
+      "biome": "frostpeak",
+      "biomeName": "Kristallgebirge",
+      "season": "summer",
+      "time": "night",
+      "file": "assets/backgrounds/frostpeak/summer-night.png",
+      "width": 320,
+      "height": 180,
+      "layers": {
+        "far": "assets/backgrounds/frostpeak/summer-night-far.png",
+        "mid": "assets/backgrounds/frostpeak/summer-night-mid.png",
+        "ground": "assets/backgrounds/frostpeak/summer-night-ground.png"
+      },
+      "parallax": {
+        "far": 0.15,
+        "mid": 0.45,
+        "ground": 1
+      }
+    },
+    {
+      "id": "frostpeak-autumn-morning",
+      "biome": "frostpeak",
+      "biomeName": "Kristallgebirge",
+      "season": "autumn",
+      "time": "morning",
+      "file": "assets/backgrounds/frostpeak/autumn-morning.png",
+      "width": 320,
+      "height": 180,
+      "layers": {
+        "far": "assets/backgrounds/frostpeak/autumn-morning-far.png",
+        "mid": "assets/backgrounds/frostpeak/autumn-morning-mid.png",
+        "ground": "assets/backgrounds/frostpeak/autumn-morning-ground.png"
+      },
+      "parallax": {
+        "far": 0.15,
+        "mid": 0.45,
+        "ground": 1
+      }
+    },
+    {
+      "id": "frostpeak-autumn-noon",
+      "biome": "frostpeak",
+      "biomeName": "Kristallgebirge",
+      "season": "autumn",
+      "time": "noon",
+      "file": "assets/backgrounds/frostpeak/autumn-noon.png",
+      "width": 320,
+      "height": 180,
+      "layers": {
+        "far": "assets/backgrounds/frostpeak/autumn-noon-far.png",
+        "mid": "assets/backgrounds/frostpeak/autumn-noon-mid.png",
+        "ground": "assets/backgrounds/frostpeak/autumn-noon-ground.png"
+      },
+      "parallax": {
+        "far": 0.15,
+        "mid": 0.45,
+        "ground": 1
+      }
+    },
+    {
+      "id": "frostpeak-autumn-evening",
+      "biome": "frostpeak",
+      "biomeName": "Kristallgebirge",
+      "season": "autumn",
+      "time": "evening",
+      "file": "assets/backgrounds/frostpeak/autumn-evening.png",
+      "width": 320,
+      "height": 180,
+      "layers": {
+        "far": "assets/backgrounds/frostpeak/autumn-evening-far.png",
+        "mid": "assets/backgrounds/frostpeak/autumn-evening-mid.png",
+        "ground": "assets/backgrounds/frostpeak/autumn-evening-ground.png"
+      },
+      "parallax": {
+        "far": 0.15,
+        "mid": 0.45,
+        "ground": 1
+      }
+    },
+    {
+      "id": "frostpeak-autumn-night",
+      "biome": "frostpeak",
+      "biomeName": "Kristallgebirge",
+      "season": "autumn",
+      "time": "night",
+      "file": "assets/backgrounds/frostpeak/autumn-night.png",
+      "width": 320,
+      "height": 180,
+      "layers": {
+        "far": "assets/backgrounds/frostpeak/autumn-night-far.png",
+        "mid": "assets/backgrounds/frostpeak/autumn-night-mid.png",
+        "ground": "assets/backgrounds/frostpeak/autumn-night-ground.png"
+      },
+      "parallax": {
+        "far": 0.15,
+        "mid": 0.45,
+        "ground": 1
+      }
+    },
+    {
+      "id": "frostpeak-winter-morning",
+      "biome": "frostpeak",
+      "biomeName": "Kristallgebirge",
+      "season": "winter",
+      "time": "morning",
+      "file": "assets/backgrounds/frostpeak/winter-morning.png",
+      "width": 320,
+      "height": 180,
+      "layers": {
+        "far": "assets/backgrounds/frostpeak/winter-morning-far.png",
+        "mid": "assets/backgrounds/frostpeak/winter-morning-mid.png",
+        "ground": "assets/backgrounds/frostpeak/winter-morning-ground.png"
+      },
+      "parallax": {
+        "far": 0.15,
+        "mid": 0.45,
+        "ground": 1
+      }
+    },
+    {
+      "id": "frostpeak-winter-noon",
+      "biome": "frostpeak",
+      "biomeName": "Kristallgebirge",
+      "season": "winter",
+      "time": "noon",
+      "file": "assets/backgrounds/frostpeak/winter-noon.png",
+      "width": 320,
+      "height": 180,
+      "layers": {
+        "far": "assets/backgrounds/frostpeak/winter-noon-far.png",
+        "mid": "assets/backgrounds/frostpeak/winter-noon-mid.png",
+        "ground": "assets/backgrounds/frostpeak/winter-noon-ground.png"
+      },
+      "parallax": {
+        "far": 0.15,
+        "mid": 0.45,
+        "ground": 1
+      }
+    },
+    {
+      "id": "frostpeak-winter-evening",
+      "biome": "frostpeak",
+      "biomeName": "Kristallgebirge",
+      "season": "winter",
+      "time": "evening",
+      "file": "assets/backgrounds/frostpeak/winter-evening.png",
+      "width": 320,
+      "height": 180,
+      "layers": {
+        "far": "assets/backgrounds/frostpeak/winter-evening-far.png",
+        "mid": "assets/backgrounds/frostpeak/winter-evening-mid.png",
+        "ground": "assets/backgrounds/frostpeak/winter-evening-ground.png"
+      },
+      "parallax": {
+        "far": 0.15,
+        "mid": 0.45,
+        "ground": 1
+      }
+    },
+    {
+      "id": "frostpeak-winter-night",
+      "biome": "frostpeak",
+      "biomeName": "Kristallgebirge",
+      "season": "winter",
+      "time": "night",
+      "file": "assets/backgrounds/frostpeak/winter-night.png",
+      "width": 320,
+      "height": 180,
+      "layers": {
+        "far": "assets/backgrounds/frostpeak/winter-night-far.png",
+        "mid": "assets/backgrounds/frostpeak/winter-night-mid.png",
+        "ground": "assets/backgrounds/frostpeak/winter-night-ground.png"
+      },
+      "parallax": {
+        "far": 0.15,
+        "mid": 0.45,
+        "ground": 1
+      }
+    },
+    {
+      "id": "emberfoundry-spring-morning",
+      "biome": "emberfoundry",
+      "biomeName": "Unterirdische Schmiede",
+      "season": "spring",
+      "time": "morning",
+      "file": "assets/backgrounds/emberfoundry/spring-morning.png",
+      "width": 320,
+      "height": 180,
+      "layers": {
+        "far": "assets/backgrounds/emberfoundry/spring-morning-far.png",
+        "mid": "assets/backgrounds/emberfoundry/spring-morning-mid.png",
+        "ground": "assets/backgrounds/emberfoundry/spring-morning-ground.png"
+      },
+      "parallax": {
+        "far": 0.15,
+        "mid": 0.45,
+        "ground": 1
+      }
+    },
+    {
+      "id": "emberfoundry-spring-noon",
+      "biome": "emberfoundry",
+      "biomeName": "Unterirdische Schmiede",
+      "season": "spring",
+      "time": "noon",
+      "file": "assets/backgrounds/emberfoundry/spring-noon.png",
+      "width": 320,
+      "height": 180,
+      "layers": {
+        "far": "assets/backgrounds/emberfoundry/spring-noon-far.png",
+        "mid": "assets/backgrounds/emberfoundry/spring-noon-mid.png",
+        "ground": "assets/backgrounds/emberfoundry/spring-noon-ground.png"
+      },
+      "parallax": {
+        "far": 0.15,
+        "mid": 0.45,
+        "ground": 1
+      }
+    },
+    {
+      "id": "emberfoundry-spring-evening",
+      "biome": "emberfoundry",
+      "biomeName": "Unterirdische Schmiede",
+      "season": "spring",
+      "time": "evening",
+      "file": "assets/backgrounds/emberfoundry/spring-evening.png",
+      "width": 320,
+      "height": 180,
+      "layers": {
+        "far": "assets/backgrounds/emberfoundry/spring-evening-far.png",
+        "mid": "assets/backgrounds/emberfoundry/spring-evening-mid.png",
+        "ground": "assets/backgrounds/emberfoundry/spring-evening-ground.png"
+      },
+      "parallax": {
+        "far": 0.15,
+        "mid": 0.45,
+        "ground": 1
+      }
+    },
+    {
+      "id": "emberfoundry-spring-night",
+      "biome": "emberfoundry",
+      "biomeName": "Unterirdische Schmiede",
+      "season": "spring",
+      "time": "night",
+      "file": "assets/backgrounds/emberfoundry/spring-night.png",
+      "width": 320,
+      "height": 180,
+      "layers": {
+        "far": "assets/backgrounds/emberfoundry/spring-night-far.png",
+        "mid": "assets/backgrounds/emberfoundry/spring-night-mid.png",
+        "ground": "assets/backgrounds/emberfoundry/spring-night-ground.png"
+      },
+      "parallax": {
+        "far": 0.15,
+        "mid": 0.45,
+        "ground": 1
+      }
+    },
+    {
+      "id": "emberfoundry-summer-morning",
+      "biome": "emberfoundry",
+      "biomeName": "Unterirdische Schmiede",
+      "season": "summer",
+      "time": "morning",
+      "file": "assets/backgrounds/emberfoundry/summer-morning.png",
+      "width": 320,
+      "height": 180,
+      "layers": {
+        "far": "assets/backgrounds/emberfoundry/summer-morning-far.png",
+        "mid": "assets/backgrounds/emberfoundry/summer-morning-mid.png",
+        "ground": "assets/backgrounds/emberfoundry/summer-morning-ground.png"
+      },
+      "parallax": {
+        "far": 0.15,
+        "mid": 0.45,
+        "ground": 1
+      }
+    },
+    {
+      "id": "emberfoundry-summer-noon",
+      "biome": "emberfoundry",
+      "biomeName": "Unterirdische Schmiede",
+      "season": "summer",
+      "time": "noon",
+      "file": "assets/backgrounds/emberfoundry/summer-noon.png",
+      "width": 320,
+      "height": 180,
+      "layers": {
+        "far": "assets/backgrounds/emberfoundry/summer-noon-far.png",
+        "mid": "assets/backgrounds/emberfoundry/summer-noon-mid.png",
+        "ground": "assets/backgrounds/emberfoundry/summer-noon-ground.png"
+      },
+      "parallax": {
+        "far": 0.15,
+        "mid": 0.45,
+        "ground": 1
+      }
+    },
+    {
+      "id": "emberfoundry-summer-evening",
+      "biome": "emberfoundry",
+      "biomeName": "Unterirdische Schmiede",
+      "season": "summer",
+      "time": "evening",
+      "file": "assets/backgrounds/emberfoundry/summer-evening.png",
+      "width": 320,
+      "height": 180,
+      "layers": {
+        "far": "assets/backgrounds/emberfoundry/summer-evening-far.png",
+        "mid": "assets/backgrounds/emberfoundry/summer-evening-mid.png",
+        "ground": "assets/backgrounds/emberfoundry/summer-evening-ground.png"
+      },
+      "parallax": {
+        "far": 0.15,
+        "mid": 0.45,
+        "ground": 1
+      }
+    },
+    {
+      "id": "emberfoundry-summer-night",
+      "biome": "emberfoundry",
+      "biomeName": "Unterirdische Schmiede",
+      "season": "summer",
+      "time": "night",
+      "file": "assets/backgrounds/emberfoundry/summer-night.png",
+      "width": 320,
+      "height": 180,
+      "layers": {
+        "far": "assets/backgrounds/emberfoundry/summer-night-far.png",
+        "mid": "assets/backgrounds/emberfoundry/summer-night-mid.png",
+        "ground": "assets/backgrounds/emberfoundry/summer-night-ground.png"
+      },
+      "parallax": {
+        "far": 0.15,
+        "mid": 0.45,
+        "ground": 1
+      }
+    },
+    {
+      "id": "emberfoundry-autumn-morning",
+      "biome": "emberfoundry",
+      "biomeName": "Unterirdische Schmiede",
+      "season": "autumn",
+      "time": "morning",
+      "file": "assets/backgrounds/emberfoundry/autumn-morning.png",
+      "width": 320,
+      "height": 180,
+      "layers": {
+        "far": "assets/backgrounds/emberfoundry/autumn-morning-far.png",
+        "mid": "assets/backgrounds/emberfoundry/autumn-morning-mid.png",
+        "ground": "assets/backgrounds/emberfoundry/autumn-morning-ground.png"
+      },
+      "parallax": {
+        "far": 0.15,
+        "mid": 0.45,
+        "ground": 1
+      }
+    },
+    {
+      "id": "emberfoundry-autumn-noon",
+      "biome": "emberfoundry",
+      "biomeName": "Unterirdische Schmiede",
+      "season": "autumn",
+      "time": "noon",
+      "file": "assets/backgrounds/emberfoundry/autumn-noon.png",
+      "width": 320,
+      "height": 180,
+      "layers": {
+        "far": "assets/backgrounds/emberfoundry/autumn-noon-far.png",
+        "mid": "assets/backgrounds/emberfoundry/autumn-noon-mid.png",
+        "ground": "assets/backgrounds/emberfoundry/autumn-noon-ground.png"
+      },
+      "parallax": {
+        "far": 0.15,
+        "mid": 0.45,
+        "ground": 1
+      }
+    },
+    {
+      "id": "emberfoundry-autumn-evening",
+      "biome": "emberfoundry",
+      "biomeName": "Unterirdische Schmiede",
+      "season": "autumn",
+      "time": "evening",
+      "file": "assets/backgrounds/emberfoundry/autumn-evening.png",
+      "width": 320,
+      "height": 180,
+      "layers": {
+        "far": "assets/backgrounds/emberfoundry/autumn-evening-far.png",
+        "mid": "assets/backgrounds/emberfoundry/autumn-evening-mid.png",
+        "ground": "assets/backgrounds/emberfoundry/autumn-evening-ground.png"
+      },
+      "parallax": {
+        "far": 0.15,
+        "mid": 0.45,
+        "ground": 1
+      }
+    },
+    {
+      "id": "emberfoundry-autumn-night",
+      "biome": "emberfoundry",
+      "biomeName": "Unterirdische Schmiede",
+      "season": "autumn",
+      "time": "night",
+      "file": "assets/backgrounds/emberfoundry/autumn-night.png",
+      "width": 320,
+      "height": 180,
+      "layers": {
+        "far": "assets/backgrounds/emberfoundry/autumn-night-far.png",
+        "mid": "assets/backgrounds/emberfoundry/autumn-night-mid.png",
+        "ground": "assets/backgrounds/emberfoundry/autumn-night-ground.png"
+      },
+      "parallax": {
+        "far": 0.15,
+        "mid": 0.45,
+        "ground": 1
+      }
+    },
+    {
+      "id": "emberfoundry-winter-morning",
+      "biome": "emberfoundry",
+      "biomeName": "Unterirdische Schmiede",
+      "season": "winter",
+      "time": "morning",
+      "file": "assets/backgrounds/emberfoundry/winter-morning.png",
+      "width": 320,
+      "height": 180,
+      "layers": {
+        "far": "assets/backgrounds/emberfoundry/winter-morning-far.png",
+        "mid": "assets/backgrounds/emberfoundry/winter-morning-mid.png",
+        "ground": "assets/backgrounds/emberfoundry/winter-morning-ground.png"
+      },
+      "parallax": {
+        "far": 0.15,
+        "mid": 0.45,
+        "ground": 1
+      }
+    },
+    {
+      "id": "emberfoundry-winter-noon",
+      "biome": "emberfoundry",
+      "biomeName": "Unterirdische Schmiede",
+      "season": "winter",
+      "time": "noon",
+      "file": "assets/backgrounds/emberfoundry/winter-noon.png",
+      "width": 320,
+      "height": 180,
+      "layers": {
+        "far": "assets/backgrounds/emberfoundry/winter-noon-far.png",
+        "mid": "assets/backgrounds/emberfoundry/winter-noon-mid.png",
+        "ground": "assets/backgrounds/emberfoundry/winter-noon-ground.png"
+      },
+      "parallax": {
+        "far": 0.15,
+        "mid": 0.45,
+        "ground": 1
+      }
+    },
+    {
+      "id": "emberfoundry-winter-evening",
+      "biome": "emberfoundry",
+      "biomeName": "Unterirdische Schmiede",
+      "season": "winter",
+      "time": "evening",
+      "file": "assets/backgrounds/emberfoundry/winter-evening.png",
+      "width": 320,
+      "height": 180,
+      "layers": {
+        "far": "assets/backgrounds/emberfoundry/winter-evening-far.png",
+        "mid": "assets/backgrounds/emberfoundry/winter-evening-mid.png",
+        "ground": "assets/backgrounds/emberfoundry/winter-evening-ground.png"
+      },
+      "parallax": {
+        "far": 0.15,
+        "mid": 0.45,
+        "ground": 1
+      }
+    },
+    {
+      "id": "emberfoundry-winter-night",
+      "biome": "emberfoundry",
+      "biomeName": "Unterirdische Schmiede",
+      "season": "winter",
+      "time": "night",
+      "file": "assets/backgrounds/emberfoundry/winter-night.png",
+      "width": 320,
+      "height": 180,
+      "layers": {
+        "far": "assets/backgrounds/emberfoundry/winter-night-far.png",
+        "mid": "assets/backgrounds/emberfoundry/winter-night-mid.png",
+        "ground": "assets/backgrounds/emberfoundry/winter-night-ground.png"
+      },
+      "parallax": {
+        "far": 0.15,
+        "mid": 0.45,
+        "ground": 1
+      }
+    },
+    {
+      "id": "moonarchive-spring-morning",
+      "biome": "moonarchive",
+      "biomeName": "Astrale Inseln",
+      "season": "spring",
+      "time": "morning",
+      "file": "assets/backgrounds/moonarchive/spring-morning.png",
+      "width": 320,
+      "height": 180,
+      "layers": {
+        "far": "assets/backgrounds/moonarchive/spring-morning-far.png",
+        "mid": "assets/backgrounds/moonarchive/spring-morning-mid.png",
+        "ground": "assets/backgrounds/moonarchive/spring-morning-ground.png"
+      },
+      "parallax": {
+        "far": 0.15,
+        "mid": 0.45,
+        "ground": 1
+      }
+    },
+    {
+      "id": "moonarchive-spring-noon",
+      "biome": "moonarchive",
+      "biomeName": "Astrale Inseln",
+      "season": "spring",
+      "time": "noon",
+      "file": "assets/backgrounds/moonarchive/spring-noon.png",
+      "width": 320,
+      "height": 180,
+      "layers": {
+        "far": "assets/backgrounds/moonarchive/spring-noon-far.png",
+        "mid": "assets/backgrounds/moonarchive/spring-noon-mid.png",
+        "ground": "assets/backgrounds/moonarchive/spring-noon-ground.png"
+      },
+      "parallax": {
+        "far": 0.15,
+        "mid": 0.45,
+        "ground": 1
+      }
+    },
+    {
+      "id": "moonarchive-spring-evening",
+      "biome": "moonarchive",
+      "biomeName": "Astrale Inseln",
+      "season": "spring",
+      "time": "evening",
+      "file": "assets/backgrounds/moonarchive/spring-evening.png",
+      "width": 320,
+      "height": 180,
+      "layers": {
+        "far": "assets/backgrounds/moonarchive/spring-evening-far.png",
+        "mid": "assets/backgrounds/moonarchive/spring-evening-mid.png",
+        "ground": "assets/backgrounds/moonarchive/spring-evening-ground.png"
+      },
+      "parallax": {
+        "far": 0.15,
+        "mid": 0.45,
+        "ground": 1
+      }
+    },
+    {
+      "id": "moonarchive-spring-night",
+      "biome": "moonarchive",
+      "biomeName": "Astrale Inseln",
+      "season": "spring",
+      "time": "night",
+      "file": "assets/backgrounds/moonarchive/spring-night.png",
+      "width": 320,
+      "height": 180,
+      "layers": {
+        "far": "assets/backgrounds/moonarchive/spring-night-far.png",
+        "mid": "assets/backgrounds/moonarchive/spring-night-mid.png",
+        "ground": "assets/backgrounds/moonarchive/spring-night-ground.png"
+      },
+      "parallax": {
+        "far": 0.15,
+        "mid": 0.45,
+        "ground": 1
+      }
+    },
+    {
+      "id": "moonarchive-summer-morning",
+      "biome": "moonarchive",
+      "biomeName": "Astrale Inseln",
+      "season": "summer",
+      "time": "morning",
+      "file": "assets/backgrounds/moonarchive/summer-morning.png",
+      "width": 320,
+      "height": 180,
+      "layers": {
+        "far": "assets/backgrounds/moonarchive/summer-morning-far.png",
+        "mid": "assets/backgrounds/moonarchive/summer-morning-mid.png",
+        "ground": "assets/backgrounds/moonarchive/summer-morning-ground.png"
+      },
+      "parallax": {
+        "far": 0.15,
+        "mid": 0.45,
+        "ground": 1
+      }
+    },
+    {
+      "id": "moonarchive-summer-noon",
+      "biome": "moonarchive",
+      "biomeName": "Astrale Inseln",
+      "season": "summer",
+      "time": "noon",
+      "file": "assets/backgrounds/moonarchive/summer-noon.png",
+      "width": 320,
+      "height": 180,
+      "layers": {
+        "far": "assets/backgrounds/moonarchive/summer-noon-far.png",
+        "mid": "assets/backgrounds/moonarchive/summer-noon-mid.png",
+        "ground": "assets/backgrounds/moonarchive/summer-noon-ground.png"
+      },
+      "parallax": {
+        "far": 0.15,
+        "mid": 0.45,
+        "ground": 1
+      }
+    },
+    {
+      "id": "moonarchive-summer-evening",
+      "biome": "moonarchive",
+      "biomeName": "Astrale Inseln",
+      "season": "summer",
+      "time": "evening",
+      "file": "assets/backgrounds/moonarchive/summer-evening.png",
+      "width": 320,
+      "height": 180,
+      "layers": {
+        "far": "assets/backgrounds/moonarchive/summer-evening-far.png",
+        "mid": "assets/backgrounds/moonarchive/summer-evening-mid.png",
+        "ground": "assets/backgrounds/moonarchive/summer-evening-ground.png"
+      },
+      "parallax": {
+        "far": 0.15,
+        "mid": 0.45,
+        "ground": 1
+      }
+    },
+    {
+      "id": "moonarchive-summer-night",
+      "biome": "moonarchive",
+      "biomeName": "Astrale Inseln",
+      "season": "summer",
+      "time": "night",
+      "file": "assets/backgrounds/moonarchive/summer-night.png",
+      "width": 320,
+      "height": 180,
+      "layers": {
+        "far": "assets/backgrounds/moonarchive/summer-night-far.png",
+        "mid": "assets/backgrounds/moonarchive/summer-night-mid.png",
+        "ground": "assets/backgrounds/moonarchive/summer-night-ground.png"
+      },
+      "parallax": {
+        "far": 0.15,
+        "mid": 0.45,
+        "ground": 1
+      }
+    },
+    {
+      "id": "moonarchive-autumn-morning",
+      "biome": "moonarchive",
+      "biomeName": "Astrale Inseln",
+      "season": "autumn",
+      "time": "morning",
+      "file": "assets/backgrounds/moonarchive/autumn-morning.png",
+      "width": 320,
+      "height": 180,
+      "layers": {
+        "far": "assets/backgrounds/moonarchive/autumn-morning-far.png",
+        "mid": "assets/backgrounds/moonarchive/autumn-morning-mid.png",
+        "ground": "assets/backgrounds/moonarchive/autumn-morning-ground.png"
+      },
+      "parallax": {
+        "far": 0.15,
+        "mid": 0.45,
+        "ground": 1
+      }
+    },
+    {
+      "id": "moonarchive-autumn-noon",
+      "biome": "moonarchive",
+      "biomeName": "Astrale Inseln",
+      "season": "autumn",
+      "time": "noon",
+      "file": "assets/backgrounds/moonarchive/autumn-noon.png",
+      "width": 320,
+      "height": 180,
+      "layers": {
+        "far": "assets/backgrounds/moonarchive/autumn-noon-far.png",
+        "mid": "assets/backgrounds/moonarchive/autumn-noon-mid.png",
+        "ground": "assets/backgrounds/moonarchive/autumn-noon-ground.png"
+      },
+      "parallax": {
+        "far": 0.15,
+        "mid": 0.45,
+        "ground": 1
+      }
+    },
+    {
+      "id": "moonarchive-autumn-evening",
+      "biome": "moonarchive",
+      "biomeName": "Astrale Inseln",
+      "season": "autumn",
+      "time": "evening",
+      "file": "assets/backgrounds/moonarchive/autumn-evening.png",
+      "width": 320,
+      "height": 180,
+      "layers": {
+        "far": "assets/backgrounds/moonarchive/autumn-evening-far.png",
+        "mid": "assets/backgrounds/moonarchive/autumn-evening-mid.png",
+        "ground": "assets/backgrounds/moonarchive/autumn-evening-ground.png"
+      },
+      "parallax": {
+        "far": 0.15,
+        "mid": 0.45,
+        "ground": 1
+      }
+    },
+    {
+      "id": "moonarchive-autumn-night",
+      "biome": "moonarchive",
+      "biomeName": "Astrale Inseln",
+      "season": "autumn",
+      "time": "night",
+      "file": "assets/backgrounds/moonarchive/autumn-night.png",
+      "width": 320,
+      "height": 180,
+      "layers": {
+        "far": "assets/backgrounds/moonarchive/autumn-night-far.png",
+        "mid": "assets/backgrounds/moonarchive/autumn-night-mid.png",
+        "ground": "assets/backgrounds/moonarchive/autumn-night-ground.png"
+      },
+      "parallax": {
+        "far": 0.15,
+        "mid": 0.45,
+        "ground": 1
+      }
+    },
+    {
+      "id": "moonarchive-winter-morning",
+      "biome": "moonarchive",
+      "biomeName": "Astrale Inseln",
+      "season": "winter",
+      "time": "morning",
+      "file": "assets/backgrounds/moonarchive/winter-morning.png",
+      "width": 320,
+      "height": 180,
+      "layers": {
+        "far": "assets/backgrounds/moonarchive/winter-morning-far.png",
+        "mid": "assets/backgrounds/moonarchive/winter-morning-mid.png",
+        "ground": "assets/backgrounds/moonarchive/winter-morning-ground.png"
+      },
+      "parallax": {
+        "far": 0.15,
+        "mid": 0.45,
+        "ground": 1
+      }
+    },
+    {
+      "id": "moonarchive-winter-noon",
+      "biome": "moonarchive",
+      "biomeName": "Astrale Inseln",
+      "season": "winter",
+      "time": "noon",
+      "file": "assets/backgrounds/moonarchive/winter-noon.png",
+      "width": 320,
+      "height": 180,
+      "layers": {
+        "far": "assets/backgrounds/moonarchive/winter-noon-far.png",
+        "mid": "assets/backgrounds/moonarchive/winter-noon-mid.png",
+        "ground": "assets/backgrounds/moonarchive/winter-noon-ground.png"
+      },
+      "parallax": {
+        "far": 0.15,
+        "mid": 0.45,
+        "ground": 1
+      }
+    },
+    {
+      "id": "moonarchive-winter-evening",
+      "biome": "moonarchive",
+      "biomeName": "Astrale Inseln",
+      "season": "winter",
+      "time": "evening",
+      "file": "assets/backgrounds/moonarchive/winter-evening.png",
+      "width": 320,
+      "height": 180,
+      "layers": {
+        "far": "assets/backgrounds/moonarchive/winter-evening-far.png",
+        "mid": "assets/backgrounds/moonarchive/winter-evening-mid.png",
+        "ground": "assets/backgrounds/moonarchive/winter-evening-ground.png"
+      },
+      "parallax": {
+        "far": 0.15,
+        "mid": 0.45,
+        "ground": 1
+      }
+    },
+    {
+      "id": "moonarchive-winter-night",
+      "biome": "moonarchive",
+      "biomeName": "Astrale Inseln",
+      "season": "winter",
+      "time": "night",
+      "file": "assets/backgrounds/moonarchive/winter-night.png",
+      "width": 320,
+      "height": 180,
+      "layers": {
+        "far": "assets/backgrounds/moonarchive/winter-night-far.png",
+        "mid": "assets/backgrounds/moonarchive/winter-night-mid.png",
+        "ground": "assets/backgrounds/moonarchive/winter-night-ground.png"
+      },
+      "parallax": {
+        "far": 0.15,
+        "mid": 0.45,
+        "ground": 1
+      }
+    }
+  ]
 }

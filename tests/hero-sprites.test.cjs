@@ -12,6 +12,7 @@ const bossesManifest = JSON.parse(fs.readFileSync(path.join(root, 'assets', 'bos
 const weaponEffectsManifest = JSON.parse(fs.readFileSync(path.join(root, 'assets', 'effects', 'weapons', 'weapon-effects-manifest.json'), 'utf8'));
 const homeIdleManifest = JSON.parse(fs.readFileSync(path.join(root, 'assets', 'hero', 'home-idle', 'home-idle-manifest.json'), 'utf8'));
 const obstaclesManifest = JSON.parse(fs.readFileSync(path.join(root, 'assets', 'obstacles', 'obstacles-manifest.json'), 'utf8'));
+const backgroundsManifest = JSON.parse(fs.readFileSync(path.join(root, 'assets', 'backgrounds', 'backgrounds-manifest.json'), 'utf8'));
 
 function spriteEnv() {
   const context = {};
@@ -1067,4 +1068,141 @@ test('Mein Hero renders equipped weapon (sword, bow, axe, boomerang, staff) and 
   assert.equal(mounted.weaponType, 'bow');
   assert.equal(mounted.shieldId, 'shield-iron');
   assert.equal(mounted.hasShield, true);
+});
+
+test('parallax backgrounds, seasons/times and new biomes (verdant-vale, ember-spire) work across Quiz, Mein Hero and World Map', () => {
+  const swText = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
+  const assetsList = JSON.parse(swText.match(/const ASSETS=(\[[\s\S]*?\]);/)[1]);
+  assert.ok(assetsList.includes('./assets/backgrounds/backgrounds-manifest.json'), 'backgrounds-manifest.json ist in sw.js gecacht');
+  const buildScript = fs.readFileSync(path.join(root, 'scripts', 'build_public_site.py'), 'utf8');
+  assert.match(buildScript, /"backgrounds-manifest\.json"/, 'backgrounds-manifest.json ist in build_public_site.py freigegeben');
+
+  const { context, sprites, renderer } = spriteEnv();
+  vm.runInContext(fs.readFileSync(path.join(root, 'game', 'world-map.js'), 'utf8'), context);
+  vm.runInContext(fs.readFileSync(path.join(root, 'game', 'hero-home.js'), 'utf8'), context);
+  vm.runInContext(fs.readFileSync(path.join(root, 'game', 'learning-world.js'), 'utf8'), context);
+  sprites.loadData(manifest, catalog, bossesManifest, weaponEffectsManifest, homeIdleManifest, obstaclesManifest, backgroundsManifest);
+  assert.equal(sprites.state().hasBackgroundsManifest, true);
+
+  // 1. All 6 worlds registered in AxiomPixelAssets.worlds with palettes & labels
+  const expectedWorlds = ['ruins', 'frostpeak', 'moonarchive', 'emberfoundry', 'verdant-vale', 'ember-spire'];
+  for (const w of expectedWorlds) {
+    const def = context.AxiomPixelAssets.worlds[w];
+    assert.ok(def, `Biom ${w} ist in AxiomPixelAssets.worlds registriert`);
+    assert.ok(def.sky && def.ground && def.accent && def.label, `Biom ${w} besitzt vollständige Palette und Label`);
+    assert.ok(context.AxiomHeroHome.WORLD_LABELS[w], `Biom ${w} besitzt Hero-Home-Label`);
+    assert.ok(context.AxiomLearningWorld.WORLD_ENVIRONMENTS[w], `Biom ${w} besitzt Learning-World-Umgebung`);
+  }
+  assert.equal(context.AxiomHeroHome.WORLD_LABELS['verdant-vale'], 'Smaragdtal');
+  assert.equal(context.AxiomHeroHome.WORLD_LABELS['ember-spire'], 'Glutturm');
+
+  // 2. Season & time-of-day mapping covers all 4 seasons x 4 times
+  assert.equal(sprites.seasonForDate(new Date(2026, 3, 15)), 'spring');
+  assert.equal(sprites.seasonForDate(new Date(2026, 6, 15)), 'summer');
+  assert.equal(sprites.seasonForDate(new Date(2026, 9, 15)), 'autumn');
+  assert.equal(sprites.seasonForDate(new Date(2026, 0, 15)), 'winter');
+  assert.equal(sprites.timeOfDayForDate(new Date(2026, 3, 15, 8, 0)), 'morning');
+  assert.equal(sprites.timeOfDayForDate(new Date(2026, 3, 15, 13, 0)), 'noon');
+  assert.equal(sprites.timeOfDayForDate(new Date(2026, 3, 15, 18, 30)), 'evening');
+  assert.equal(sprites.timeOfDayForDate(new Date(2026, 3, 15, 23, 0)), 'night');
+
+  // 3. Every seasonal world (4x4x4 = 64 scenes x 3 layers) and both static biomes resolve to existing & SW-cached PNGs
+  for (const w of ['ruins', 'frostpeak', 'emberfoundry', 'moonarchive']) {
+    for (const season of ['spring', 'summer', 'autumn', 'winter']) {
+      for (const timeOfDay of ['morning', 'noon', 'evening', 'night']) {
+        const layers = sprites.resolveBackgroundLayers(w, { season, timeOfDay });
+        assert.ok(layers, `Parallax-Layer für ${w}/${season}/${timeOfDay} auflösbar`);
+        for (const k of ['far', 'mid', 'ground']) {
+          assert.ok(assetsList.includes(layers[k]), `Layer in sw.js gecacht: ${layers[k]}`);
+          assert.ok(fs.existsSync(path.join(root, layers[k].replace(/^\.\//, ''))), `Layer existiert: ${layers[k]}`);
+        }
+      }
+    }
+  }
+  for (const w of ['verdant-vale', 'ember-spire']) {
+    const layers = sprites.resolveBackgroundLayers(w);
+    assert.ok(layers, `Statische Parallax-Layer für ${w} auflösbar`);
+    for (const k of ['far', 'mid', 'ground']) {
+      assert.ok(assetsList.includes(layers[k]), `Statischer Layer in sw.js gecacht: ${layers[k]}`);
+      assert.ok(fs.existsSync(path.join(root, layers[k].replace(/^\.\//, ''))), `Statischer Layer existiert: ${layers[k]}`);
+    }
+  }
+
+  // 4. World Map preserves chapters 1-4 and assigns verdant-vale & ember-spire to chapters 5-6
+  const sampleQs = [1, 2, 3, 4, 5, 6].map(n => ({ id: `q-${n}`, concept: `c-${n}`, chapter: `${n}.1 Abschnitt ${n}`, source: 'Algebra' }));
+  const sampleCourses = [{
+    label: 'Algebra',
+    tree: [1, 2, 3, 4, 5, 6].map(n => ({
+      key: `${n}`, path: `${n}`, label: `Kapitel ${n}`,
+      children: [{ key: `${n}.1`, path: `${n}.1`, label: `${n}.1 Abschnitt ${n}`, chapters: [`${n}.1 Abschnitt ${n}`], children: [] }]
+    }))
+  }];
+  const worldCourses = context.AxiomWorldMap.build(sampleCourses, sampleQs, {}, Date.now());
+  const regionWorlds = worldCourses[0].regions.map(r => r.world);
+  assert.deepEqual(regionWorlds, ['ruins', 'frostpeak', 'emberfoundry', 'moonarchive', 'verdant-vale', 'ember-spire']);
+  assert.equal(
+    context.AxiomHeroHome.heroBackdropWorld({ rpg: { map: { course: worldCourses[0].id, region: worldCourses[0].regions[4].id } } }, worldCourses),
+    'verdant-vale'
+  );
+  assert.equal(
+    context.AxiomHeroHome.heroBackdropWorld({ rpg: { map: { course: worldCourses[0].id, region: worldCourses[0].regions[5].id } } }, worldCourses),
+    'ember-spire'
+  );
+
+  // 5. Canvas rendering draws 3 seamless parallax layers in Quiz, Mein Hero and World Map, scrolling when walking and static when animate:false
+  const drawn = [];
+  const ctx = {
+    clearRect() {}, fillRect() {},
+    drawImage(img, a1, a2, a3, a4, a5) {
+      drawn.push({ src: img.src, dx: a5 !== undefined ? a5 : a1 });
+    },
+    save() {}, restore() {}, translate() {}, scale() {},
+    globalAlpha: 1, fillStyle: '', imageSmoothingEnabled: true
+  };
+  const canvas = { width: 320, height: 180, style: {}, getContext: () => ctx, hasAttribute: () => true, setAttribute() {} };
+  context.Image = class ReadyParallaxImage {
+    set src(value) { this._src = value; this.complete = true; this.naturalWidth = 320; this.onload?.(); }
+    get src() { return this._src; }
+  };
+  try {
+    // Quiz scene with verdant-vale walking -> scrolls far, mid, ground seamlessly
+    drawn.length = 0;
+    renderer.draw(canvas, {
+      scene: 'quiz', world: 'verdant-vale', level: 5, stage: 1,
+      quizAnim: { id: 'from-idle', startedAt: 100 }, now: 1800, animate: true
+    }, 1800);
+    const groundT1 = drawn.filter(d => d.src.endsWith('/assets/backgrounds/verdant-vale/ground.png'));
+    assert.ok(drawn.some(d => d.src.endsWith('/assets/backgrounds/verdant-vale/far.png')), 'Quiz zeichnet verdant-vale far-Layer');
+    assert.ok(drawn.some(d => d.src.endsWith('/assets/backgrounds/verdant-vale/mid.png')), 'Quiz zeichnet verdant-vale mid-Layer');
+    assert.ok(groundT1.length >= 2, 'Quiz zeichnet nahtlosen zweigeteilten ground-Layer');
+
+    drawn.length = 0;
+    renderer.draw(canvas, {
+      scene: 'quiz', world: 'verdant-vale', level: 5, stage: 1,
+      quizAnim: { id: 'from-idle', startedAt: 100 }, now: 2600, animate: true
+    }, 2600);
+    const groundT2 = drawn.filter(d => d.src.endsWith('/assets/backgrounds/verdant-vale/ground.png'));
+    assert.notEqual(groundT1[0].dx, groundT2[0].dx, 'ground-Layer scrollt beim Laufen im Quiz sichtbar weiter');
+
+    // Reduced motion keeps offset at 0
+    drawn.length = 0;
+    renderer.draw(canvas, {
+      scene: 'quiz', world: 'ember-spire', level: 5, stage: 1,
+      quizAnim: { id: 'from-idle', startedAt: 100 }, now: 2600, animate: false
+    }, 2600);
+    const staticGround = drawn.filter(d => d.src.endsWith('/assets/backgrounds/ember-spire/ground.png'));
+    assert.ok(staticGround.length >= 1 && staticGround[0].dx === 0, 'animate:false hält Parallax-Layer ruhig auf Offset 0');
+
+    // Mein Hero & World Map draw parallax layers for both seasonal and new biomes
+    drawn.length = 0;
+    renderer.draw(canvas, { scene: 'hero', world: 'ember-spire', level: 7, stage: 1, animate: true }, 400);
+    assert.ok(drawn.some(d => d.src.endsWith('/assets/backgrounds/ember-spire/far.png')), 'Mein Hero zeichnet ember-spire Parallax-Hintergrund');
+    assert.ok(drawn.some(d => d.src.endsWith('/assets/backgrounds/ember-spire/ground.png')), 'Mein Hero zeichnet ember-spire Boden-Layer');
+
+    drawn.length = 0;
+    renderer.draw(canvas, { scene: 'map', world: 'verdant-vale', level: 7, stage: 1, locations: worldCourses[0].regions[4].locations, animate: true }, 400);
+    assert.ok(drawn.some(d => d.src.endsWith('/assets/backgrounds/verdant-vale/far.png')), 'Weltkarte zeichnet verdant-vale Parallax-Hintergrund');
+  } finally {
+    delete context.Image;
+  }
 });

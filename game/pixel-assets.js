@@ -40,10 +40,12 @@ globalThis.AxiomPixelAssets = Object.freeze({
     ironmonger: { M:'#c2d0cb', H:'#647e7c', E:'#152b35', V:'#f9c956', Y:'#f9c956', R:'#a8584e' }
   },
   worlds: {
-    ruins: { sky:'#1c2638', star:'#e9d8a2', far:'#4b5360', mid:'#6c695d', near:'#414953', ground:'#303a3d', accent:'#c9a96b', light:'#f5e8bd', weather:'motes' },
-    frostpeak: { sky:'#101d38', star:'#d7f0ff', far:'#263d67', mid:'#315679', near:'#21334e', ground:'#263c4d', accent:'#72d9c2', light:'#c3f4ff', weather:'snow' },
-    moonarchive: { sky:'#211a3c', star:'#f6d4ff', far:'#4c3468', mid:'#70486e', near:'#463453', ground:'#342d48', accent:'#e98aaa', light:'#ffd477', weather:'motes' },
-    emberfoundry: { sky:'#281c2b', star:'#ffce89', far:'#623c48', mid:'#8a4c46', near:'#4b3440', ground:'#382c37', accent:'#f28a64', light:'#ffd477', weather:'embers' }
+    ruins: { label:'Vergessene Ruinen', sky:'#1c2638', star:'#e9d8a2', far:'#4b5360', mid:'#6c695d', near:'#414953', ground:'#303a3d', accent:'#c9a96b', light:'#f5e8bd', weather:'motes' },
+    frostpeak: { label:'Kristallgebirge', sky:'#101d38', star:'#d7f0ff', far:'#263d67', mid:'#315679', near:'#21334e', ground:'#263c4d', accent:'#72d9c2', light:'#c3f4ff', weather:'snow' },
+    moonarchive: { label:'Astrale Inseln', sky:'#211a3c', star:'#f6d4ff', far:'#4c3468', mid:'#70486e', near:'#463453', ground:'#342d48', accent:'#e98aaa', light:'#ffd477', weather:'motes' },
+    emberfoundry: { label:'Unterirdische Schmiede', sky:'#281c2b', star:'#ffce89', far:'#623c48', mid:'#8a4c46', near:'#4b3440', ground:'#382c37', accent:'#f28a64', light:'#ffd477', weather:'embers' },
+    'verdant-vale': { label:'Smaragdtal', sky:'#244653', star:'#f4f7c5', far:'#366559', mid:'#487f5a', near:'#2c5443', ground:'#3e4e3a', accent:'#8ad47c', light:'#e8f7b8', weather:'motes' },
+    'ember-spire': { label:'Glutturm', sky:'#241422', star:'#ffbe78', far:'#592935', mid:'#803736', near:'#401e29', ground:'#2e1d26', accent:'#ff7b4a', light:'#ffd082', weather:'embers' }
   },
   storyBackgrounds: {
     'ruins-gate': { world:'ruins', landmark:'gate' }, 'ruins-workshop': { world:'ruins', landmark:'workshop' }, 'ruins-altars': { world:'ruins', landmark:'altar' }, 'ruins-observatory': { world:'ruins', landmark:'observatory' }, 'ruins-library': { world:'ruins', landmark:'shelves' }, 'ruins-tower': { world:'ruins', landmark:'tower' }, 'ruins-tower-top': { world:'ruins', landmark:'tower-top' },
