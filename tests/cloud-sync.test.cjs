@@ -285,7 +285,7 @@ test('existing legacy backups normalize cleanly with economy/inventory and Setti
   assert.ok(app.has({ action: 'settings-data-home' }));
 
   const swText = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
-  assert.match(swText, /axiom-mobile-2026-12-19-v56/);
+  assert.match(swText, /axiom-mobile-2026-12-19-v57/);
   assert.match(swText, /\.\/game\/cloud-sync\.js/);
   assert.match(html, /<script src="game\/cloud-sync\.js"><\/script>/);
   assert.ok(fs.existsSync(path.join(root, 'CLOUD_SYNC_SETUP.md')));

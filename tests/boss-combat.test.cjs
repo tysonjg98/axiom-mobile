@@ -257,4 +257,66 @@ test('arena melee choreography runs approach, strike, retreat and settled phases
   assert.equal(reduced.bossX, ARENA_TIMING.bossHomeX);
   assert.equal(reduced.heroAnim, 'attack');
   assert.equal(reduced.bossAnim, 'hit');
+
+  // 5. Hero special differs distinctly from normal attack (charge aura, slash beam, screen flash & stronger fallback visuals)
+  const spAction = { side: 'hero', kind: 'special', at: 1000 };
+  const spCharge = resolveArenaChoreography({ action: spAction, elapsedMs: 100, animate: true, time: 100 });
+  assert.equal(spCharge.phase, 'approach');
+  assert.equal(spCharge.specialCharge, true);
+  assert.equal(spCharge.heroAnim, 'special');
+  assert.ok(spCharge.screenFlash > 0);
+  assert.equal(hApproach.specialCharge, false, 'normaler Angriff hat keine Spezial-Auflade-Aura');
+
+  const spStrike = resolveArenaChoreography({ action: spAction, elapsedMs: 460, animate: true, time: 460 });
+  assert.equal(spStrike.phase, 'strike');
+  assert.equal(spStrike.specialBurst, true);
+  assert.ok(spStrike.screenFlash > 0, 'Spezial-Einschlag löst kurzen Arena-Flash aus');
+  assert.ok(spStrike.slashBeam, 'Spezial-Einschlag zeichnet Energie-Slash-Beam');
+  assert.equal(hStrike.specialBurst, false);
+  assert.equal(hStrike.slashBeam, null);
+
+  // Offline / no weapon VFX asset -> special draws noticeably richer pixel effects than a normal attack
+  const countFills = action => {
+    let fills = 0;
+    const ctx = { clearRect() {}, fillRect() { fills++; }, drawImage() {}, save() {}, restore() {}, translate() {}, scale() {}, globalAlpha: 1, fillStyle: '', imageSmoothingEnabled: true };
+    const canvas = { width: 320, height: 180, style: {}, getContext: () => ctx, hasAttribute: () => true, setAttribute() {} };
+    context.AxiomPixelGame.draw(canvas, { scene: 'arena', world: 'frostpeak', boss: 'frostwarden', level: 5, stage: 1, action, now: 1460, animate: true }, 460);
+    return fills;
+  };
+  assert.ok(countFills(spAction) > countFills(heroAction) + 25, 'Spezialangriff zeichnet deutlich mehr Pixel-Slash-/Schockwellen-Effekte auch ohne geladenes Waffen-VFX');
+});
+
+test('activating Spezialangriff at 100% triggers distinct SPEZIAL banner, crit flash, special shake and SPEZIAL! KRIT! damage popup', () => {
+  const { createApp } = require('./support/app-harness.cjs');
+  const app = createApp();
+  app.click({ tab: 'learn' });
+  app.click({ action: 'world-map' });
+  app.click({ action: 'battle-setup' });
+  app.click({ action: 'battle-start' });
+  app.run('state.battle.questions=state.battle.questions.filter(q=>q.correct.length===1).slice(0,3);state.battle.bossHp=260;state.battle.bossMaxHp=260;state.battle.special=100;save();render()');
+  app.click({ action: 'battle-round' });
+
+  // Normal hit first (without arming special)
+  app.run('state.battle.special=50;save();render()');
+  const q1 = app.get('state.battle.questions[0]');
+  app.click({ battleAnswer: String(q1.correct[0]) });
+  const normalMarkup = app.markup();
+  assert.doesNotMatch(normalMarkup, /data-special-banner/, 'normaler Treffer zeigt kein Spezial-Banner');
+  assert.doesNotMatch(normalMarkup, /is-special-shaking/);
+  assert.match(normalMarkup, /tone-hit/);
+
+  // Now charge to 100%, arm Spezialangriff, answer Q2 correctly -> strong special UI feedback
+  app.run('state.battle.special=100;save();render()');
+  app.click({ action: 'battle-special' });
+  assert.equal(app.get('state.battle.specialArmed'), true);
+  const q2 = app.get('state.battle.questions[1]');
+  app.click({ battleAnswer: String(q2.correct[0]) });
+  const specialMarkup = app.markup();
+  assert.equal(app.get('state.battle.special'), 0, 'Spezialleiste nach Einsatz geleert');
+  assert.equal(app.get('state.battle.lastAction.kind'), 'special');
+  assert.match(specialMarkup, /data-special-banner=/, 'Spezial-Banner wird über der Arena angezeigt');
+  assert.match(specialMarkup, /⚡ SPEZIALANGRIFF!/);
+  assert.match(specialMarkup, /is-special-shaking is-special-glow/, 'stärkerer Screen-Shake & goldener Arena-Rahmen aktiv');
+  assert.match(specialMarkup, /battle-hit-flash is-crit/, 'intensiver goldener Hit-Flash aktiv');
+  assert.match(specialMarkup, /⚡ SPEZIAL! KRIT! −\d+ LP/, 'hervorgehobenes Spezial-Schadens-Popup sichtbar');
 });

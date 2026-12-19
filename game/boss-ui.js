@@ -89,7 +89,8 @@ globalThis.AxiomBossUI = (() => {
       return {
         target: 'boss',
         tone: isCrit ? 'crit' : 'hit',
-        text: isCrit ? `KRIT! −${dmg} LP` : `−${dmg} LP`,
+        isSpecial: isCrit,
+        text: isCrit ? `⚡ SPEZIAL! KRIT! −${dmg} LP` : `−${dmg} LP`,
         seq,
         at
       };
