@@ -28,6 +28,7 @@ test('manifest and catalog reference existing PNG files and every sw.js asset ex
   assert.ok(assetsList.includes('./game/hero-sprites.js'));
   assert.ok(assetsList.includes('./assets/hero/animation-catalog.json'));
   assert.ok(assetsList.includes('./assets/sprites/hero/spritesheet-manifest.json'));
+  assert.match(swText, /cache:'reload'/, 'Service Worker umgeht beim Precache den HTTP-Browser-Cache');
 
   assert.equal(manifest.complete, true, 'spritesheet-manifest.json ist vollständig');
   assert.equal(catalog.generationStatus?.complete, true, 'animation-catalog.json ist vollständig');
