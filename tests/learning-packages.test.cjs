@@ -43,7 +43,7 @@ test('app JavaScript, starter data and embedded starter stay in sync', () => {
   new vm.Script(appScript);
   const serviceWorker = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
   new vm.Script(serviceWorker);
-  assert.match(serviceWorker, /axiom-mobile-2026-12-19-v61/);
+  assert.match(serviceWorker, /axiom-mobile-2026-12-19-v64/);
   const embedded = JSON.parse(html.match(/<script id="starter" type="application\/json">([\s\S]*?)<\/script>/)[1]);
   assert.equal(embedded.version, starter.version);
   assert.deepEqual(embedded.concepts.map(x => x.id), starter.concepts.map(x => x.id));
@@ -262,10 +262,12 @@ test('hero state survives backups and older backups receive fresh hero defaults'
   const upgraded = a.validBackup(old);
   assert.equal(upgraded.hero.xp, 0);
   assert.equal(upgraded.hero.settings.animations, true);
-  assert.equal(upgraded.hero.settings.music, false, 'older backups default to silent music');
+  assert.equal(upgraded.hero.settings.music, true, 'older backups without hero audio default to random music on');
   assert.equal(upgraded.hero.settings.musicVolume, .28);
-  assert.equal(upgraded.hero.settings.musicMode, 'auto');
+  assert.equal(upgraded.hero.settings.musicMode, 'random');
   assert.equal(upgraded.hero.settings.selectedMusicId, 'fantasy-orchestral-theme-v1');
+  const explicitMuted = a.validBackup({ ...state, hero: { ...state.hero, settings: { ...state.hero.settings, music: false } } });
+  assert.equal(explicitMuted.hero.settings.music, false, 'explicitly muted music in backup is preserved');
   assert.equal(upgraded.rpg.version, 1, 'older backups receive a fresh, versioned RPG projection');
 });
 

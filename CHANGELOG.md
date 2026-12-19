@@ -2,6 +2,37 @@
 
 Wichtige Änderungen pro veröffentlichter Axiom-Version. Versionsnummern folgen `MAJOR.MINOR.PATCH`.
 
+## 2.34.1 — 19. Dezember 2026
+
+### Hintergrundmusik standardmäßig aktiv im Zufallsmodus
+
+- **Standardmäßig Musik im Zufallsmodus (`game/audio-manager.js`, `index.html`):** Aktiviert die Hintergrundmusik ab dem ersten Öffnen der App standardmäßig (`music: true`, `musicMode: 'random'`). `attemptAutoStart()` startet beim Laden automatisch einen zufälligen Soundtrack (sofern der Browser Autoplay erlaubt); auf iOS Safari und restriktiven Browsern startet die Zufallswiedergabe nahtlos mit der allerersten Berührung oder Tasteneingabe (`pointerdown`, `touchend`, `click`, `keydown`).
+- **Ausschalten über Einstellungen & einmalige Migration (`index.html`):** Bestehende lokale Spielstände mit der bisherigen Standard-Voreinstellung (`music: false`, `musicMode: 'auto'`) werden einmalig (`axiom.audio.default-random.v1`) auf Zufallsmusik umgestellt. Sobald die Hintergrundmusik unter **Einstellungen → Audio** deaktiviert wird, stoppt sie sofort und bleibt über Neustarts hinweg dauerhaft ausgeschaltet; explizite Backups werden ebenfalls respektiert.
+- **Offline-Cache & Tests (`sw.js`, `tests/audio-manager.test.cjs`, `tests/learning-packages.test.cjs`):** Aktualisiert den Service-Worker-Cache auf `axiom-mobile-2026-12-19-v64` und ergänzt Tests für Zufalls-Standardstart, `attemptAutoStart()`, einmalige Migration sowie dauerhaftes Ausschalten über die Einstellungen.
+
+## 2.34.0 — 19. Dezember 2026
+
+### Combo-gesteuerte Bewegungsstufen im Quiz (Gehen, Rennen, Sprinten) für alle Hero-Level
+
+- **40 neue 24-Frame-Lauf- & Sprint-Spritesheets (`lv1`, `lv3`, `lv5`, `lv7`, `lv10` + Waffen-Varianten Axt/Bogen/Bumerang):** Jede einzelne Entwicklungsstufe des Helden besitzt nun abgestufte 24-Frame-Animationen für alle drei Geschwindigkeiten im exakten 16-Bit-Pixel-Stil der bestehenden Assets (mit sauberer Waffen-Trennung ohne doppeltes Schwert):
+  - **Gehen (`walk`, Combo 0–2, 16 fps):** Ruhiger, gleichmäßiger Schritt und dezentes Mitschwingen.
+  - **Rennen (`run`, ab Combo 3, 20 fps):** Höhere Schrittfrequenz, leichte Vorwärtsneigung, nach hinten wehende Haare und Umhang, dynamischeres Abfedern und feiner Bodenstaub.
+  - **Sprinten (`sprint`, ab Combo 5, 24 fps):** Stark nach vorne gelehnte Haltung, explosive Sprung-/Flugphase, weit nach hinten flatternde Haare und Umhang, Staubwolken an den Füßen und Pixel-Speed-Streaks.
+- **Quiz-Integration & Parallax-Tempo (`game/hero-sprites.js`, `game/pixel-renderer.js`, `index.html`):** Verknüpft die aktuelle Quiz-Combo (`0–2`, `3–4`, `5+`) direkt über `locomotionForCombo()` mit den passenden Hero-Animationen, beschleunigt das 3-Layer-Parallax-Scrolling (1,0× / 1,35× / 1,75×) samt Staub- & Speed-Partikeln und zeigt die aktive Geschwindigkeitsstufe in der Quiz-Hero-Leiste (`data-quiz-speed`).
+- **Offline-Cache & Tests (`sw.js`, `tests/hero-sprites.test.cjs`):** Cacht alle 40 neuen Lauf-/Sprint-PNGs offline unter `axiom-mobile-2026-12-19-v63` und prüft alle 5 Hero-Stufen, Waffen-Varianten und Combo-Schwellen automatisiert ab.
+
+## 2.33.0 — 19. Dezember 2026
+
+### Eigene Hero-Pixel-Art-Assets für Axt, Bogen & Bumerang (kein doppeltes Schwert)
+
+- **42 neue waffenspezifische Hero-Spritesheets (`assets/hero/weapons/{axe,bow,boomerang}/` & `assets/sprites/hero/lv{3,5,7,10}/`):** Ersetzt das eingebrannte Schwert vollständig durch die jeweils ausgerüstete Waffe im exakten 16-Bit-Stil und mit den unveränderten Proportionen der bestehenden Schwert-Assets (bestehende Schwert-Assets bleiben komplett unverändert).
+- **Waffentypisches Trage- & Idle-Verhalten:**
+  - **Axt (`axe`):** Kräftig gehalten und über die Schulter geschultert inkl. eigener Idle-Bewegung (`weapon-check.png`: Axt schultern, abstützen & Klingen-Glint).
+  - **Bogen (`bow`):** Sauber in der vorderen Hand mit klar sichtbarer gespannter Sehne inkl. eigener Idle-Bewegung (`weapon-check.png`: Sehne anziehen, anvisieren & entspannen).
+  - **Bumerang (`boomerang`):** Griffbereit in der Wurfhand inkl. eigener Idle-Bewegung (`weapon-check.png`: leicht hochwerfen, in der Luft drehen & mit Funken fangen).
+  - Alle allgemeinen Idle-Bewegungen (`idle`, 24-Frame-`walk`, `look-around`, `sit-jump`, `ready-pose`) sowie alle Evolutionsstufen (`lv3`, `lv5`, `lv7`, `lv10` `idle` & 24-Frame-`walk`) tragen ausschließlich die gewählte Waffe ohne doppeltes Schwert.
+- **Renderer-, Loader- & Offline-Integration (`game/hero-sprites.js`, `game/pixel-renderer.js`, `game/hero-home.js`, `sw.js`):** Löst waffenspezifische Hero-Sprites automatisch über `weaponType`/`weaponId` auf, unterdrückt bei geladenem nativen Waffen-Sprite das zusätzliche 32×32-Hand-Overlay (Schild-Overlay und Offline-Fallback bleiben erhalten) und cacht alle 42 neuen PNGs unter `axiom-mobile-2026-12-19-v62`.
+
 ## 2.32.1 — 19. Dezember 2026
 
 ### Feinschliff: iOS-Safari-Kompatibilität, Fokus-Barrierefreiheit & Boss-Canvas-Lesbarkeit
