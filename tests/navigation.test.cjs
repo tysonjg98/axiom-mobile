@@ -284,7 +284,7 @@ test('settings open from the bottom Einstellungen tab with four categories and r
   app.click({ tab: 'settings' });
   assert.equal(app.get('settingsOpen'), true);
   assert.deepEqual(app.activeNavTabs(), ['settings'], 'nur der Einstellungen-Reiter ist aktiv');
-  assert.match(app.markup(), /VERSION 2\.32\.0/, 'App-Version wird in den Einstellungen angezeigt');
+  assert.match(app.markup(), /VERSION 2\.32\.1/, 'App-Version wird in den Einstellungen angezeigt');
   assert.match(app.markup(), /Release-Stand:/, 'Release-Stand wird in den Einstellungen angezeigt');
   const labels = app.buttons().filter(button => button.dataset.settings).map(button => [button.dataset.settings, button.text]);
   assert.deepEqual(labels.map(item => item[0]), ['character', 'audio', 'learning', 'data']);
