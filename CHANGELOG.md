@@ -2,6 +2,13 @@
 
 Wichtige Änderungen pro veröffentlichter Axiom-Version. Versionsnummern folgen `MAJOR.MINOR.PATCH`.
 
+## 2.29.3 — 19. Dezember 2026
+
+### Fix: Service-Worker-Update umgeht GitHub-Pages-HTTP-Cache & flüssige 60-FPS-Canvas-Schleife
+
+- **Frische Assets bei jedem SW-Update (`sw.js`, `index.html`):** Behebt ein GitHub-Pages-Caching-Problem (`max-age=600`), bei dem `caches.addAll()` aktualisierte PNGs und Manifeste mit gleichem Dateinamen (z. B. `lv*/walk.png`, `home-walk.png`, `spritesheet-manifest.json`) aus dem 10-Minuten-HTTP-Browser-Cache in den neuen Service-Worker-Cache übernahm. `sw.js` (`axiom-mobile-2026-12-19-v56`) lädt jetzt beim Installieren alle `ASSETS` mit `{ cache: 'reload' }` frisch vom Server, liest bei `fetch` gezielt aus dem aktiven Versions-Cache und wird mit `{ updateViaCache: 'none' }` registriert.
+- **Flüssige 60-FPS-Render-Schleife (`game/pixel-renderer.js`):** Reduziert die Frame-Drosselung in `mount()` von `42 ms` (~23 FPS) auf `16 ms` (~60 FPS), sodass die neuen 24-Frame-Laufanimationen (16 fps) exakt so weich und gleichmäßig laufen wie in der lokalen Vorschau.
+
 ## 2.29.2 — 19. Dezember 2026
 
 ### Aktualisierte 24-Frame-Laufanimationen & überarbeitete Pixel-Art-Assets
