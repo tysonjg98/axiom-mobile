@@ -4,7 +4,7 @@ globalThis.AxiomPixelGame = (() => {
   const spriteSheets=new Map();
   const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
   const ARENA_TIMING=Object.freeze({approachMs:380,strikeMs:540,retreatMs:380,totalMs:1300,dodgeMs:700,heroHomeX:74,bossHomeX:246,heroStrikeX:198,bossStrikeX:126,groundY:140});
-  const QUIZ_ADVENTURE_TIMING=Object.freeze({heroHomeX:112,heroStrikeX:184,obstacleX:228,groundY:144,approachMs:220,strikeMs:880,retreatMs:240,rangedHitMs:620,rangedTotalMs:1120,wrongHitMs:620,blockMs:920});
+  const QUIZ_ADVENTURE_TIMING=Object.freeze({heroHomeX:112,heroStrikeX:168,obstacleX:208,obstacleSpawnX:296,obstacleHoldX:198,obstacleImpactX:146,obstacleApproachMs:3600,fromIdleMs:220,groundY:144,approachMs:220,strikeMs:860,retreatMs:240,rangedHitMs:600,rangedTotalMs:1120,celebrateMs:2400,wrongLungeMs:280,wrongHitMs:640,wrongReboundMs:340,blockMs:920});
   const HERO_HOME_BEHAVIORS=Object.freeze(['walk-left','walk-right','sit-jump','weapon-check','look-around','ready-pose']);
   const HERO_HOME_TIMING=Object.freeze({initialPauseMs:1100,minPauseMs:2200,maxPauseMs:3900,effectDurationMs:1400,walkOutMs:1050,walkPauseMs:550,walkBackMs:1050,walkDistancePx:38,sitJumpMs:1650,weaponCheckMs:1250,lookAroundMs:1750,readyPoseMs:1300});
   const easeInOut=p=>p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
@@ -50,25 +50,40 @@ globalThis.AxiomPixelGame = (() => {
     let t=Math.max(0,Number(time)||0),elapsed=Number.isFinite(elapsedMs)?Math.max(0,elapsedMs):0;
     let isResult=/^result-/.test(animId||''),isCorrect=/^correct-/.test(animId||''),isWrong=/^wrong-/.test(animId||'');
     let hasObstacle=!!obstacleId&&!isResult;
-    let {heroHomeX,heroStrikeX,obstacleX,groundY,approachMs,strikeMs,retreatMs,rangedHitMs,rangedTotalMs,wrongHitMs,blockMs}=QUIZ_ADVENTURE_TIMING;
+    let {heroHomeX,heroStrikeX,obstacleX,obstacleSpawnX,obstacleHoldX,obstacleImpactX,obstacleApproachMs,fromIdleMs,groundY,approachMs,strikeMs,retreatMs,rangedHitMs,rangedTotalMs,celebrateMs,wrongLungeMs,wrongHitMs,wrongReboundMs,blockMs}=QUIZ_ADVENTURE_TIMING;
     let base={mode:'open',heroX:hasObstacle?heroHomeX:(isResult?160:148),heroY:groundY,heroFaceRight:true,heroAnim:animId||'from-idle',useWeaponAnim:false,weaponAnimType:'',heroElapsed:animate?elapsed:0,obstacleVisible:hasObstacle,obstacleX,obstacleY:groundY,obstacleAnim:'idle',obstacleElapsed:animate?t:0,projectile:null,impact:null,walking:!isResult&&!isCorrect&&!isWrong&&animId!=='idle'};
     if(isResult)return {...base,mode:'result',obstacleVisible:false,walking:false};
-    if(!isCorrect&&!isWrong)return base;
+    if(!isCorrect&&!isWrong){
+      if(!animate)return {...base,obstacleX:obstacleHoldX,heroElapsed:0,obstacleElapsed:0};
+      let openX=obstacleHoldX;
+      if(hasObstacle){
+        if(elapsed<obstacleApproachMs){
+          let p=easeInOut(clamp(elapsed/obstacleApproachMs,0,1));
+          openX=Math.round(obstacleSpawnX+(obstacleHoldX-obstacleSpawnX)*p);
+        }else{
+          openX=obstacleHoldX+Math.round(Math.sin(t*.004)*3);
+        }
+      }
+      let openHeroAnim=(animId==='from-idle'||animId==='fromIdle')&&elapsed>=fromIdleMs?'walk':(animId||'from-idle');
+      let openHeroElapsed=(animId==='from-idle'||animId==='fromIdle')&&elapsed>=fromIdleMs?Math.max(0,elapsed-fromIdleMs):elapsed;
+      return {...base,heroAnim:openHeroAnim,heroElapsed:openHeroElapsed,obstacleX:openX,obstacleElapsed:t};
+    }
     let clearKind=(combo>=3||animId==='correct-energy-burst'||animId==='correct-magic-cast'||weaponType==='bow')?'bomb':'smash';
     if(!animate){
-      if(isCorrect)return {...base,mode:'correct-reduced',walking:false,useWeaponAnim:!!weaponType,weaponAnimType:weaponType||'',heroElapsed:420,obstacleAnim:'cleared',obstacleElapsed:600};
-      return {...base,mode:'wrong-reduced',walking:false,heroAnim:hasShield?'action-shield-block':animId,useWeaponAnim:!!hasShield,weaponAnimType:hasShield?'shield':'',heroElapsed:300,obstacleAnim:'hit_hero',obstacleElapsed:260};
+      if(isCorrect)return {...base,mode:'correct-reduced',walking:false,useWeaponAnim:!!weaponType,weaponAnimType:weaponType||'',heroElapsed:420,obstacleX:obstacleHoldX,obstacleAnim:'cleared',obstacleElapsed:600};
+      return {...base,mode:'wrong-reduced',walking:false,heroAnim:hasShield?'action-shield-block':animId,useWeaponAnim:!!hasShield,weaponAnimType:hasShield?'shield':'',heroElapsed:300,obstacleX:obstacleImpactX,obstacleAnim:'hit_hero',obstacleElapsed:260};
     }
     if(isCorrect){
       base.walking=false;
       let isRanged=weaponType==='bow'||weaponType==='boomerang';
       if(isRanged&&hasObstacle){
-        let startX=heroHomeX+22,targetX=obstacleX-8,projY=groundY-30;
+        let targetObsX=obstacleX,startX=heroHomeX+22,targetX=targetObsX-8,projY=groundY-30,continueAt=rangedTotalMs+celebrateMs;
         if(elapsed<rangedTotalMs){
           base.mode='ranged-attack';base.useWeaponAnim=true;base.weaponAnimType=weaponType;base.heroElapsed=elapsed;
-          if(weaponType==='bow'&&elapsed>=260&&elapsed<=rangedHitMs+40){
-            let p=clamp((elapsed-260)/Math.max(1,rangedHitMs-260),0,1);
-            base.projectile={id:'projectile-arrow',x:Math.round(startX+(targetX-startX)*p),y:projY,faceRight:true,elapsed:elapsed-260};
+          base.obstacleX=elapsed<rangedHitMs?Math.round(targetObsX+10*(1-clamp(elapsed/rangedHitMs,0,1))):targetObsX;
+          if(weaponType==='bow'&&elapsed>=240&&elapsed<=rangedHitMs+40){
+            let p=clamp((elapsed-240)/Math.max(1,rangedHitMs-240),0,1);
+            base.projectile={id:'projectile-arrow',x:Math.round(startX+(targetX-startX)*p),y:projY,faceRight:true,elapsed:elapsed-240};
           }else if(weaponType==='boomerang'&&elapsed>=200&&elapsed<=rangedTotalMs-60){
             let hitT=rangedHitMs;
             if(elapsed<=hitT){
@@ -81,53 +96,80 @@ globalThis.AxiomPixelGame = (() => {
           }
           if(elapsed>=rangedHitMs){
             base.obstacleAnim=clearKind;base.obstacleElapsed=elapsed-rangedHitMs;
-            if(elapsed<rangedHitMs+360)base.impact={x:obstacleX,y:groundY-26,kind:clearKind==='bomb'?'special':'attack',target:'obstacle'};
+            if(elapsed<rangedHitMs+360)base.impact={x:targetObsX,y:groundY-26,kind:clearKind==='bomb'?'special':'attack',target:'obstacle'};
           }
           return base;
         }
-        base.mode='celebrate';base.heroAnim=animId;base.heroElapsed=elapsed-rangedTotalMs;
-        base.obstacleAnim=elapsed<rangedHitMs+520?clearKind:'cleared';base.obstacleElapsed=elapsed<rangedHitMs+520?elapsed-rangedHitMs:Math.max(0,elapsed-rangedHitMs-520);
-        return base;
+        if(elapsed<continueAt){
+          base.mode='celebrate';base.heroAnim=animId;base.heroElapsed=elapsed-rangedTotalMs;
+          base.obstacleX=targetObsX;
+          base.obstacleAnim=elapsed<rangedHitMs+520?clearKind:'cleared';base.obstacleElapsed=elapsed<rangedHitMs+520?elapsed-rangedHitMs:Math.max(0,elapsed-rangedHitMs-520);
+          return base;
+        }
+        let scrollOut=elapsed-continueAt,scrolledX=targetObsX-Math.round(scrollOut*.09);
+        return {...base,mode:'continue',walking:true,heroAnim:'walk',heroElapsed:t,obstacleVisible:scrolledX>-30,obstacleX:scrolledX,obstacleAnim:'cleared',obstacleElapsed:600};
       }
       if((weaponType==='sword'||weaponType==='axe')&&hasObstacle){
-        let strikeEnd=approachMs+strikeMs,retreatEnd=strikeEnd+retreatMs,hitAt=approachMs+220;
+        let strikeEnd=approachMs+strikeMs,retreatEnd=strikeEnd+retreatMs,hitAt=approachMs+200,continueAt=retreatEnd+celebrateMs,targetObsX=204;
         if(elapsed<approachMs){
           let p=easeInOut(clamp(elapsed/approachMs,0,1));
-          return {...base,mode:'approach',heroX:Math.round(heroHomeX+(heroStrikeX-heroHomeX)*p),heroAnim:'walk',heroElapsed:elapsed,obstacleAnim:'idle',obstacleElapsed:t};
+          return {...base,mode:'approach',heroX:Math.round(heroHomeX+(heroStrikeX-heroHomeX)*p),heroAnim:'walk',heroElapsed:elapsed,obstacleX:Math.round(218+(targetObsX-218)*p),obstacleAnim:'idle',obstacleElapsed:t};
         }
         if(elapsed<strikeEnd){
           let se=elapsed-approachMs;
-          base.mode='strike';base.heroX=heroStrikeX;base.useWeaponAnim=true;base.weaponAnimType=weaponType;base.heroElapsed=se;
+          base.mode='strike';base.heroX=heroStrikeX;base.useWeaponAnim=true;base.weaponAnimType=weaponType;base.heroElapsed=se;base.obstacleX=targetObsX;
           if(elapsed>=hitAt){
             base.obstacleAnim=clearKind;base.obstacleElapsed=elapsed-hitAt;
-            if(elapsed<hitAt+380)base.impact={x:obstacleX,y:groundY-26,kind:clearKind==='bomb'?'special':'attack',target:'obstacle'};
+            if(elapsed<hitAt+380)base.impact={x:targetObsX,y:groundY-26,kind:clearKind==='bomb'?'special':'attack',target:'obstacle'};
           }
           return base;
         }
         if(elapsed<retreatEnd){
           let p=easeInOut(clamp((elapsed-strikeEnd)/retreatMs,0,1));
-          return {...base,mode:'retreat',heroX:Math.round(heroStrikeX+(heroHomeX-heroStrikeX)*p),heroFaceRight:false,heroAnim:'walk',heroElapsed:elapsed-strikeEnd,obstacleAnim:'cleared',obstacleElapsed:Math.max(0,elapsed-hitAt-500)};
+          return {...base,mode:'retreat',heroX:Math.round(heroStrikeX+(heroHomeX-heroStrikeX)*p),heroFaceRight:false,heroAnim:'walk',heroElapsed:elapsed-strikeEnd,obstacleX:targetObsX,obstacleAnim:'cleared',obstacleElapsed:Math.max(0,elapsed-hitAt-500)};
         }
-        return {...base,mode:'celebrate',heroAnim:animId,heroElapsed:elapsed-retreatEnd,obstacleAnim:'cleared',obstacleElapsed:Math.max(0,elapsed-hitAt-500)};
+        if(elapsed<continueAt){
+          return {...base,mode:'celebrate',heroAnim:animId,heroElapsed:elapsed-retreatEnd,obstacleX:targetObsX,obstacleAnim:'cleared',obstacleElapsed:Math.max(0,elapsed-hitAt-500)};
+        }
+        let scrollOut=elapsed-continueAt,scrolledX=targetObsX-Math.round(scrollOut*.09);
+        return {...base,mode:'continue',walking:true,heroAnim:'walk',heroElapsed:t,obstacleVisible:scrolledX>-30,obstacleX:scrolledX,obstacleAnim:'cleared',obstacleElapsed:600};
       }
       // Fallback without weaponType: preserve standard reaction & still clear obstacle cleanly
       base.mode='correct';base.heroElapsed=elapsed;
       if(hasObstacle){
-        if(elapsed<240){base.obstacleAnim='idle';base.obstacleElapsed=t}
-        else if(elapsed<760){base.obstacleAnim=clearKind;base.obstacleElapsed=elapsed-240;base.impact={x:obstacleX,y:groundY-26,kind:clearKind==='bomb'?'special':'attack',target:'obstacle'}}
-        else{base.obstacleAnim='cleared';base.obstacleElapsed=elapsed-760}
+        if(elapsed<240){base.obstacleX=Math.round(218-14*clamp(elapsed/240,0,1));base.obstacleAnim='idle';base.obstacleElapsed=t}
+        else if(elapsed<760){base.obstacleX=204;base.obstacleAnim=clearKind;base.obstacleElapsed=elapsed-240;base.impact={x:204,y:groundY-26,kind:clearKind==='bomb'?'special':'attack',target:'obstacle'}}
+        else{base.obstacleX=204;base.obstacleAnim='cleared';base.obstacleElapsed=elapsed-760}
       }
       return base;
     }
-    // Wrong answer: obstacle attacks hero; shield blocks visually if equipped
+    // Wrong answer: obstacle lunges forward to hit Hero, then rebounds smoothly while animations keep running
     base.walking=false;base.mode=hasShield&&elapsed<blockMs?'shield-block':'wrong';
+    let reboundEnd=wrongHitMs+wrongReboundMs;
     if(hasObstacle){
-      if(elapsed<wrongHitMs){base.obstacleAnim='hit_hero';base.obstacleElapsed=elapsed;if(elapsed>=160&&elapsed<=480)base.impact={x:heroHomeX+12,y:groundY-26,kind:hasShield?'attack':'hit',target:'hero'}}
-      else{base.obstacleAnim='idle';base.obstacleElapsed=t}
+      if(elapsed<wrongLungeMs){
+        let p=easeInOut(clamp(elapsed/wrongLungeMs,0,1));
+        base.obstacleX=Math.round(218+(obstacleImpactX-218)*p);
+        base.obstacleAnim='hit_hero';base.obstacleElapsed=elapsed;
+      }else if(elapsed<wrongHitMs){
+        let shake=Math.round(Math.sin((elapsed-wrongLungeMs)*.07)*2);
+        base.obstacleX=obstacleImpactX+shake;
+        base.obstacleAnim='hit_hero';base.obstacleElapsed=elapsed;
+        base.impact={x:heroHomeX+16,y:groundY-26,kind:hasShield?'attack':'hit',target:'hero'};
+      }else if(elapsed<reboundEnd){
+        let p=easeInOut(clamp((elapsed-wrongHitMs)/wrongReboundMs,0,1));
+        base.obstacleX=Math.round(obstacleImpactX+(obstacleX-obstacleImpactX)*p);
+        base.obstacleAnim='idle';base.obstacleElapsed=t;
+      }else{
+        base.obstacleX=obstacleX+Math.round(Math.sin(t*.004)*3);
+        base.obstacleAnim='idle';base.obstacleElapsed=t;
+      }
     }
     if(hasShield&&elapsed<blockMs){
+      base.heroX=elapsed>=wrongLungeMs&&elapsed<wrongHitMs?heroHomeX-4:heroHomeX;
       base.useWeaponAnim=true;base.weaponAnimType='shield';base.heroAnim='action-shield-block';base.heroElapsed=elapsed;
     }else{
+      base.heroX=elapsed>=wrongLungeMs&&elapsed<wrongHitMs?heroHomeX-3:heroHomeX;
       base.heroAnim=animId;base.heroElapsed=hasShield?elapsed-blockMs:elapsed;
     }
     return base;
@@ -355,7 +397,7 @@ globalThis.AxiomPixelGame = (() => {
       rect(c,cx-52,foot-14,4,13,p.far,.85);rect(c,cx-51,foot-17,2,3,p.light,pulse);rect(c,cx+48,foot-14,4,13,p.far,.85);rect(c,cx+49,foot-17,2,3,p.light,pulse);
       if(animate){for(let n=0;n<6;n++){let px=cx-44+((n*19+Math.floor(t*.014))%88),py=138-((t*.018+n*21)%76);rect(c,px,py,2,2,n%2?p.light:palette.C,.48)}}
       if(stage>=2){for(let n=0;n<5;n++){let px=cx-25+((n*17+Math.floor(t*.02))%50),py=82+(n*19)%45;rect(c,px,py,2,2,palette.C,.65)}}
-      let transition=options.sceneEffect||'idle',nowHero=Number.isFinite(options.now)?options.now:t,hb=options.homeBehavior||null;
+      let transition=options.sceneEffect||'idle',nowHero=Number.isFinite(options.homeNow)?options.homeNow:(Number.isFinite(options.now)?options.now:t),hb=options.homeBehavior||null;
       let effectElapsed=Number.isFinite(options.effectElapsed)?Math.max(0,options.effectElapsed):t;
       let homeChoreo=scene==='hero'?resolveHeroHomeChoreography({behavior:hb?.kind||null,elapsedMs:hb&&Number.isFinite(hb.startedAt)?Math.max(0,nowHero-hb.startedAt):Infinity,animate,sceneEffect:transition,time:t}):resolveHeroHomeChoreography({animate:false});
       let isLv1Home=scene==='hero'&&transition==='idle'&&!!homeChoreo.homeAnimId&&(!globalThis.AxiomHeroSprites?.tierForLevel||globalThis.AxiomHeroSprites.tierForLevel(level)==='lv1');
@@ -373,6 +415,6 @@ globalThis.AxiomPixelGame = (() => {
     }
     if(options.frame)rect(c,0,0,W,2,options.frame,.7);
   }
-  function mount(canvas,initial={}){let options={...initial},frame=0,lastDraw=0,destroyed=false;let homeState={active:null,lastKind:'',nextAt:0,initialized:false,effectStartedAt:null};const scheduleHomePause=(baseNow,initial=false)=>{homeState.nextAt=baseNow+(initial?HERO_HOME_TIMING.initialPauseMs:(HERO_HOME_TIMING.minPauseMs+Math.random()*(HERO_HOME_TIMING.maxPauseMs-HERO_HOME_TIMING.minPauseMs)))};const syncHomeBehavior=now=>{let animOn=options.animate!==false&&!(globalThis.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);if(options.scene!=='hero'||!animOn){homeState.active=null;homeState.nextAt=0;return null}if(options.sceneEffect&&options.sceneEffect!=='idle'){if(homeState.effectStartedAt===null)homeState.effectStartedAt=now;if(now-homeState.effectStartedAt<HERO_HOME_TIMING.effectDurationMs){homeState.active=null;homeState.nextAt=0;return null}options.sceneEffect='idle';homeState.effectStartedAt=null;homeState.initialized=true;scheduleHomePause(now,false);return null}homeState.effectStartedAt=null;if(!homeState.nextAt&&!homeState.active){let first=!homeState.initialized;homeState.initialized=true;scheduleHomePause(now,first);return null}if(homeState.active){let check=resolveHeroHomeChoreography({behavior:homeState.active.kind,elapsedMs:Math.max(0,now-homeState.active.startedAt),animate:true,sceneEffect:'idle',time:now});if(check.finished){homeState.active=null;scheduleHomePause(now,false)}}else if(now>=homeState.nextAt){let kind=pickNextHeroHomeBehavior(homeState.lastKind);homeState.lastKind=kind;homeState.active={kind,startedAt:now}}return homeState.active};const effectElapsedAt=now=>homeState.effectStartedAt===null?0:Math.max(0,now-homeState.effectStartedAt);canvas.width=W;canvas.height=H;canvas.style.imageRendering='pixelated';canvas.setAttribute('role','img');if(!canvas.hasAttribute('aria-label'))canvas.setAttribute('aria-label',options.scene==='arena'?'Pixel-Art-Bosskampfarena':options.scene==='quiz'?'Animierter Hero im Quiz':'Pixel-Art-Hero');let offUpdate=globalThis.AxiomHeroSprites?.onUpdate?AxiomHeroSprites.onUpdate(()=>{if(!destroyed){let n=typeof performance!=='undefined'?performance.now():0;draw(canvas,{...options,homeBehavior:homeState.active,effectElapsed:effectElapsedAt(n),now:n},n)}}):null;function loop(now){if(destroyed)return;if(now-lastDraw>42){let activeHome=syncHomeBehavior(now);draw(canvas,{...options,homeBehavior:activeHome,effectElapsed:effectElapsedAt(now),now},now);lastDraw=now}if(options.animate!==false&&!(globalThis.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))frame=requestAnimationFrame(loop)}draw(canvas,{...options,homeBehavior:null,effectElapsed:0,now:0},0);if(options.animate!==false&&!(globalThis.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))frame=requestAnimationFrame(loop);return {update(next){let prevEffect=options.sceneEffect;options={...options,...next};let n=typeof performance!=='undefined'?performance.now():0;if(options.sceneEffect&&options.sceneEffect!=='idle'&&options.sceneEffect!==prevEffect)homeState.effectStartedAt=n;let activeHome=syncHomeBehavior(n);draw(canvas,{...options,homeBehavior:activeHome,effectElapsed:effectElapsedAt(n),now:n},n)},destroy(){destroyed=true;if(offUpdate)offUpdate();if(frame)cancelAnimationFrame(frame)}}}
+  function mount(canvas,initial={}){let options={...initial},frame=0,lastDraw=0,destroyed=false;let homeState={active:null,lastKind:'',nextAt:0,initialized:false,effectStartedAt:null};const scheduleHomePause=(baseNow,initial=false)=>{homeState.nextAt=baseNow+(initial?HERO_HOME_TIMING.initialPauseMs:(HERO_HOME_TIMING.minPauseMs+Math.random()*(HERO_HOME_TIMING.maxPauseMs-HERO_HOME_TIMING.minPauseMs)))};const syncHomeBehavior=now=>{let animOn=options.animate!==false&&!(globalThis.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);if(options.scene!=='hero'||!animOn){homeState.active=null;homeState.nextAt=0;return null}if(options.sceneEffect&&options.sceneEffect!=='idle'){if(homeState.effectStartedAt===null)homeState.effectStartedAt=now;if(now-homeState.effectStartedAt<HERO_HOME_TIMING.effectDurationMs){homeState.active=null;homeState.nextAt=0;return null}options.sceneEffect='idle';homeState.effectStartedAt=null;homeState.initialized=true;scheduleHomePause(now,false);return null}homeState.effectStartedAt=null;if(!homeState.nextAt&&!homeState.active){let first=!homeState.initialized;homeState.initialized=true;scheduleHomePause(now,first);return null}if(homeState.active){let check=resolveHeroHomeChoreography({behavior:homeState.active.kind,elapsedMs:Math.max(0,now-homeState.active.startedAt),animate:true,sceneEffect:'idle',time:now});if(check.finished){homeState.active=null;scheduleHomePause(now,false)}}else if(now>=homeState.nextAt){let kind=pickNextHeroHomeBehavior(homeState.lastKind);homeState.lastKind=kind;homeState.active={kind,startedAt:now}}return homeState.active};const effectElapsedAt=now=>homeState.effectStartedAt===null?0:Math.max(0,now-homeState.effectStartedAt);canvas.width=W;canvas.height=H;canvas.style.imageRendering='pixelated';canvas.setAttribute('role','img');if(!canvas.hasAttribute('aria-label'))canvas.setAttribute('aria-label',options.scene==='arena'?'Pixel-Art-Bosskampfarena':options.scene==='quiz'?'Animierter Hero im Quiz':'Pixel-Art-Hero');let offUpdate=globalThis.AxiomHeroSprites?.onUpdate?AxiomHeroSprites.onUpdate(()=>{if(!destroyed){let n=typeof performance!=='undefined'?performance.now():0;draw(canvas,{...options,homeBehavior:homeState.active,effectElapsed:effectElapsedAt(n),homeNow:n},n)}}):null;function loop(now){if(destroyed)return;if(now-lastDraw>42){let activeHome=syncHomeBehavior(now);draw(canvas,{...options,homeBehavior:activeHome,effectElapsed:effectElapsedAt(now),homeNow:now},now);lastDraw=now}if(options.animate!==false&&!(globalThis.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))frame=requestAnimationFrame(loop)}draw(canvas,{...options,homeBehavior:null,effectElapsed:0,homeNow:0},0);if(options.animate!==false&&!(globalThis.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))frame=requestAnimationFrame(loop);return {update(next){let prevEffect=options.sceneEffect;options={...options,...next};let n=typeof performance!=='undefined'?performance.now():0;if(options.sceneEffect&&options.sceneEffect!=='idle'&&options.sceneEffect!==prevEffect)homeState.effectStartedAt=n;let activeHome=syncHomeBehavior(n);draw(canvas,{...options,homeBehavior:activeHome,effectElapsed:effectElapsedAt(n),homeNow:n},n)},destroy(){destroyed=true;if(offUpdate)offUpdate();if(frame)cancelAnimationFrame(frame)}}}
   return {mount,assets:A,draw,registerSpriteSheet,resolveSpriteFrame,resolveArenaChoreography,resolveQuizAdventureChoreography,ARENA_TIMING,QUIZ_ADVENTURE_TIMING,HERO_HOME_BEHAVIORS,HERO_HOME_TIMING,pickNextHeroHomeBehavior,resolveHeroHomeChoreography};
 })();

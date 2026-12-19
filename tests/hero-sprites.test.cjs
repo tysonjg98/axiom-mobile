@@ -810,36 +810,56 @@ test('weapon animations, projectiles, fallbacks and quiz obstacles integrate cle
     assert.equal(sprites.resolveObstacleAnimation(obsId, 'cleared').returnTo, null);
   }
 
-  // 3. Quiz adventure choreography: open -> correct melee/ranged -> wrong with/without shield -> reduced motion
-  const openState = renderer.resolveQuizAdventureChoreography({ animId: 'from-idle', obstacleId: 'rune-stone', weaponType: 'axe', animate: true });
-  assert.equal(openState.obstacleVisible, true);
-  assert.equal(openState.obstacleAnim, 'idle');
+  // 3. Quiz adventure choreography: open approach -> correct melee/ranged -> wrong lunge with/without shield -> reduced motion
+  const openStart = renderer.resolveQuizAdventureChoreography({ animId: 'from-idle', elapsedMs: 0, obstacleId: 'rune-stone', weaponType: 'axe', animate: true, time: 0 });
+  const openMid = renderer.resolveQuizAdventureChoreography({ animId: 'from-idle', elapsedMs: 1800, obstacleId: 'rune-stone', weaponType: 'axe', animate: true, time: 1800 });
+  const openEnd = renderer.resolveQuizAdventureChoreography({ animId: 'from-idle', elapsedMs: 3600, obstacleId: 'rune-stone', weaponType: 'axe', animate: true, time: 3600 });
+  assert.equal(openStart.obstacleVisible, true);
+  assert.equal(openStart.obstacleAnim, 'idle');
+  assert.ok(openStart.obstacleX > openMid.obstacleX && openMid.obstacleX > openEnd.obstacleX, 'Hindernis bewegt sich während from-idle kontinuierlich auf den Helden zu');
+  assert.equal(openMid.heroAnim, 'walk', 'Hero geht nach from-idle flüssig in den walk-Loop über');
+  assert.ok(openEnd.obstacleElapsed > openMid.obstacleElapsed, 'Hindernis-Frames laufen kontinuierlich weiter');
 
-  const axeStrike = renderer.resolveQuizAdventureChoreography({ animId: 'correct-sword-slash', elapsedMs: 500, obstacleId: 'rune-stone', weaponType: 'axe', animate: true });
+  const axeStrike = renderer.resolveQuizAdventureChoreography({ animId: 'correct-sword-slash', elapsedMs: 500, obstacleId: 'rune-stone', weaponType: 'axe', animate: true, time: 500 });
   assert.equal(axeStrike.mode, 'strike');
   assert.equal(axeStrike.useWeaponAnim, true);
   assert.equal(axeStrike.weaponAnimType, 'axe');
   assert.equal(axeStrike.obstacleAnim, 'smash');
+  const axeContinue = renderer.resolveQuizAdventureChoreography({ animId: 'correct-sword-slash', elapsedMs: 4200, obstacleId: 'rune-stone', weaponType: 'axe', animate: true, time: 4200 });
+  assert.equal(axeContinue.mode, 'continue');
+  assert.equal(axeContinue.heroAnim, 'walk', 'nach Siegesfeier läuft der Hero flüssig weiter');
+  assert.equal(axeContinue.walking, true);
+  assert.ok(axeContinue.obstacleX < axeStrike.obstacleX, 'geklärtes Hindernis scrollt aus dem Weg');
 
-  const bowShot = renderer.resolveQuizAdventureChoreography({ animId: 'correct-sword-slash', elapsedMs: 420, obstacleId: 'crystal-barrier', weaponType: 'bow', animate: true });
+  const bowShot = renderer.resolveQuizAdventureChoreography({ animId: 'correct-sword-slash', elapsedMs: 420, obstacleId: 'crystal-barrier', weaponType: 'bow', animate: true, time: 420 });
   assert.equal(bowShot.mode, 'ranged-attack');
   assert.equal(bowShot.weaponAnimType, 'bow');
   assert.equal(bowShot.projectile?.id, 'projectile-arrow');
+  const bowContinue = renderer.resolveQuizAdventureChoreography({ animId: 'correct-sword-slash', elapsedMs: 4200, obstacleId: 'crystal-barrier', weaponType: 'bow', animate: true, time: 4200 });
+  assert.equal(bowContinue.mode, 'continue');
+  assert.equal(bowContinue.heroAnim, 'walk');
 
-  const boomerangOut = renderer.resolveQuizAdventureChoreography({ animId: 'correct-sword-slash', elapsedMs: 400, obstacleId: 'magma-totem', weaponType: 'boomerang', animate: true });
+  const boomerangOut = renderer.resolveQuizAdventureChoreography({ animId: 'correct-sword-slash', elapsedMs: 400, obstacleId: 'magma-totem', weaponType: 'boomerang', animate: true, time: 400 });
   assert.equal(boomerangOut.projectile?.id, 'projectile-boomerang-spin');
   assert.equal(boomerangOut.projectile?.faceRight, true);
-  const boomerangBack = renderer.resolveQuizAdventureChoreography({ animId: 'correct-sword-slash', elapsedMs: 820, obstacleId: 'magma-totem', weaponType: 'boomerang', animate: true });
+  const boomerangBack = renderer.resolveQuizAdventureChoreography({ animId: 'correct-sword-slash', elapsedMs: 820, obstacleId: 'magma-totem', weaponType: 'boomerang', animate: true, time: 820 });
   assert.equal(boomerangBack.projectile?.id, 'projectile-boomerang-spin');
   assert.equal(boomerangBack.projectile?.faceRight, false, 'Bumerang fliegt sichtbar zurück');
   assert.equal(boomerangBack.obstacleAnim, 'smash');
 
-  const wrongWithShield = renderer.resolveQuizAdventureChoreography({ animId: 'wrong-stumble', elapsedMs: 300, obstacleId: 'arcane-gate', hasShield: true, animate: true });
+  const wrongStart = renderer.resolveQuizAdventureChoreography({ animId: 'wrong-stumble', elapsedMs: 40, obstacleId: 'arcane-gate', hasShield: true, animate: true, time: 40 });
+  const wrongWithShield = renderer.resolveQuizAdventureChoreography({ animId: 'wrong-stumble', elapsedMs: 360, obstacleId: 'arcane-gate', hasShield: true, animate: true, time: 360 });
+  const wrongAfterRebound = renderer.resolveQuizAdventureChoreography({ animId: 'wrong-stumble', elapsedMs: 1400, obstacleId: 'arcane-gate', hasShield: true, animate: true, time: 1400 });
+  assert.ok(wrongWithShield.obstacleX < wrongStart.obstacleX, 'Hindernis rückt bei falscher Antwort sichtbar zum Helden vor');
+  assert.ok(wrongWithShield.obstacleX <= renderer.QUIZ_ADVENTURE_TIMING.obstacleImpactX + 3, 'Hindernis erreicht Trefferposition am Helden');
   assert.equal(wrongWithShield.obstacleAnim, 'hit_hero');
   assert.equal(wrongWithShield.useWeaponAnim, true);
   assert.equal(wrongWithShield.weaponAnimType, 'shield');
+  assert.ok(wrongAfterRebound.obstacleX > wrongWithShield.obstacleX, 'Hindernis prallt nach Treffer sauber zurück');
+  assert.equal(wrongAfterRebound.obstacleAnim, 'idle', 'Hindernis läuft nach Treffer wieder im idle-Loop weiter');
+  assert.equal(wrongAfterRebound.heroAnim, 'wrong-stumble', 'Hero geht nach Schildblock flüssig weiter');
 
-  const wrongNoShield = renderer.resolveQuizAdventureChoreography({ animId: 'wrong-stumble', elapsedMs: 300, obstacleId: 'arcane-gate', hasShield: false, animate: true });
+  const wrongNoShield = renderer.resolveQuizAdventureChoreography({ animId: 'wrong-stumble', elapsedMs: 360, obstacleId: 'arcane-gate', hasShield: false, animate: true, time: 360 });
   assert.equal(wrongNoShield.obstacleAnim, 'hit_hero');
   assert.equal(wrongNoShield.useWeaponAnim, false);
   assert.equal(wrongNoShield.heroAnim, 'wrong-stumble');
@@ -847,6 +867,45 @@ test('weapon animations, projectiles, fallbacks and quiz obstacles integrate cle
   const reducedCorrect = renderer.resolveQuizAdventureChoreography({ animId: 'correct-sword-slash', obstacleId: 'rune-stone', weaponType: 'bow', animate: false });
   assert.equal(reducedCorrect.obstacleAnim, 'cleared');
   assert.equal(reducedCorrect.projectile, null);
+
+  // Live mount() clock check: Date.now()-based quizAnim.startedAt must advance across rAF frames (never frozen at elapsed=0)
+  const mountEnv = spriteEnv();
+  mountEnv.sprites.loadData(manifest, catalog, bossesManifest, weaponEffectsManifest, homeIdleManifest, obstaclesManifest);
+  const frameCalls = [];
+  const mCtx = {
+    clearRect() {}, fillRect() {},
+    drawImage(img, sx, sy, sw, sh, dx) { frameCalls.push({ src: img.src, sx, dx }); },
+    save() {}, restore() {}, translate() {}, scale() {},
+    globalAlpha: 1, fillStyle: '', imageSmoothingEnabled: true
+  };
+  const mCanvas = { width: 320, height: 180, style: {}, getContext: () => mCtx, hasAttribute: () => true, setAttribute() {} };
+  const mRaf = [];
+  let mRafId = 1;
+  mountEnv.context.requestAnimationFrame = fn => { mRaf.push(fn); return mRafId++; };
+  mountEnv.context.cancelAnimationFrame = () => {};
+  mountEnv.context.Image = class ReadyMountImg {
+    set src(value) { this._src = value; this.complete = true; this.naturalWidth = 512; this.onload?.(); }
+    get src() { return this._src; }
+  };
+  try {
+    const startTs = Date.now() - 1600; // simulate 1.6s into open question
+    const h = mountEnv.renderer.mount(mCanvas, {
+      scene: 'quiz', world: 'frostpeak', level: 7, stage: 1,
+      obstacleId: 'rune-stone', weaponType: 'axe', hasShield: false,
+      quizAnim: { id: 'from-idle', startedAt: startTs }, animate: true
+    });
+    frameCalls.length = 0;
+    const fn = mRaf.shift();
+    if (fn) fn(120); // small performance.now() timestamp must NOT zero out Date.now() - startedAt
+    assert.ok(frameCalls.some(c => c.src.endsWith('/lv7/walk.png')), 'Live-mount() nutzt Date.now() für quizAnim.startedAt statt performance.now() und animiert lv7/walk.png');
+    const obsCall = frameCalls.find(c => c.src.endsWith('/assets/obstacles/rune-stone/idle.png'));
+    assert.ok(obsCall && obsCall.dx < 250, `Hindernis ist bei 1,6s bereits sichtbar herangekommen (dx=${obsCall?.dx})`);
+    h.destroy();
+  } finally {
+    delete mountEnv.context.Image;
+    delete mountEnv.context.requestAnimationFrame;
+    delete mountEnv.context.cancelAnimationFrame;
+  }
 
   // 4. Boss Arena ranged bow attack & shield block choreography
   const arenaBow = renderer.resolveArenaChoreography({ action: { side: 'hero', kind: 'attack', weaponType: 'bow', at: 1000 }, elapsedMs: 420, animate: true, time: 420 });

@@ -131,5 +131,5 @@ test('multiple lectures with overlapping chapter numbers (1.1, 1.2) stay isolate
 
 test('service worker cache is versioned for the chapter selector release', () => {
   const sw = fs.readFileSync(path.join(__dirname, '..', 'sw.js'), 'utf8');
-  assert.match(sw, /axiom-mobile-2026-12-19-v53/);
+  assert.match(sw, /axiom-mobile-2026-12-19-v54/);
 });
