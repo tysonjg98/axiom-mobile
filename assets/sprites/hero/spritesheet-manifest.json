@@ -32,7 +32,7 @@
       "fallbackTier": "lv1",
       "animations": {
         "idle":    { "file": "lv3/idle.png",    "frames": 4, "cols": 4, "rows": 1, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 7,  "loop": true },
-        "walk":    { "file": "lv3/walk.png",    "frames": 6, "cols": 6, "rows": 1, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 10, "loop": true },
+        "walk":    { "file": "lv3/walk.png",    "frames": 24, "cols": 4, "rows": 6, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 16, "loop": true },
         "attack":  { "file": "lv3/attack.png",  "frames": 4, "cols": 4, "rows": 1, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 10, "loop": false },
         "special": { "file": "lv3/special.png", "frames": 4, "cols": 4, "rows": 1, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 9,  "loop": false },
         "hit":     { "file": "lv3/hit.png",     "frames": 4, "cols": 4, "rows": 1, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 10, "loop": false },
@@ -46,7 +46,7 @@
       "fallbackTier": "lv3",
       "animations": {
         "idle":    { "file": "lv5/idle.png",    "frames": 4, "cols": 4, "rows": 1, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 7,  "loop": true },
-        "walk":    { "file": "lv5/walk.png",    "frames": 6, "cols": 6, "rows": 1, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 10, "loop": true },
+        "walk":    { "file": "lv5/walk.png",    "frames": 24, "cols": 4, "rows": 6, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 16, "loop": true },
         "attack":  { "file": "lv5/attack.png",  "frames": 4, "cols": 4, "rows": 1, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 10, "loop": false },
         "special": { "file": "lv5/special.png", "frames": 4, "cols": 4, "rows": 1, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 9,  "loop": false },
         "hit":     { "file": "lv5/hit.png",     "frames": 4, "cols": 4, "rows": 1, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 10, "loop": false },
@@ -60,7 +60,7 @@
       "fallbackTier": "lv5",
       "animations": {
         "idle":    { "file": "lv7/idle.png",    "frames": 4, "cols": 4, "rows": 1, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 7,  "loop": true },
-        "walk":    { "file": "lv7/walk.png",    "frames": 6, "cols": 6, "rows": 1, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 10, "loop": true },
+        "walk":    { "file": "lv7/walk.png",    "frames": 24, "cols": 4, "rows": 6, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 16, "loop": true },
         "attack":  { "file": "lv7/attack.png",  "frames": 4, "cols": 4, "rows": 1, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 10, "loop": false },
         "special": { "file": "lv7/special.png", "frames": 4, "cols": 4, "rows": 1, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 9,  "loop": false },
         "hit":     { "file": "lv7/hit.png",     "frames": 4, "cols": 4, "rows": 1, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 10, "loop": false },
@@ -74,7 +74,7 @@
       "fallbackTier": "lv7",
       "animations": {
         "idle":    { "file": "lv10/idle.png",    "frames": 4, "cols": 4, "rows": 1, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 7,  "loop": true },
-        "walk":    { "file": "lv10/walk.png",    "frames": 6, "cols": 6, "rows": 1, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 10, "loop": true },
+        "walk":    { "file": "lv10/walk.png",    "frames": 24, "cols": 4, "rows": 6, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 16, "loop": true },
         "attack":  { "file": "lv10/attack.png",  "frames": 4, "cols": 4, "rows": 1, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 10, "loop": false },
         "special": { "file": "lv10/special.png", "frames": 4, "cols": 4, "rows": 1, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 9,  "loop": false },
         "hit":     { "file": "lv10/hit.png",     "frames": 4, "cols": 4, "rows": 1, "frameWidth": 96, "frameHeight": 96, "anchorX": 58, "footY": 90, "fps": 10, "loop": false },

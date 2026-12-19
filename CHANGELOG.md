@@ -2,6 +2,14 @@
 
 Wichtige Änderungen pro veröffentlichter Axiom-Version. Versionsnummern folgen `MAJOR.MINOR.PATCH`.
 
+## 2.29.2 — 19. Dezember 2026
+
+### Aktualisierte 24-Frame-Laufanimationen & überarbeitete Pixel-Art-Assets
+
+- **24-Frame-Laufanimationen (`assets/sprites/hero/lv{3,5,7,10}/walk.png`, `assets/hero/home-idle/home-walk.png`):** Aktualisiert alle Stufen-Laufanimationen (`lv3`, `lv5`, `lv7`, `lv10`) sowie das Home-Idle-Spazieren (`home-walk`) auf flüssige `4×6`-Spritesheets mit 24 Frames bei 16 fps inklusive aktualisiertem [`spritesheet-manifest.json`](assets/sprites/hero/spritesheet-manifest.json) und [`home-idle-manifest.json`](assets/hero/home-idle/home-idle-manifest.json).
+- **Überarbeitete Einzelgrafiken:** Aktualisiert das Pixel-Art-Icon für den Arkanring (`assets/items/accessories/ring-arcane.png`) sowie die Treffer-Animation des Arkanen Tors (`assets/obstacles/arcane-gate/hit_hero.png`).
+- **Offline-Cache (`sw.js`):** Erhöht die Service-Worker-Cacheversion auf `axiom-mobile-2026-12-19-v55`, damit installierte iPhone-PWAs die neuen Spritesheets und Manifeste zuverlässig neu laden.
+
 ## 2.29.1 — 19. Dezember 2026
 
 ### Fix: Quiz-Hindernis-Annäherung, Treffer-Bewegung & flüssige Animationen
