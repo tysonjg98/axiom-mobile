@@ -2,6 +2,15 @@
 
 Wichtige Änderungen pro veröffentlichter Axiom-Version. Versionsnummern folgen `MAJOR.MINOR.PATCH`.
 
+## 2.35.0 — 25. Dezember 2026
+
+### Durchgehendes RPG-Layout („Mondschein-Archiv & Kupfer“) & verschlankte Hero-Startseite
+
+- **Neues RPG-Nacht-Theme (`index.html`):** Durchgängiges Farb- und Rahmensystem im Stil *Mondschein-Archiv & Kupfer* (Tinten-Indigo-Raster-Canvas `#151624`, rauchige Schiefer-Cards `#222438`, Kupfer-Rahmen `#8c6954` mit ockerfarbenen 4-Ecken-Pixelverzierungen `#d9aa64`, gedämpftes Arkan-Violett `#6e5ca8` für Primäraktionen und warmweiße Kontrast-Typografie `#f2eee6`) über alle Ansichten (`Mein Hero`, `Lernen`, Quiz, Weltkarte, Story-Reader, Bosskampf, Lexikon/Grimoire, Einstellungen und Datenverwaltung).
+- **Verschlankte Hero-Startseite (`game/hero-home.js`):** Entfernt die Waffen-/Schild-Quick-Pills und den separaten Inline-Shop-Block vom ersten Bildschirm. Im Mittelpunkt stehen nun die interaktive Hero-Bühne (`LVL`, Biom, Stufe, `Antippen`), Name/Rang, XP-Balken, 3-Spalten-Statistiken, der primäre Lern-CTA und **ein** kompakter Button **„Inventar & Shop öffnen“** (mit aktuellem Münzstand); die gesamte Ausrüstungs- und Kauf-Auswahl erfolgt gebündelt im Inventar & Shop.
+- **Pixel-Bottom-Navigation & Header-Version (`index.html`, `game/pixel-icons.js`):** Ergänzt gestochen scharfe 16×16-Pixel-Art-SVGs (`nav-hero`, `nav-learn`, `nav-settings`) für die 3-Tab-Bottom-Navigation mit hervorgehobenem aktivem Tab im Kupfer-/Ocker-Rahmen sowie die sichtbare Versionsnummer (`v2.35.0`) direkt im App-Kopf.
+- **Offline-Cache & Tests (`sw.js`, `tests/navigation.test.cjs`, `tests/hero-home.test.cjs`):** Aktualisiert den Service-Worker-Cache auf `axiom-mobile-2026-12-25-v68`, stellt alle 13 Waffen-/Schild-PNGs unter `assets/items/weapons/` sicher und prüft das neue RPG-Layout inkl. Barrierefreiheit automatisiert ab.
+
 ## 2.34.2 — 19. Dezember 2026
 
 ### Synthetische Musik-Tracks entfernt (nur noch 3 kuratierte Soundtracks)

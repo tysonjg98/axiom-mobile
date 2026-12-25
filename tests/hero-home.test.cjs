@@ -47,8 +47,8 @@ test('Hero start page renders prominent interactive hero stage, daily quests, sh
   assert.match(markup, /Novize der Axiome/);
   assert.match(markup, /<h1>Mein Hero<\/h1>/);
   assert.match(markup, /data-action="hero-name-edit"/);
-  assert.match(markup, /class="hero-look-bar"/, 'Waffen-/Look-Schnellauswahl direkt beim Hero');
-  assert.match(markup, /data-equip-weapon="blade-standard"/);
+  assert.doesNotMatch(markup, /class="hero-look-bar"/, 'keine Waffen-/Look-Quick-Pills mehr auf dem ersten Fenster');
+  assert.doesNotMatch(markup, /class="hero-gear-strip"/, 'Ausrüstungsauswahl erfolgt gebündelt im Inventar & Shop');
   assert.match(markup, /role="progressbar"/);
   assert.match(markup, /0 XP/);
   assert.match(markup, /100 XP bis Level 2/);
@@ -61,14 +61,17 @@ test('Hero start page renders prominent interactive hero stage, daily quests, sh
   assert.match(markup, /5 Fragen richtig beantworten/);
   assert.match(markup, /5er-Combo erreichen/);
   assert.match(markup, /1 Boss besiegen/);
-  assert.match(markup, /Abenteurer-Shop/);
+  assert.match(markup, /Inventar &amp; Shop öffnen/);
   assert.match(markup, /data-action="hero-shop-open"/);
-  assert.match(markup, /Trophäen-Regal/);
-  assert.match(markup, /class="hero-trophy-grid"/);
-  assert.match(markup, /Fähigkeiten/);
+  assert.match(markup, /Trophäen-Regal öffnen/);
+  assert.match(markup, /data-action="hero-trophies-open"/);
+  assert.doesNotMatch(markup, /class="hero-trophy-grid"/, 'Trophäen-Regal öffnet erst per Klick auf den Button');
+  assert.doesNotMatch(markup, /Fähigkeiten/, 'Fähigkeiten-Card wurde von Mein Hero entfernt');
   assert.doesNotMatch(markup, /hero-chapter-list/, 'doppelte Kapitel-Liste wurde von Mein Hero entfernt');
   assert.doesNotMatch(markup, /Deine Lernbereiche/, 'keine doppelte Lernbereiche-Liste mehr auf Mein Hero');
-  assert.ok(app.markup().indexOf('id="hero-pixel-canvas"') < app.markup().indexOf('Fähigkeiten'), 'animierter Hero steht prominent oben');
+  app.click({ action: 'hero-trophies-open' });
+  assert.match(app.markup(), /class="hero-trophy-grid"/);
+  app.click({ action: 'hero-trophies-close' });
   const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
   assert.match(sw, /\.\/game\/hero-home\.js/);
   assert.match(sw, /\.\/game\/hero-rpg\.js/);
@@ -126,7 +129,9 @@ test('tapping the Hero triggers speech bubble & pose, daily quests award coins, 
   assert.equal(app.get('heroShopOpen'), false);
   markup = app.markup();
   assert.match(markup, /Beweis-Pionier/, 'ausgerüsteter Titel erscheint über dem Charakternamen');
-  assert.ok(app.has({ equipWeapon: 'blade-crystal' }), 'freigeschaltete Kristallklinge in Schnellauswahl');
+  // Waffenwechsel erfolgt sauber im Inventar & Shop
+  app.click({ action: 'hero-shop-open' });
+  assert.ok(app.has({ equipWeapon: 'blade-standard' }), 'Startklinge im Inventar & Shop ausrüstbar');
   app.click({ equipWeapon: 'blade-standard' });
   assert.equal(app.get('state.rpg.loadout.weapon'), 'blade-standard');
 });
@@ -398,13 +403,14 @@ test('trophy shelf renders pixel-art PNG icons, darkens locked trophies via CSS 
   assert.ok(fs.existsSync(path.join(root, trophiesManifest.coin)), 'coin.png existiert auf der Festplatte');
 
   const app = createApp();
+  assert.match(app.markup(), /<img class="hero-coin-img" src="\.\/assets\/trophies\/coin\.png"/, 'Pixel-Münz-Icon in den Münz-Chips eingebunden');
+  app.click({ action: 'hero-trophies-open' });
   const achievements = app.get('AxiomRpgState.achievements(state.rpg)');
   assert.equal(achievements.length, 11);
 
   const markupLocked = app.markup();
   assert.match(html, /\.hero-trophy-item:not\(\.unlocked\)\s+\.hero-trophy-img\{filter:brightness\(0\)\s+opacity\(0\.25\)\}/, 'unverdiente Trophäen werden per CSS-Filter als Silhouette abgedunkelt');
   assert.match(html, /\.hero-trophy-img\{[^}]*image-rendering:pixelated/, 'Trophäen-Icons bleiben pixel-scharf');
-  assert.match(markupLocked, /<img class="hero-coin-img" src="\.\/assets\/trophies\/coin\.png"/, 'Pixel-Münz-Icon in den Münz-Chips eingebunden');
 
   for (const item of achievements) {
     const entry = trophiesManifest.trophies[item.id];
@@ -471,13 +477,11 @@ test('all 25 pixel-art items from items-manifest.json are integrated into Shop, 
   app.click({ equipSlot: 'ring', equipItem: 'ring-arcane' });
   assert.equal(app.get('state.rpg.loadout.ring'), 'ring-arcane');
 
-  // Return to Mein Hero -> compact gear strip displays all equipped pixel-art icons
+  // Return to Mein Hero -> streamlined start screen shows single Inventar & Shop button (no gear strip clutter)
   app.click({ action: 'hero-shop-close' });
   const heroMarkup = app.markup();
-  assert.match(heroMarkup, /class="hero-gear-strip"/);
-  assert.match(heroMarkup, /src="\.\/assets\/items\/weapons\/bow-hunter\.png"/);
-  assert.match(heroMarkup, /src="\.\/assets\/items\/weapons\/shield-iron\.png"/);
-  assert.match(heroMarkup, /src="\.\/assets\/items\/armor\/hat-wizard\.png"/);
+  assert.doesNotMatch(heroMarkup, /class="hero-gear-strip"/);
+  assert.match(heroMarkup, /data-action="hero-shop-open"/);
 
   // Legacy backup with only { weapon, title } still restores cleanly with empty defaults for new slots
   const backup = JSON.parse(app.store['axiom-mobile-v1']);
@@ -506,6 +510,7 @@ test('AxiomPixelIcons provides crisp SVGs, 3D trophy inspection modal works for 
   assert.equal(icons.formatUnlockDate(Date.UTC(2026, 11, 19, 12, 0, 0)), '19. Dez. 2026');
 
   // 1. Clicking a locked trophy opens compact inspection modal with goal and no sparkles
+  app.click({ action: 'hero-trophies-open' });
   app.click({ trophyInspect: 'correct-100' });
   let markup = app.markup();
   assert.match(markup, /data-trophy-modal="correct-100"/);

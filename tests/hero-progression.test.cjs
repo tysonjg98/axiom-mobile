@@ -73,7 +73,7 @@ test('answer handling still records the original review and awards XP exactly on
 });
 
 test('navigation, opt-out controls, offline visuals and backup integration are present', () => {
-  assert.match(html, /data-tab="hero"><span aria-hidden="true">✦<\/span>Mein Hero/);
+  assert.match(html, /data-tab="hero">[\s\S]*?Mein Hero/);
   assert.match(html, /data-hero-setting="animations"/);
   assert.match(html, /data-audio-setting="sounds"/);
   assert.match(html, /prefers-reduced-motion:reduce/);
@@ -82,9 +82,9 @@ test('navigation, opt-out controls, offline visuals and backup integration are p
   assert.match(html, /Bosskampf konfigurieren/);
   assert.match(html, /battle-arena-canvas/);
   assert.match(html, /clean\.hero=validHero\(b\.hero\)/);
-  assert.match(html, /APP_VERSION='2\.34\.2'/);
+  assert.match(html, /APP_VERSION='2\.35\.0'/);
   const sw = fs.readFileSync(path.join(__dirname, '..', 'sw.js'), 'utf8');
-  assert.match(sw, /axiom-mobile-2026-12-19-v65/);
+  assert.match(sw, /axiom-mobile-2026-12-25-v68/);
 });
 
 test('Hero page renders the pixel character, XP progress, skills and the former Heute overview', () => {
@@ -93,7 +93,7 @@ test('Hero page renders the pixel character, XP progress, skills and the former 
   const markup = app.markup();
   assert.match(markup, /id="hero-pixel-canvas"/);
   assert.match(markup, /role="progressbar"/);
-  assert.match(markup, /Fähigkeiten/);
+  assert.doesNotMatch(markup, /Fähigkeiten/);
   assert.match(markup, /Tages-Quests/);
   assert.match(markup, /Trophäen-Regal/);
   assert.match(markup, /data-action="newquiz"/);

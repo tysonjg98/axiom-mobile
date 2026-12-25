@@ -295,6 +295,63 @@ globalThis.AxiomPixelIcons = (() => {
       '....osssssso....',
       '.....oooooo.....',
       '................'
+    ],
+    // Bottom-Nav: Mein Hero (Mira-Wappen / Held)
+    'nav-hero': [
+      '.....oooooo.....',
+      '....oppppppo....',
+      '...opwwpppppo...',
+      '...opppyypppo...',
+      '....oyyyyyyo....',
+      '....oyoyyoyo....',
+      '.....oyyyyo.....',
+      '...oobggggboo...',
+      '..obbbgyygbbbo..',
+      '..obbbggggbbbo..',
+      '..onbbggggbbno..',
+      '...onnggggnno...',
+      '....orboobro....',
+      '....orroorro....',
+      '....ooo..ooo....',
+      '................'
+    ],
+    // Bottom-Nav: Lernen (Grimoire / Buch)
+    'nav-learn': [
+      '..ooooooooooo...',
+      '.ohhhhhhhhhhgo..',
+      '.ohvvvvvvvvhgo..',
+      '.ohvppwwwpvhgo..',
+      '.ohvpwwwwwvhgo..',
+      '.ohvppwwwpvhgo..',
+      '.ohvvvvvvvvhgo..',
+      '.ohvyyyyyyvhgo..',
+      '.ohvvvvvvvvhgo..',
+      '.ohvssssssvhgo..',
+      '.ohvvvvvvvvhgo..',
+      '.oxhhhhhhhhxgo..',
+      '..oxwwwwwwwxgo..',
+      '..oooooooooogo..',
+      '...........ooo..',
+      '................'
+    ],
+    // Bottom-Nav: Einstellungen (Kupfer-Zahnrad)
+    'nav-settings': [
+      '......oooo......',
+      '.....oggggo.....',
+      '..oo.ogddgo.oo..',
+      '.oggooggddoggo..',
+      '.ogddggggggddo..',
+      '..ogggooooggo...',
+      'oooggo....oggooo',
+      'ogddgo.yy.ogddgo',
+      'ogddgo.yy.ogddgo',
+      'oooggo....oggooo',
+      '..ogggooooggo...',
+      '.ogddggggggddo..',
+      '.oggooggddoggo..',
+      '..oo.ogddgo.oo..',
+      '.....oddddo.....',
+      '......oooo......'
     ]
   });
 

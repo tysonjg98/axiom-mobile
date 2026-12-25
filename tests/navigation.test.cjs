@@ -69,13 +69,14 @@ test('navigation module defines exactly the three main tabs (Mein Hero, Lernen, 
 
 test('static chrome has three bottom tabs (Mein Hero, Lernen, Einstellungen), a slim brand header and safe-area handling', () => {
   const nav = html.match(/<nav class="nav"[\s\S]*?<\/nav>/)[0];
-  assert.deepEqual(parseButtons(nav).map(button => [button.dataset.tab, button.text]), [['hero', '✦Mein Hero'], ['learn', '▷Lernen'], ['settings', '⚙Einstellungen']]);
+  assert.deepEqual(parseButtons(nav).map(button => [button.dataset.tab, button.text]), [['hero', 'Mein Hero'], ['learn', 'Lernen'], ['settings', 'Einstellungen']]);
+  assert.match(nav, /class="nav-pixel-svg"/, 'Bottom-Nav nutzt gestochen scharfe Pixel-Icons');
   assert.doesNotMatch(html, /data-tab="(home|library|concepts)"/);
   const header = html.match(/<header>[\s\S]*?<\/header>/)[0];
   assert.equal(parseButtons(header).length, 0, 'kein redundantes Zahnrad im Header mehr');
   assert.match(header, /<strong>Axiom<\/strong>/);
   assert.match(header, /id="header-status"/);
-  assert.doesNotMatch(header, /VERSION/i, 'Versionsnummer liegt sauber in den Einstellungen statt im Header');
+  assert.match(header, /class="header-version">v2\.35\.0<\/small>/, 'Versionsnummer ist sichtbar im App-Kopf');
   assert.match(html, /header\{[^}]*padding:calc\(8px \+ env\(safe-area-inset-top\)\)/);
   assert.match(html, /viewport-fit=cover/);
   for (const side of ['top', 'bottom', 'left', 'right']) assert.match(html, new RegExp(`env\\(safe-area-inset-${side}\\)`));
@@ -93,13 +94,14 @@ test('the app opens on Mein Hero with interactive stage, quests, shop, trophies 
   assert.match(markup, /16 Fragen bereit/);
   assert.match(markup, /Trefferquote/);
   assert.match(markup, /Tages-Quests/);
-  assert.match(markup, /Abenteurer-Shop/);
+  assert.match(markup, /Inventar &amp; Shop öffnen/);
   assert.match(markup, /Trophäen-Regal/);
   assert.ok(app.has({ action: 'newquiz' }));
   assert.ok(app.has({ action: 'hero-continue' }));
   assert.ok(app.has({ action: 'hero-shop-open' }));
+  assert.ok(app.has({ action: 'hero-trophies-open' }));
   assert.doesNotMatch(markup, /hero-chapter-list/, 'keine doppelte Kapitel-Liste mehr auf Mein Hero');
-  assert.match(markup, /Fähigkeiten/);
+  assert.doesNotMatch(markup, /Fähigkeiten/, 'Fähigkeiten-Card wurde von Mein Hero entfernt');
   assert.doesNotMatch(markup, /data-hero-setting/, 'Darstellung und Ton sind in die Einstellungen umgezogen');
   assert.ok(!app.has({ action: 'resume' }), 'ohne laufendes Quiz kein Fortsetzen');
   app.click({ action: 'hero-continue' });
@@ -284,7 +286,7 @@ test('settings open from the bottom Einstellungen tab with four categories and r
   app.click({ tab: 'settings' });
   assert.equal(app.get('settingsOpen'), true);
   assert.deepEqual(app.activeNavTabs(), ['settings'], 'nur der Einstellungen-Reiter ist aktiv');
-  assert.match(app.markup(), /VERSION 2\.34\.2/, 'App-Version wird in den Einstellungen angezeigt');
+  assert.match(app.markup(), /VERSION 2\.35\.0/, 'App-Version wird in den Einstellungen angezeigt');
   assert.match(app.markup(), /Release-Stand:/, 'Release-Stand wird in den Einstellungen angezeigt');
   const labels = app.buttons().filter(button => button.dataset.settings).map(button => [button.dataset.settings, button.text]);
   assert.deepEqual(labels.map(item => item[0]), ['character', 'audio', 'learning', 'data']);
@@ -504,6 +506,6 @@ test('keyboard and assistive technology hooks: aria-current, labelled controls a
   app.click({ action: 'lexicon-open' });
   assert.deepEqual(app.navButtons.filter(button => button.attrs['aria-current'] === 'page').map(button => button.dataset.tab), ['learn'], 'Lexikon markiert Lernen als aktiv');
   assert.match(html, /\.nav button\{[^}]*min-height:50px/);
-  assert.match(html, /<span aria-hidden="true">✦<\/span>Mein Hero/);
-  assert.match(html, /<span aria-hidden="true">⚙<\/span>Einstellungen/);
+  assert.match(html, /data-tab="hero">[\s\S]*?Mein Hero<\/button>/);
+  assert.match(html, /data-tab="settings">[\s\S]*?Einstellungen<\/button>/);
 });
