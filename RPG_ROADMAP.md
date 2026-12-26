@@ -96,6 +96,13 @@ Eine atmosphärische, interaktive Karte, deren Struktur direkt aus Vorlesungen, 
 - Körperform, Kleidung, Ausrüstung, Aura, Animation und Umgebung als wiederverwendbare Asset-Stufen pflegen.
 - Evolution darf den Lernfortschritt nicht zurücksetzen oder fällige Wiederholungen verändern.
 
+## Phase 8 – Pet-/Begleiter-System — geplant
+
+- **Erster Begleiter:** Astral-Katze (*Astral Cat*) mit mehreren Entwicklungsstufen (u. a. Evo 4 → Evo 5) und eigenen Animationen (Walk, Sprint, Bite, X-Slash, Level-Up, Extras) sowie Soundeffekten.
+- **Vorhandene Roh-Assets (noch nicht im Repo):** Liegen aktuell im Google Drive unter `Axiom Astral Cat Assets` (7 ZIP-Pakete `01-axiom-godot-deploy.zip` bis `07-axiom-concepts-storyboards-part2.zip`, Evolutionsvideo/-Frames `cat-astral-evo4-auf-evo5-evolution.mp4` + Start-/End-Frames, Unterordner `Sounds`) sowie `CAT/dffdv-tiger-roar-loudly-193229.mp3`.
+- **Integration:** Begleiter-Zustand (freigeschaltete Pets, aktives Pet, Entwicklungsstufe/XP) versioniert in `game/rpg-state.js` und `axiom-backup-v1` speichern; Sprites und Sounds lokal unter `assets/` bzw. `game/audio/` einbinden und in `sw.js` für den Offline-Modus mitcachen.
+- **Darstellung & Regeln:** Anzeige neben dem Hero auf der Startseite (`game/hero-home.js`) und optional in der Bossarena (`game/pixel-renderer.js`). Entwicklungen über Lernaktivität freischalten – ohne Lerninhalte zu sperren.
+
 ## Versions- und Implementierungsstand
 
 | Version | Phasen | Stand |

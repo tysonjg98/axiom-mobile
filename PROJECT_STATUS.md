@@ -70,6 +70,7 @@ Die folgende Übersicht trennt strikt zwischen tatsächlich im Quellcode vorhand
 | **Nemesis-System** *(RPG Phase 4)* | Nicht implementiert | Datengrundlage ist über `rpg.answerHistory` (bis zu 500 Antworten inkl. falscher Auswahlen) sowie `rpg.learning` vorbereitet; Analyse-, Zuordnungslogik und UI fehlen noch |
 | **Inventar & Ausrüstung** *(RPG Phase 5)* | Nicht implementiert | Auf der Hero-Seite existiert nur ein Platzhalterhinweis („Spätere Erweiterungen: Ausrüstung und weitere Arenen“). Visuelle Hero-Ausrüstung im Canvas ist derzeit fest an die 4 Level-Stufen gekoppelt |
 | **Dungeons** *(RPG Phase 6)* | Nicht implementiert | Noch keine mehrstufigen Lernstrecken/Räume implementiert |
+| **Pet-/Begleiter-System** *(RPG Phase 8)* | Geplant (Assets im Drive) | Noch nicht im Repo; Roh-Assets für die Astral-Katze inkl. Entwicklungen, Animationen und Sounds liegen im Google Drive (`Axiom Astral Cat Assets`, `CAT`). Spezifikation in [RPG_ROADMAP.md](RPG_ROADMAP.md) |
 
 ---
 
