@@ -102,6 +102,9 @@ Eine atmosphärische, interaktive Karte, deren Struktur direkt aus Vorlesungen, 
 - **Vorhandene Roh-Assets (noch nicht im Repo):** Liegen aktuell im Google Drive unter `Axiom Astral Cat Assets` (7 ZIP-Pakete `01-axiom-godot-deploy.zip` bis `07-axiom-concepts-storyboards-part2.zip`, Evolutionsvideo/-Frames `cat-astral-evo4-auf-evo5-evolution.mp4` + Start-/End-Frames, Unterordner `Sounds`) sowie `CAT/dffdv-tiger-roar-loudly-193229.mp3`.
 - **Integration:** Begleiter-Zustand (freigeschaltete Pets, aktives Pet, Entwicklungsstufe/XP) versioniert in `game/rpg-state.js` und `axiom-backup-v1` speichern; Sprites und Sounds lokal unter `assets/` bzw. `game/audio/` einbinden und in `sw.js` für den Offline-Modus mitcachen.
 - **Darstellung & Regeln:** Anzeige neben dem Hero auf der Startseite (`game/hero-home.js`) und optional in der Bossarena (`game/pixel-renderer.js`). Entwicklungen über Lernaktivität freischalten – ohne Lerninhalte zu sperren.
+- **Sprite-Sheet-Pipeline & Standards (verbindlich):**
+  - Keine fertigen Sprite-Sheets direkt per Bildgenerator erzeugen; Bildgeneratoren nur für ein einzelnes statisches Referenzbild (Seitenansicht rechts auf `#FF00FF`) nutzen.
+  - Alle Animationen (`idle` 12f, `walk`/`run` 12f, `*-attack` 24f, `evolution` 36f) prozedural in Python (`Pillow` + `NumPy` + `math`) aus dem Referenzbild riggen, rendern und per QA prüfen (`158 × 106 px`, Bodenlinie `y = 95`, `Image.NEAREST`, Alpha strikt `0` oder `255`, `clipped == 0`, 1-px-Outline `#1C1526`/`#161020`, Export als `*-1row-rgba.png`, `*-1row-magenta.png`, `*-grid-rgba.png`, `*-solo.gif`, `*-keyframes.png`, `*-meta.json`).
 
 ## Versions- und Implementierungsstand
 
