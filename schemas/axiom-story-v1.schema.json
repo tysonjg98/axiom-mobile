@@ -128,7 +128,8 @@
           "minItems": 1,
           "items": {
             "type": "integer",
-            "minimum": 0
+            "minimum": 0,
+            "maximum": 3
           },
           "uniqueItems": true
         },
@@ -211,6 +212,44 @@
         }
       }
     },
+    "grimoireEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Kuratierter Grimoire-Eintrag (Buch der mathematischen Magie); wird von game/story-system.js validiert.",
+      "required": [
+        "id",
+        "title"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "title": {
+          "$ref": "#/$defs/text"
+        },
+        "conceptId": {
+          "$ref": "#/$defs/id"
+        },
+        "formula": {
+          "$ref": "#/$defs/text"
+        },
+        "statement": {
+          "$ref": "#/$defs/text"
+        },
+        "proofIdea": {
+          "$ref": "#/$defs/text"
+        },
+        "example": {
+          "$ref": "#/$defs/text"
+        },
+        "pitfall": {
+          "$ref": "#/$defs/text"
+        },
+        "source": {
+          "$ref": "#/$defs/text"
+        }
+      }
+    },
     "storyScene": {
       "type": "object",
       "additionalProperties": false,
@@ -276,6 +315,13 @@
           "maxItems": 20,
           "items": {
             "$ref": "#/$defs/storyQuestion"
+          }
+        },
+        "grimoireEntries": {
+          "type": "array",
+          "maxItems": 10,
+          "items": {
+            "$ref": "#/$defs/grimoireEntry"
           }
         },
         "audio": {
@@ -412,7 +458,7 @@
             "main-menu",
             "hero"
           ],
-          "description": "Vorinstallierte Titel aus der zentralen Musikbibliothek. main-menu und hero sind rückwärtskompatible Szenen-Aliase; hero bedeutet, den laufenden Titel fortzusetzen."
+          "description": "Einer der 3 echten Offline-Titel (fantasy-orchestral-theme-v1, getting-a-haircut-v1, baby-bear-v1) oder einer der 11 Legacy-Aliase aus LEGACY_MUSIC_ALIASES (seit v2.34.2); hero setzt den laufenden Titel fort, alle übrigen Aliase spielen einen der 3 Titel."
         },
         "enterEffectId": {
           "type": "string",
