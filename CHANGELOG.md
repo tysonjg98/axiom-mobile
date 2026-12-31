@@ -2,6 +2,14 @@
 
 Wichtige Änderungen pro veröffentlichter Axiom-Version. Versionsnummern folgen `MAJOR.MINOR.PATCH`.
 
+## 2.35.1 — 25. Dezember 2026
+
+### Automatischer Cloud-Sync bei App-Start, Fokuswechsel & nach Spielstandsänderungen
+
+- **Automatischer Abgleich beim Öffnen & Tab-/App-Wechsel (`index.html`):** Angemeldete Geräte gleichen beim App-Start, bei Rückkehr in den Vordergrund (`visibilitychange`, `focus`, `pageshow`), bei Wiederherstellung der Internetverbindung (`online`) sowie alle 60 Sekunden im aktiven Tab automatisch mit Supabase ab. Ausstehende lokale Änderungen werden zudem beim Wechseln in den Hintergrund (`visibilitychange`/`pagehide`) sofort gesendet und nach Änderungen nach 1,5 Sekunden hochgeladen.
+- **Zuverlässigere Zeitstempel- & Konfliktbehandlung (`game/cloud-sync.js`, `index.html`):** Nutzt den effektiven Zeitstempel aus Cloud-Metadaten und lokalem Spielstand (`rpg.saves.slots.local.updatedAt`), synchronisiert `localUpdatedAt` nach Pulls/Merges sauber mit und informiert bei einem Hintergrund-Sync-Konflikt direkt per Hinweisbanner.
+- **Offline-Cache & Tests (`sw.js`, `tests/cloud-sync.test.cjs`):** Aktualisiert den Service-Worker-Cache auf `axiom-mobile-2026-12-25-v69` und ergänzt Tests für automatischen Sync bei App-Start, Fokuswechsel, `online`-Event und Zeitstempel-Merge.
+
 ## 2.35.0 — 25. Dezember 2026
 
 ### Durchgehendes RPG-Layout („Mondschein-Archiv & Kupfer“) & verschlankte Hero-Startseite

@@ -970,7 +970,15 @@ globalThis.AxiomCloudSync = (() => {
 
         const remoteState = validate(remoteRow.payload);
         const remoteRev = cleanCount(remoteRow.revision) || 1;
-        const remoteUpdatedAt = Date.parse(remoteRow.updated_at || '') || 0;
+        const remoteRowUpdatedAt = Date.parse(remoteRow.updated_at || '') || 0;
+        const effectiveLocalUpdatedAt = Math.max(
+          Number.isFinite(store.meta.localUpdatedAt) ? store.meta.localUpdatedAt : 0,
+          Number.isFinite(localState.rpg?.saves?.slots?.local?.updatedAt) ? localState.rpg.saves.slots.local.updatedAt : 0
+        );
+        const effectiveRemoteUpdatedAt = Math.max(
+          remoteRowUpdatedAt,
+          Number.isFinite(remoteState.rpg?.saves?.slots?.local?.updatedAt) ? remoteState.rpg.saves.slots.local.updatedAt : 0
+        );
         const firstSync = store.meta.lastSyncedRevision === 0;
 
         // Explicit user strategy resolution ('merge' | 'local' | 'remote')
@@ -994,6 +1002,7 @@ globalThis.AxiomCloudSync = (() => {
           pendingConflict = null;
           store.meta.lastSyncedAt = nowFn();
           store.meta.lastRemoteUpdatedAt = text(remoteRow.updated_at);
+          store.meta.localUpdatedAt = Math.max(store.meta.localUpdatedAt, effectiveRemoteUpdatedAt);
           store.meta.lastSyncedRevision = remoteRev;
           store.meta.localDirty = false;
           store.meta.pendingQueue = [];
@@ -1005,8 +1014,8 @@ globalThis.AxiomCloudSync = (() => {
 
         if (strategy === 'merge') {
           const merged = validate(mergeStates(localState, remoteState, {
-            localUpdatedAt: store.meta.localUpdatedAt,
-            remoteUpdatedAt,
+            localUpdatedAt: effectiveLocalUpdatedAt,
+            remoteUpdatedAt: effectiveRemoteUpdatedAt,
             starterId,
             now: nowFn()
           }));
@@ -1016,6 +1025,7 @@ globalThis.AxiomCloudSync = (() => {
           pendingConflict = null;
           store.meta.lastSyncedAt = nowFn();
           store.meta.lastRemoteUpdatedAt = text(saved.updated_at);
+          store.meta.localUpdatedAt = Math.max(effectiveLocalUpdatedAt, effectiveRemoteUpdatedAt, nowFn());
           store.meta.lastSyncedRevision = cleanCount(saved.revision) || nextRev;
           store.meta.localDirty = false;
           store.meta.pendingQueue = [];
@@ -1031,6 +1041,7 @@ globalThis.AxiomCloudSync = (() => {
           pendingConflict = null;
           store.meta.lastSyncedAt = nowFn();
           store.meta.lastRemoteUpdatedAt = text(remoteRow.updated_at);
+          store.meta.localUpdatedAt = Math.max(store.meta.localUpdatedAt, effectiveRemoteUpdatedAt);
           store.meta.lastSyncedRevision = remoteRev;
           store.meta.localDirty = false;
           store.meta.pendingQueue = [];
@@ -1045,6 +1056,7 @@ globalThis.AxiomCloudSync = (() => {
           pendingConflict = null;
           store.meta.lastSyncedAt = nowFn();
           store.meta.lastRemoteUpdatedAt = text(remoteRow.updated_at);
+          store.meta.localUpdatedAt = Math.max(store.meta.localUpdatedAt, effectiveRemoteUpdatedAt);
           store.meta.lastSyncedRevision = remoteRev;
           store.meta.localDirty = false;
           store.meta.pendingQueue = [];
@@ -1083,7 +1095,7 @@ globalThis.AxiomCloudSync = (() => {
           lastSyncedRevision: store.meta.lastSyncedRevision,
           remoteRevision: remoteRev,
           localDirty: store.meta.localDirty
-        }, { localUpdatedAt: store.meta.localUpdatedAt, remoteUpdatedAt, starterId, now: nowFn() });
+        }, { localUpdatedAt: effectiveLocalUpdatedAt, remoteUpdatedAt: effectiveRemoteUpdatedAt, starterId, now: nowFn() });
 
         pendingConflict = {
           ...conflict,
