@@ -285,8 +285,125 @@ test('existing legacy backups normalize cleanly with economy/inventory and Setti
   assert.ok(app.has({ action: 'settings-data-home' }));
 
   const swText = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
-  assert.match(swText, /axiom-mobile-2026-12-25-v68/);
+  assert.match(swText, /axiom-mobile-2026-12-25-v69/);
   assert.match(swText, /\.\/game\/cloud-sync\.js/);
   assert.match(html, /<script src="game\/cloud-sync\.js"><\/script>/);
   assert.ok(fs.existsSync(path.join(root, 'CLOUD_SYNC_SETUP.md')));
+});
+
+test('automatic cloud sync runs on app start, foreground return, online reconnect and state saves', async () => {
+  const app = createApp();
+  assert.match(html, /requestCloudAutoSync\(\{minIntervalMs:0\}\)/);
+  assert.match(html, /visibilitychange/);
+  assert.match(html, /window\.addEventListener\('focus'/);
+  assert.match(html, /window\.addEventListener\('pageshow'/);
+
+  // Simulate an already signed-in device with older local state (rev 1, LVL 1)
+  const remotePayload = makeSampleState({
+    hero: { ...makeSampleState().hero, xp: 850, coins: 120, totalCorrect: 40 },
+    rpg: {
+      ...makeSampleState().rpg,
+      economy: { gold: 120, coins: 120 },
+      inventory: [{ id: 'sword-crystal', qty: 1, acquiredAt: 500 }],
+      loadout: { weapon: 'sword-crystal', title: 'scholar' },
+      dailyQuests: { date: '2026-12-25', claimed: ['q1'], totalClaimed: 1 }
+    }
+  });
+  let fetchCalls = 0;
+  app.context.fetch = async (url, init = {}) => {
+    fetchCalls++;
+    const u = String(url);
+    const method = (init.method || 'GET').toUpperCase();
+    const res = (status, body) => ({ ok: status >= 200 && status < 300, status, text: async () => JSON.stringify(body) });
+    if (u.includes('/rest/v1/axiom_saves') && method === 'GET') {
+      return res(200, [{ user_id: 'user-1', format: 'axiom-backup-v1', revision: 3, device_id: 'phone-1', app_version: '2.35.1', payload: remotePayload, updated_at: '2026-12-25T16:00:00.000Z' }]);
+    }
+    return res(200, []);
+  };
+
+  app.run(`
+    cloudSync.configure({ url: 'https://demo.supabase.co', anonKey: 'sb_publishable_1234567890abcdef' });
+  `);
+  // Inject a valid signed-in session at revision 1 without localDirty
+  app.store['axiom-cloud-sync-v1'] = JSON.stringify({
+    version: 1,
+    deviceId: 'laptop-1',
+    config: { url: 'https://demo.supabase.co', anonKey: 'sb_publishable_1234567890abcdef' },
+    configDisconnected: false,
+    session: { accessToken: 'tok-valid', refreshToken: 'ref-valid', expiresAt: Date.now() + 3600000, user: { id: 'user-1', email: 'lerner@example.com' } },
+    meta: { lastSyncedAt: 1000, lastRemoteUpdatedAt: '', lastSyncedRevision: 1, localUpdatedAt: 1000, localDirty: false, pendingQueue: [], status: 'synced', lastError: '' }
+  });
+  // Recreate cloudSync instance with injected session & trigger foreground sync
+  app.run(`
+    const reloaded = AxiomCloudSync.create({ appVersion: APP_VERSION, starterId: starter.id, storage: localStorage, fetch });
+    Object.assign(cloudSync, reloaded);
+    lastCloudAutoSyncAt = 0;
+    requestCloudAutoSync({ minIntervalMs: 0 });
+  `);
+  await new Promise(resolve => setTimeout(resolve, 20));
+  assert.ok(fetchCalls >= 1, 'Auto-sync fetches from Supabase without opening Settings');
+  assert.equal(app.get('state.hero.xp'), 850, 'XP from newer device is automatically applied');
+  assert.equal(app.get('state.rpg.economy.gold'), 120, 'Gold from newer device is automatically applied');
+  assert.equal(app.get('state.rpg.loadout.weapon'), 'sword-crystal', 'Equipped weapon is synced');
+  assert.equal(app.get('state.rpg.dailyQuests.totalClaimed'), 1, 'Daily quest progress is synced');
+});
+
+test('mergeStates and performSync use rpg updatedAt fallback when store.meta.localUpdatedAt is 0', async () => {
+  const { sync } = loadSyncModule();
+  const storage = makeMemoryStorage();
+  const anonJwt = makeJwt({ role: 'anon', ref: 'demo' });
+  const localState = makeSampleState({
+    hero: { ...makeSampleState().hero, xp: 400 },
+    rpg: {
+      ...makeSampleState().rpg,
+      economy: { gold: 90, coins: 90 },
+      loadout: { weapon: 'sword-rune', title: '' },
+      saves: { activeId: 'local', slots: { local: { id: 'local', name: 'Lokaler Spielstand', createdAt: 1000, updatedAt: 90000 } } }
+    }
+  });
+  const remoteRow = {
+    user_id: 'user-1',
+    format: 'axiom-backup-v1',
+    revision: 2,
+    device_id: 'other',
+    app_version: '2.35.1',
+    updated_at: new Date(50000).toISOString(),
+    payload: makeSampleState({
+      hero: { ...makeSampleState().hero, xp: 500 },
+      rpg: {
+        ...makeSampleState().rpg,
+        economy: { gold: 40, coins: 40 },
+        loadout: { weapon: 'blade-standard', title: '' },
+        saves: { activeId: 'local', slots: { local: { id: 'local', name: 'Lokaler Spielstand', createdAt: 1000, updatedAt: 50000 } } }
+      }
+    })
+  };
+  const client = sync.create({
+    storage,
+    fetch: async (url, init = {}) => {
+      const m = (init.method || 'GET').toUpperCase();
+      if (String(url).includes('/auth/v1/token')) {
+        return { ok: true, status: 200, text: async () => JSON.stringify({ access_token: 't1', refresh_token: 'r1', expires_in: 3600, user: { id: 'user-1', email: 'a@b.de' } }) };
+      }
+      if (String(url).includes('/rest/v1/axiom_saves') && m === 'GET') {
+        return { ok: true, status: 200, text: async () => JSON.stringify([remoteRow]) };
+      }
+      if (String(url).includes('/rest/v1/axiom_saves') && m === 'POST') {
+        const body = JSON.parse(init.body);
+        return { ok: true, status: 201, text: async () => JSON.stringify([body]) };
+      }
+      return { ok: false, status: 404, text: async () => '' };
+    },
+    isOnline: () => true,
+    now: () => 95000,
+    defaultConfig: null
+  });
+  client.configure({ url: 'https://demo.supabase.co', anonKey: anonJwt });
+  await client.signInWithPassword('a@b.de', 'geheim123');
+  let current = localState;
+  const res = await client.resolveConflict('merge', { getLocalState: () => current, applyState: s => { current = s; } });
+  assert.equal(res.ok, true);
+  assert.equal(current.hero.xp, 500);
+  assert.equal(current.rpg.economy.gold, 90);
+  assert.equal(current.rpg.loadout.weapon, 'sword-rune', 'Newer local loadout wins when localUpdatedAt falls back to rpg.saves timestamp');
 });

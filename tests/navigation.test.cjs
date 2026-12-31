@@ -76,7 +76,7 @@ test('static chrome has three bottom tabs (Mein Hero, Lernen, Einstellungen), a 
   assert.equal(parseButtons(header).length, 0, 'kein redundantes Zahnrad im Header mehr');
   assert.match(header, /<strong>Axiom<\/strong>/);
   assert.match(header, /id="header-status"/);
-  assert.match(header, /class="header-version">v2\.35\.0<\/small>/, 'Versionsnummer ist sichtbar im App-Kopf');
+  assert.match(header, /class="header-version">v2\.35\.1<\/small>/, 'Versionsnummer ist sichtbar im App-Kopf');
   assert.match(html, /header\{[^}]*padding:calc\(8px \+ env\(safe-area-inset-top\)\)/);
   assert.match(html, /viewport-fit=cover/);
   for (const side of ['top', 'bottom', 'left', 'right']) assert.match(html, new RegExp(`env\\(safe-area-inset-${side}\\)`));
@@ -286,7 +286,7 @@ test('settings open from the bottom Einstellungen tab with four categories and r
   app.click({ tab: 'settings' });
   assert.equal(app.get('settingsOpen'), true);
   assert.deepEqual(app.activeNavTabs(), ['settings'], 'nur der Einstellungen-Reiter ist aktiv');
-  assert.match(app.markup(), /VERSION 2\.35\.0/, 'App-Version wird in den Einstellungen angezeigt');
+  assert.match(app.markup(), /VERSION 2\.35\.1/, 'App-Version wird in den Einstellungen angezeigt');
   assert.match(app.markup(), /Release-Stand:/, 'Release-Stand wird in den Einstellungen angezeigt');
   const labels = app.buttons().filter(button => button.dataset.settings).map(button => [button.dataset.settings, button.text]);
   assert.deepEqual(labels.map(item => item[0]), ['character', 'audio', 'learning', 'data']);
