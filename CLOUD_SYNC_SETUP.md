@@ -1,6 +1,6 @@
 # Axiom Mobile – Account & Cloud-Sync (Supabase Setup)
 
-Axiom Mobile bleibt **Offline-First** und funktioniert vollständig **ohne Account und ohne Internet**. Cloud-Synchronisierung ist eine rein optionale Erweiterung für Nutzer, die ihren Spielstand (importierte Lernpakete, `reviews`, Hero, XP, Gold/Inventar-Vorbereitung, Story-Fortschritt und laufende Sessions) zwischen iPhone, iPad und PC abgleichen möchten.
+Axiom Mobile bleibt **Offline-First** und funktioniert vollständig **ohne Account und ohne Internet**. Cloud-Synchronisierung ist eine rein optionale Erweiterung für Nutzer, die ihren Spielstand (importierte Lernpakete, `reviews`, Hero, XP, Münzen/Gold, Inventar (Shop-Käufe, Tränke, Ausrüstung), Story-Fortschritt und laufende Sessions) zwischen iPhone, iPad und PC abgleichen möchten.
 
 ---
 
@@ -14,7 +14,8 @@ Axiom Mobile bleibt **Offline-First** und funktioniert vollständig **ohne Accou
 | **Free-Tier-Grenzen** | Im kostenlosen Supabase Free Plan stehen u. a. **500 MB** Postgres-Speicher, **50.000 monatlich aktive Nutzer (Auth)** und **5 GB Bandbreite/Monat** zur Verfügung. Ein kompletter Axiom-Spielstand (`axiom-backup-v1`) ist typischerweise 50 KB – 2 MB groß. Hinweis: Unbenutzte Free-Projekte werden von Supabase nach 7 Tagen Inaktivität pausiert und lassen sich im Dashboard per Klick wieder aufwecken. |
 | **Datenschutz & Region** | Beim Anlegen des eigenen Projekts kann eine EU-Region (z. B. **Frankfurt / `eu-central-1`**) gewählt werden. Ohne eingerichteten Account werden keinerlei Anfragen an externe Server gesendet. |
 | **Sicherheit (RLS & Keys)** | Die Datenbanktabelle `public.axiom_saves` erzwingt **Row Level Security (RLS)** mit `auth.uid() = user_id` für `SELECT`, `INSERT`, `UPDATE` und `DELETE`. Jeder Nutzer sieht und schreibt ausschließlich seine eigene Zeile. Im Browser werden **niemals** geheime `service_role`- oder `sb_secret_`-Keys gespeichert; `AxiomCloudSync.validateConfig()` lehnt solche Keys aktiv ab. |
-| **Trennung von Repository & Backups** | Zugangsdaten, Projekt-URL, öffentlicher `anon`-Key und Session-Tokens liegen ausschließlich lokal im Browser unter `localStorage["axiom-cloud-sync-v1"]`. Sie werden weder ins Git-Repository noch in exportierte `axiom-backup-v1`-Dateien geschrieben. |
+| **Vorkonfigurierte Standardverbindung (`DEFAULT_CONFIG`)** | Seit v2.16.0 enthält `game/cloud-sync.js` eine eingebaute `DEFAULT_CONFIG` mit Projekt-URL und einem **öffentlichen `sb_publishable_`-Key** (kein `service_role`-/`sb_secret_`-Key). Dieser Key ist bewusst öffentlich und steht im öffentlichen Repository; die Sicherheit beruht allein auf aktivierter RLS. Betreiber des Standardprojekts sollten RLS-Policies und Auth-Einstellungen regelmäßig prüfen (z. B. Supabase Security Advisor). Wer ein eigenes Projekt nutzt, überschreibt die Standardwerte in der App. |
+| **Trennung von Repository & Backups** | Eigene Zugangsdaten, Projekt-URL, öffentlicher `anon`-Key und Session-Tokens liegen ausschließlich lokal im Browser unter `localStorage["axiom-cloud-sync-v1"]`. Sie werden weder ins Git-Repository noch in exportierte `axiom-backup-v1`-Dateien geschrieben. |
 
 ---
 
@@ -82,9 +83,9 @@ create policy "axiom_saves_delete_own"
 
 ### Schritt 4: In Axiom Mobile verbinden
 
-1. In Axiom oben rechts auf **⚙ Einstellungen → Datenverwaltung** öffnen.
-2. Im Bereich **Account & Cloud-Sync** auf **Supabase-Cloud einrichten (Optional)** tippen.
-3. **Projekt-URL** und **öffentlichen `anon`/publishable-Key** eintragen und **Verbindung speichern** wählen.
+1. In Axiom in der unteren Navigation den Tab **Einstellungen** öffnen und **Datenverwaltung** wählen.
+2. Die Unteransicht **Account & Cloud-Sync** öffnen. Die Standardverbindung (`DEFAULT_CONFIG`) ist bereits vorausgefüllt.
+3. Optional für ein eigenes Projekt: **Projekt-URL** und **öffentlichen `anon`/publishable-Key** eintragen und **Verbindung speichern** wählen. Niemals geheime Keys eintragen.
 4. Mit E-Mail + Passwort registrieren/anmelden oder einen **Magic-Link per E-Mail** anfordern.
 
 ---
@@ -94,7 +95,7 @@ create policy "axiom_saves_delete_own"
 - **Offline-First:** Jede Änderung wird zuerst lokal in `localStorage["axiom-mobile-v1"]` gespeichert und in einer lokalen Sync-Warteschlange vorgemerkt. Ohne Netz zeigt die App `Offline · vorgemerkt`; sobald wieder Internet besteht, synchronisiert sie automatisch im Hintergrund.
 - **Erster Login auf einem Gerät mit vorhandenem Spielstand:**
   - Ist die Cloud noch leer, wird dein lokaler Stand direkt hochgeladen.
-  - Ist das Gerät noch im unveränderten Startzustand (nur Startpaket, 0 Reviews, 0 XP), wird dein Cloud-Stand direkt heruntergeladen.
+  - Ist das Gerät noch im unveränderten Startzustand – seit v2.15.3 startet Axiom **leer** ohne automatisch importiertes Startpaket; als „leer“ gilt auch ein Stand nur mit dem Startpaket, ohne Reviews, XP, Namen, Gold, Inventar, Stories oder laufende Sitzungen –, wird dein Cloud-Stand direkt heruntergeladen.
   - Liegen auf dem Gerät **und** in der Cloud bereits eigenständige Stände vor, überschreibt Axiom **niemals** stillschweigend, sondern bietet 3 Optionen mit Vorschau:
     1. **Zusammenführen (Empfohlen):** Vereinigt alle Pakete (höhere SemVer-Version gewinnt pro Paket), erhält pro Frage den höheren Lernstand (`tries` → `correct` → `due` → `streak`), übernimmt den Maximalwert von XP, Skills, Gold und Inventar und führt Story-Fortschritte verlustfrei zusammen.
     2. **Lokal behalten & hochladen:** Behält den Stand dieses Geräts als maßgeblich.

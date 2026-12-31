@@ -1,6 +1,6 @@
 # Axiom Lern-RPG – Entwicklungsroadmap
 
-**Stand: 17. Dezember 2026**  
+**Stand: 30. Dezember 2026** (App-Version 2.35.0)  
 Langfristiges Ziel: Axiom wird zu einem zusammenhängenden Lern-RPG. Das Rollenspiel verstärkt den Lernfluss, ersetzt aber weder das Quiz noch ausführliche mathematische Erklärungen.
 
 ## Leitlinien
@@ -58,7 +58,9 @@ Eine atmosphärische, interaktive Karte, deren Struktur direkt aus Vorlesungen, 
 - Quiz, Lexikon und Bosskonfiguration öffnen sich mit den Kapiteln des gewählten Orts.
 - Karte und Lernaktionen funktionieren nach dem ersten Laden ohne Netzwerkzugriff.
 
-## Phase 2 – Quest-System — geplant
+## Phase 2 – Quest-System — teilweise umgesetzt
+
+- **Umgesetzt (2.22.0/2.23.0):** Tages-Quests mit echtem Tagesfortschritt und Münz-Belohnungen (`game/hero-rpg.js`, Anzeige in `game/hero-home.js`). Offen: kapitelbezogene Lernquests und Questketten.
 
 - Optionale Lernziele aus bestehenden Kapiteln und Quizaktivitäten ableiten, etwa „Bearbeite drei fällige Fragen“.
 - Questzustände idempotent speichern und nach Quizantworten aktualisieren.
@@ -78,7 +80,9 @@ Eine atmosphärische, interaktive Karte, deren Struktur direkt aus Vorlesungen, 
 - Gegenbeispiele und Erklärungen aus importierten Inhalten verwenden; keine fachlichen Aussagen durch Heuristiken erfinden.
 - Fälligkeit und Wiederholungslogik zunächst im bestehenden Review-Modell belassen.
 
-## Phase 5 – Inventar und Ausrüstung — geplant
+## Phase 5 – Inventar und Ausrüstung — teilweise umgesetzt
+
+- **Umgesetzt (2.22.0–2.31.0):** Münz-Währung, Abenteurer-Shop (Waffen-Skins, Titel, Bosskampf-Tränke), Inventar und Ausrüstungs-Loadout inkl. sichtbarer Waffe/Schild auf „Mein Hero“, Trophäen-Regal, Grimoire. Offen: tiefere Ausrüstungseffekte und weitere Item-Klassen.
 
 - Zunächst kosmetische Ausrüstung aus lokal verfügbaren Assets entwickeln.
 - Inventargegenstände versioniert speichern, migrieren und in Backups integrieren.
@@ -96,20 +100,30 @@ Eine atmosphärische, interaktive Karte, deren Struktur direkt aus Vorlesungen, 
 - Körperform, Kleidung, Ausrüstung, Aura, Animation und Umgebung als wiederverwendbare Asset-Stufen pflegen.
 - Evolution darf den Lernfortschritt nicht zurücksetzen oder fällige Wiederholungen verändern.
 
-## Phase 8 – Pet-/Begleiter-System — geplant
+## Phase 8 – Pet-/Begleiter-System — Asset-Produktion läuft (noch nicht im App-Code)
 
 - **Erster Begleiter:** Astral-Katze (*Astral Cat*) mit mehreren Entwicklungsstufen (u. a. Evo 4 → Evo 5) und eigenen Animationen (Walk, Sprint, Bite, X-Slash, Level-Up, Extras) sowie Soundeffekten.
-- **Vorhandene Roh-Assets (noch nicht im Repo):** Liegen aktuell im Google Drive unter `Axiom Astral Cat Assets` (7 ZIP-Pakete `01-axiom-godot-deploy.zip` bis `07-axiom-concepts-storyboards-part2.zip`, Evolutionsvideo/-Frames `cat-astral-evo4-auf-evo5-evolution.mp4` + Start-/End-Frames, Unterordner `Sounds` sowie `cat-astral-evo4-walk-8f.zip` mit `walk_sheet.png`, `walk_preview.gif`, `walk_rig_full.py` und `cat-astral-evo4-idle-8f.zip` mit `idle_sheet.png`, `idle_preview.gif`, `idle_rig_full.py`) sowie `CAT/dffdv-tiger-roar-loudly-193229.mp3`.
+- **Vorhandene Roh-Assets (noch nicht im Repo):** Liegen aktuell im Google Drive unter `Axiom Astral Cat Assets` (7 ZIP-Pakete `01-axiom-godot-deploy.zip` bis `07-axiom-concepts-storyboards-part2.zip`, Evolutionsvideo/-Frames `cat-astral-evo4-auf-evo5-evolution.mp4` + Start-/End-Frames, Unterordner `Sounds` sowie `cat-astral-evo4-walk-8f.zip` mit `walk_sheet.png`, `walk_preview.gif`, `walk_rig_full.py` und `cat-astral-evo4-idle-8f.zip` mit `idle_sheet.png`, `idle_preview.gif`, `idle_rig_full.py`) sowie `CAT/dffdv-tiger-roar-loudly-193229.mp3`. Als Pipeline-Quelle gelten nur die verlustfreien PNGs und `evo4_shared_config.json`, nicht `cat-astral-evo4-start-frame.jpg`.
+- **Maßgeblicher Asset-Stand:** Das Drive-Verzeichnis `Axiom Astral Cat Assets/_index/00_INDEX.md` ist die einzige Quelle für Dateilisten, Hashes und Freigabestatus; diese Roadmap dupliziert keine Hash-/Dateilisten. Stand 30.12.2026:
+  - `evo4-sprint-drill` v1.0 – `APPROVED / FROZEN` (`frozen/evo4-sprint-drill/`)
+  - `evo4-sprint-beam` v1.0.1 – `APPROVED / FROZEN` (`frozen/evo4-sprint-beam/`, 26 Frames, Variante B: Körper `158×106` + getrennter emissiver FX-Layer `320×106`)
+  - `evo4-sprint-sphere` – `NEXT`
+- **Begriffe:** `run` bezeichnet die reine Lauf-Animation (Fortbewegung). `run_1`/`run_2` (sowie `sprint_1`–`sprint_3`) sind dagegen **Attacken-Slots** des Movesets und keine Lauf-Animationen.
+- **Drive-Ablage:** vorerst rein 2D (Sprite-Sheets, GIF-Vorschauen, `meta.json`, `.sha256`-Sidecars); keine 3D-/Godot-Projektdaten als Freeze-Artefakte.
 - **Integration:** Begleiter-Zustand (freigeschaltete Pets, aktives Pet, Entwicklungsstufe/XP) versioniert in `game/rpg-state.js` und `axiom-backup-v1` speichern; Sprites und Sounds lokal unter `assets/` bzw. `game/audio/` einbinden und in `sw.js` für den Offline-Modus mitcachen.
 - **Darstellung & Regeln:** Anzeige neben dem Hero auf der Startseite (`game/hero-home.js`) und optional in der Bossarena (`game/pixel-renderer.js`). Entwicklungen über Lernaktivität freischalten – ohne Lerninhalte zu sperren.
 - **Sprite-Sheet-Pipeline & Standards (verbindlich):**
   - Keine fertigen Sprite-Sheets direkt per Bildgenerator erzeugen; Bildgeneratoren nur für ein einzelnes statisches Referenzbild (Seitenansicht rechts auf `#FF00FF`) nutzen.
-  - Alle Animationen (`idle`, `walk` 8f/12f, `run` 12f, `*-attack` 24f, `evolution` 36f) prozedural in Python (`Pillow` + `NumPy` + `math`) aus den **zerschnittenen Original-Teilen des Referenzbilds** (mit Keyframe-Bewegungsskizze als Vorlage) riggen, rendern und per QA prüfen (`158 × 106 px`, Bodenlinie `y = 95`, `Image.NEAREST`, Alpha strikt `0` oder `255`, `clipped == 0`, 1-px-Outline `#1C1526`/`#161020`, Export als `*-1row-rgba.png`, `*-1row-magenta.png`, `*-grid-rgba.png`, `*-solo.gif`, `*-keyframes.png`, `*-meta.json`).
+  - Alle Animationen (`idle`, `walk` 8f/12f, `run` 12f (Lauf-Animation), `*-attack` 24f, `evolution` 36f) prozedural in Python (`Pillow` + `NumPy` + `math`) aus den **zerschnittenen Original-Teilen des Referenzbilds** (mit Keyframe-Bewegungsskizze als Vorlage) riggen, rendern und per QA prüfen (`158 × 106 px`, Bodenlinie `y = 95`, `Image.NEAREST`, Alpha strikt `0` oder `255`, `clipped == 0`, 1-px-Outline `#1C1526`/`#161020`, Export als `*-1row-rgba.png`, `*-1row-magenta.png`, `*-grid-rgba.png`, `*-solo.gif`, `*-keyframes.png`, `*-meta.json`).
 
 ## Versions- und Implementierungsstand
 
 | Version | Phasen | Stand |
 | --- | --- | --- |
 | 2.4.0 | 0 und 1 | RPG-Grundlage und datengetriebene Weltkarte umgesetzt |
-| später | 2–7 | Geplant, noch nicht implementiert |
+| 2.5.0–2.25.0 | 1 (Erweiterung) | Story-Reader, Kapitel-1-Storypaket, Grimoire (2.24.0) |
+| 2.22.0–2.31.0 | 2 und 5 (teilweise) | Tages-Quests, Münzen, Shop, Tränke, Inventar/Loadout, Trophäen |
+| 2.35.0 | – | Aktueller App-Stand (RPG-Layout „Mondschein-Archiv & Kupfer“) |
+| offen | 3, 4, 6, 7 | Geplant, noch nicht implementiert (Phase 7: nur Sprite-Stufen `lv1`–`lv10` vorhanden) |
+| offen | 8 | Assets in Produktion im Drive (siehe `_index/00_INDEX.md`), keine App-Integration |
 
