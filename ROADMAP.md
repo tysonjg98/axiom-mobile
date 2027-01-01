@@ -1,5 +1,7 @@
 # Technische Bestandsaufnahme und Roadmap
 
+> **Hinweis (archiviert, Stand `1.2.0`):** Diese Datei ist nur noch ein historischer Planungsstand und wird nicht mehr fortgeschrieben. Aktueller Stand: [PROJECT_STATUS.md](PROJECT_STATUS.md) · RPG-Planung: [RPG_ROADMAP.md](RPG_ROADMAP.md) · Kompakter Einstieg: [HANDOFF.md](HANDOFF.md).
+
 Stand: 16. Dezember 2026. Grundlage ist die Prüfung des gesamten eingecheckten Quellstands (`index.html`, `starter.json`, `sw.js`, `manifest.webmanifest`, Icons und README).
 
 ## Bestand
