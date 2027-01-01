@@ -1,5 +1,10 @@
 # Axiom Mobile – Arbeitsregeln
 
+## Start eines neuen Chats (Token sparen)
+
+- **Als allererstes** (sowohl in der VM als auch lokal), bevor große Doku-Dateien wie `PROJECT_STATUS.md` oder `CHANGELOG.md` geöffnet werden: falls lokal vorhanden, `python3 tools/session_brief.py` ausführen (oder `HANDOFF.md` direkt lesen), um Stand, aktive Pfade und nächste Schritte kompakt zu übernehmen.
+- Vor einem empfohlenen Chat-Wechsel (oder Abschluss eines Arbeitspakets) `HANDOFF.md` kurz aktualisieren, falls sie lokal existiert.
+
 ## Projektkontext
 
 Axiom ist eine offlinefähige, mobile-first Lern-PWA für Mathematik. Lerninhalte werden extern erstellt und als JSON importiert; die App benötigt keine KI-API. Inhalte und Lernstand liegen derzeit lokal im Browser. Das Repository und der aktuelle Stand sind in [README.md](README.md) und [PROJECT_STATUS.md](PROJECT_STATUS.md) beschrieben; die RPG-Planung steht in [RPG_ROADMAP.md](RPG_ROADMAP.md). [ROADMAP.md](ROADMAP.md) ist nur noch ein historischer Planungsstand.
@@ -36,8 +41,6 @@ Axiom ist eine offlinefähige, mobile-first Lern-PWA für Mathematik. Lerninhalt
 - Änderungen laufen in der VM jeweils auf einem eigenen Branch (z. B. `feat/…`, `fix/…`, `docs/…`, `chore/…`) mit Tests und werden per Merge bzw. Pull Request nach `main` übernommen; keine direkten Commits auf `main`.
 - Ein lokaler Google-Drive-Mount ist nicht nötig und wird in der VM nicht angenommen. Der Drive-Snapshot wird extern von einem Windows-Mirror nach dem Merge auf `main` gezogen; Sync-Skripte (`_tools/`, `*.ps1`) und Drive-Pfade gehören nicht ins Repository.
 - Die `.gitignore` schließt Build-Ausgaben, Secrets, lokale Backups und temporäre Entwürfe aus; keine Secrets oder Backups committen.
-- Falls lokal vorhanden, zum Start eines neuen Chats `python3 tools/session_brief.py` ausführen (oder `HANDOFF.md` lesen), um Stand, aktive Pfade und nächste Schritte zu übernehmen.
-- Vor einem empfohlenen Chat-Wechsel (oder Abschluss eines Arbeitspakets) `HANDOFF.md` kurz aktualisieren, falls sie lokal existiert.
 
 ## Tests und Änderungen
 
