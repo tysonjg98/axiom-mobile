@@ -31,6 +31,12 @@ Axiom ist eine offlinefähige, mobile-first Lern-PWA für Mathematik. Lerninhalt
   - Ein Asset gilt erst als `FROZEN`, wenn es im Drive abgelegt ist und jede Datei ein `.sha256`-Sidecar besitzt.
 - **Pflicht-Review vor Einbindung:** Jedes neu generierte Asset vor der Integration mit `read_file` visuell gegen das Referenz-Sprite prüfen (Stilbruch, doppelte Waffen oder abgeschnittene Ränder direkt korrigieren). Bei größeren Asset-Serien zuerst ein Probe-Asset erstellen und abstimmen.
 
+## Arbeitsweise in der VM
+
+- Änderungen laufen in der VM jeweils auf einem eigenen Branch (z. B. `feat/…`, `fix/…`, `docs/…`, `chore/…`) mit Tests und werden per Merge bzw. Pull Request nach `main` übernommen; keine direkten Commits auf `main`.
+- Ein lokaler Google-Drive-Mount ist nicht nötig und wird in der VM nicht angenommen. Der Drive-Snapshot wird extern von einem Windows-Mirror nach dem Merge auf `main` gezogen; Sync-Skripte (`_tools/`, `*.ps1`) und Drive-Pfade gehören nicht ins Repository.
+- Die `.gitignore` schließt Build-Ausgaben, Secrets, lokale Backups und temporäre Entwürfe aus; keine Secrets oder Backups committen.
+
 ## Tests und Änderungen
 
 Es gibt keine externen Testabhängigkeiten. Alle Tests laufen mit `node --test tests/*.test.cjs`. Vor dem PR zusätzlich JavaScript-Syntax und JSON-Dateien validieren. Bei UI- oder PWA-Änderungen Einschränkungen echter iOS-/Safari- und Offline-Tests im PR benennen.

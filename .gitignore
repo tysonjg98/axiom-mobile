@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.pyc
+
+# Build-Ausgabe (scripts/build_public_site.py)
+site/
+
+# Secrets
+.env
+.env.*
+
+# Lokale Backups
+*axiom-backup*
+*.bak
+
+# Temporäre Archive/Entwürfe
+game.zip
+Neuer Ordner/
+tools/

@@ -1,4 +1,4 @@
-# Axiom Mobile 2.35.0
+# Axiom Mobile 2.35.1
 
 Eine eigenständige, mobil optimierte Progressive Web App (PWA) ohne API, Ollama, Python-Backend, Datenbankserver oder externe Bibliotheken. Die App startet bei leerem Browser-Speicher **leer** (seit v2.15.3 kein automatischer Import): Auf „Mein Hero“ öffnet der Button **„Lade hier die JSON-Datei hoch“** direkt den Import. Das mitgelieferte, aber nicht automatisch importierte Startpaket (`starter.json`) enthält 16 Fragen und 10 Begriffe zu Abschnitt 2.4 des Algebra-Skripts von Christoph Schweigert (Stand 21.10.2026), gedruckte Seiten 35–37. Das Skript selbst ist nicht Bestandteil der App.
 
@@ -48,7 +48,7 @@ Das Format ist in [LEARNING_PACKAGE_SCHEMA.md](LEARNING_PACKAGE_SCHEMA.md) dokum
 
 ## Lernfortschritt und Datenschutz
 
-Lernfortschritt, importierte Inhalte und Wiederholungsdaten werden primär lokal im Browser-Speicher gespeichert. Die App hat keine KI-Verbindung, keinen automatischen Zugriff auf ChatGPT und funktioniert vollständig ohne Account und ohne Internet. Optional lässt sich unter **Einstellungen** (untere Navigation) → **Datenverwaltung** → **Account & Cloud-Sync** ein eigenes Supabase-Projekt (Auth + Postgres mit Row Level Security `auth.uid() = user_id`) konfigurieren, um den gesamten Spielstand offline-first zwischen iPhone, iPad und PC zu synchronisieren (Anleitung in [CLOUD_SYNC_SETUP.md](CLOUD_SYNC_SETUP.md)). Backups unter **Einstellungen** → **Datenverwaltung** → **Backup & Wiederherstellung** sichern und auf anderen Geräten über Backup wiederherstellen einspielen (ersetzt den aktuellen Stand). Browserdaten können gelöscht werden; deshalb regelmäßig sichern. Die vorherige Axiom-2.0-SQLite-Datenbank wird nicht automatisch übernommen. Bestehende App und Datenordner bleiben unberührt.
+Lernfortschritt, importierte Inhalte und Wiederholungsdaten werden primär lokal im Browser-Speicher gespeichert. Die App hat keine KI-Verbindung, keinen automatischen Zugriff auf ChatGPT und funktioniert vollständig ohne Account und ohne Internet. Optional (mit automatischem Abgleich bei App-Start, Fokuswechsel, Online-Wiederkehr und nach Änderungen, seit v2.35.1) lässt sich unter **Einstellungen** (untere Navigation) → **Datenverwaltung** → **Account & Cloud-Sync** ein eigenes Supabase-Projekt (Auth + Postgres mit Row Level Security `auth.uid() = user_id`) konfigurieren, um den gesamten Spielstand offline-first zwischen iPhone, iPad und PC zu synchronisieren (Anleitung in [CLOUD_SYNC_SETUP.md](CLOUD_SYNC_SETUP.md)). Backups unter **Einstellungen** → **Datenverwaltung** → **Backup & Wiederherstellung** sichern und auf anderen Geräten über Backup wiederherstellen einspielen (ersetzt den aktuellen Stand). Browserdaten können gelöscht werden; deshalb regelmäßig sichern. Die vorherige Axiom-2.0-SQLite-Datenbank wird nicht automatisch übernommen. Bestehende App und Datenordner bleiben unberührt.
 
 ## Tests / Grenzen
 

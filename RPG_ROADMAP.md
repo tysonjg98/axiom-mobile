@@ -1,6 +1,6 @@
 # Axiom Lern-RPG – Entwicklungsroadmap
 
-**Stand: 30. Dezember 2026** (App-Version 2.35.0)  
+**Stand: 30. Dezember 2026** (App-Version 2.35.1)  
 Langfristiges Ziel: Axiom wird zu einem zusammenhängenden Lern-RPG. Das Rollenspiel verstärkt den Lernfluss, ersetzt aber weder das Quiz noch ausführliche mathematische Erklärungen.
 
 ## Leitlinien
@@ -123,7 +123,7 @@ Eine atmosphärische, interaktive Karte, deren Struktur direkt aus Vorlesungen, 
 | 2.4.0 | 0 und 1 | RPG-Grundlage und datengetriebene Weltkarte umgesetzt |
 | 2.5.0–2.25.0 | 1 (Erweiterung) | Story-Reader, Kapitel-1-Storypaket, Grimoire (2.24.0) |
 | 2.22.0–2.31.0 | 2 und 5 (teilweise) | Tages-Quests, Münzen, Shop, Tränke, Inventar/Loadout, Trophäen |
-| 2.35.0 | – | Aktueller App-Stand (RPG-Layout „Mondschein-Archiv & Kupfer“) |
+| 2.35.0–2.35.1 | – | Aktueller App-Stand (RPG-Layout „Mondschein-Archiv & Kupfer“, automatischer Cloud-Sync) |
 | offen | 3, 4, 6, 7 | Geplant, noch nicht implementiert (Phase 7: nur Sprite-Stufen `lv1`–`lv10` vorhanden) |
 | offen | 8 | Assets in Produktion im Drive (siehe `_index/00_INDEX.md`), keine App-Integration |
 

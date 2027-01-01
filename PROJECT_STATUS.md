@@ -1,9 +1,9 @@
 # Axiom Mobile – Projektstatus & Technische Bestandsaufnahme
 
 **Stand:** 30. Dezember 2026  
-**Aktuelle App-Version:** `2.35.0` (25.12.2026; seither nur Doku-Commits)  
-**Service-Worker-Cache:** `axiom-mobile-2026-12-25-v68` (`sw.js`)  
-**Geprüfter Git-Stand:** `main` @ `d65dc25` (RPG-Layout „Mondschein-Archiv & Kupfer“ v2.35.0 + Phase-8-Doku bis 28.12.2026)  
+**Aktuelle App-Version:** `2.35.1` (25.12.2026; automatischer Cloud-Sync; seither nur Doku-Commits)  
+**Service-Worker-Cache:** `axiom-mobile-2026-12-25-v69` (`sw.js`)  
+**Geprüfter Git-Stand:** Integrations-Branch `chore/integrate-v2.35.1-and-docs` (`main` @ `d65dc25` + `feat/v2.35.1-auto-cloud-sync` + Doku-Sync `601f9fd`)  
 **Zweck dieser Datei:** Lebende technische Referenz für die nahtlose Zusammenarbeit zwischen OpenAI Codex, Antigravity und manueller Entwicklung. Diese Datei soll nach jeder größeren Änderung bzw. jedem Release aktualisiert werden.
 
 ---
@@ -23,7 +23,7 @@ Axiom Mobile ist eine offlinefähige, mobile-first Progressive Web App (PWA) fü
 
 | Bereich | Dateien | Aufgabe |
 | --- | --- | --- |
-| **App-Kern & UI** | `index.html` (253.160 Bytes ≈ 247 KB) | Gesamte UI (3 Hauptreiter unten: Mein Hero als Fantasy-RPG-Startseite, Lernen inkl. Lexikon-Schnellzugriff, Einstellungen mit Charakter, Audio, Lernen, Datenverwaltung-Untermenüs), Styles, eingebettetes Startpaket, Quiz-, Spaced-Repetition-, Lexikon-, Import-/Backup- und Bosskampf-Steuerung |
+| **App-Kern & UI** | `index.html` (254.412 Bytes ≈ 248 KB) | Gesamte UI (3 Hauptreiter unten: Mein Hero als Fantasy-RPG-Startseite, Lernen inkl. Lexikon-Schnellzugriff, Einstellungen mit Charakter, Audio, Lernen, Datenverwaltung-Untermenüs), Styles, eingebettetes Startpaket, Quiz-, Spaced-Repetition-, Lexikon-, Import-/Backup- und Bosskampf-Steuerung |
 | **PWA & Assets** | `sw.js`, `manifest.webmanifest`, `icon-192.png`, `icon-512.png`, `starter.json`, `assets/hero/**`, `assets/sprites/hero/**`, `assets/bosses/**`, `assets/effects/weapons/**`, `assets/trophies/**`, `assets/items/**`, `assets/obstacles/**`, `assets/backgrounds/**` | Offline-Caching (`v68` mit gestaffeltem Batch-Precache und `cache: 'reload'` inkl. der 3 kuratierten Audio-MP3s, aller Hero-Sprites für `lv1`–`lv10` inkl. Waffen-Varianten & Combo-Lauf-/Sprint-Sheets, Quiz-, Home-Idle-, 5 Waffen- & 2 Projektil-Animationen, 18 Boss-Sprite-PNGs, 5 Waffen-VFX-PNGs, 12 Trophäen-/Münz-Icons, 25 Item-Icons, 20 Hindernis-PNGs, 201 Parallax-Hintergrund-Layer-PNGs, aller 9 Manifeste sowie aller `game/*.js`-Module inkl. `game/pixel-icons.js`), Web-App-Manifest, App-Icons und externes Startpaket-JSON |
 | **RPG- & Spielmodule** | `game/rpg-state.js` | Versioniertes RPG-Datenmodell (`version: 1`), Antwortverlauf (max. 500 Einträge), Begriffs-/Kapitelfortschritt, 6 Errungenschaften, Migration älterer Spielstände |
 | | `game/world-map.js` | Datengetriebene Weltkarte (Vorlesung → Hauptkapitel → ein-/ausklappbare Kapitel-Accordions) inkl. Direktstart-Kapitelquiz, Story-Zugang, Erklärungen, Trainingsmodi und eingebetteter Bossarena |
@@ -45,7 +45,7 @@ Axiom Mobile ist eine offlinefähige, mobile-first Progressive Web App (PWA) fü
 | | `game/cloud-sync.js` | Optionales Offline-First Cloud-Sync-Modul (Supabase Auth + PostgREST per `fetch()`, deterministischer Merge, Konflikterkennung, Offline-Queue, `service_role`-Key-Blocker) |
 | **Beispiele & Schemas** | `examples/axiom-story-example.json`, `examples/algebra-kapitel-1-storypaket.json`, `schemas/axiom-story-v1.schema.json` | Formatbeispiel (1 Story), Kapitel-1-Storypaket (3 Stories, 24 Szenen, 11 Fragen) und JSON-Schema |
 | **Deployment & Doku** | `.github/workflows/publish-pages.yml`, `scripts/build_public_site.py`, `AGENTS.md`, `README.md`, `ROADMAP.md`, `RPG_ROADMAP.md`, `LEARNING_PACKAGE_SCHEMA.md`, `CLOUD_SYNC_SETUP.md`, `CHANGELOG.md`, `PROJECT_STATUS.md` | GitHub-Pages-Build inkl. statischer Doku-Generierung und Projektdokumentation |
-| **Tests** | `tests/*.test.cjs` (17 Dateien, 148 Tests) | Abhängigkeitsfreie automatisierte Tests mit `node --test` |
+| **Tests** | `tests/*.test.cjs` (17 Dateien, 150 Tests) | Abhängigkeitsfreie automatisierte Tests mit `node --test` |
 
 ---
 
@@ -103,7 +103,7 @@ Die folgende Übersicht trennt strikt zwischen tatsächlich im Quellcode vorhand
 
 ### Automatisierte Tests (Stand 30. Dezember 2026)
 
-Ausführung: `node --test tests/*.test.cjs` — **148 von 148 Tests bestanden** (17 Testdateien, keine externen Abhängigkeiten).
+Ausführung: `node --test tests/*.test.cjs` — **150 von 150 Tests bestanden** (17 Testdateien, keine externen Abhängigkeiten).
 
 | Testdatei | Tests | Prüfschwerpunkt |
 | --- | --- | --- |
@@ -122,19 +122,19 @@ Ausführung: `node --test tests/*.test.cjs` — **148 von 148 Tests bestanden** 
 | `tests/navigation.test.cjs` | 15 | 3-Tab-Navigation, Lern-Hub, 4 Einstellungskategorien, Datenverwaltung, Zustandserhalt bei Quiz/Bosskampf/Story, Safe Areas |
 | `tests/hero-home.test.cjs` | 13 | Hero-Startseite, Charaktername (Speichern/Backup/Boss/Story), „Abenteuer fortsetzen“, Sprite-Sheet-Adapter, optionale RPG-Slots |
 | `tests/learning-world.test.cjs` | 6 | Zentrale Lernwelt (Reihenfolge Dungeon → Bossarena → Freies Training), dynamische Nicht-Algebra-Kurse, strikte Trennung Story-/Quiz-Fortschritt, Kampfhistorie, Schnellzugänge |
-| `tests/cloud-sync.test.cjs` | 4 | Konfigurationsprüfung inkl. `DEFAULT_CONFIG`/`service_role`-Blocker, deterministischer Merge, Konflikterkennung, Offline-Queue |
+| `tests/cloud-sync.test.cjs` | 6 | Konfigurationsprüfung inkl. `DEFAULT_CONFIG`/`service_role`-Blocker, deterministischer Merge, Konflikterkennung, Offline-Queue, automatischer Sync (App-Start, Fokus, `online`), Zeitstempel-Merge |
 | `tests/hero-sprites.test.cjs` | 15 | Hero-Sprite-Manifeste, Level-Tier- & Fehler-Fallback (`lv10 → lv7 → lv1 → prozedural`), Grid-Sampling, Quiz-Reaktionen/Ergebnisse, SW-Asset-Vollständigkeit |
 
 ### Offene Tests, Risiken & technische Beobachtungen
 
-1. **Echte iPhone-/Safari- und Offline-Tests stehen noch aus:** Alle Versionen bis `2.35.0` wurden automatisiert in Node geprüft, aber noch nicht abschließend auf einem echten iPhone/iPad per HTTPS-Deployment verifiziert. Insbesondere für **v2.11.1 (iOS-Audio-Lautstärke)** auf einem echten iPhone (Safari + Home-Screen-PWA) gezielt testen:
+1. **Echte iPhone-/Safari- und Offline-Tests stehen noch aus:** Alle Versionen bis `2.35.1` wurden automatisiert in Node geprüft, aber noch nicht abschließend auf einem echten iPhone/iPad per HTTPS-Deployment verifiziert. Insbesondere für **v2.11.1 (iOS-Audio-Lautstärke)** auf einem echten iPhone (Safari + Home-Screen-PWA) gezielt testen:
    - *Identifizierte Fehlerursache (behoben in 2.11.1):* In 2.8.1 umging `preferNativeMusic` auf iOS die Web Audio `GainNode`-Steuerung mit einem rohen `HTMLAudioElement` (`HTMLMediaElement.volume` ist unter iOS Safari schreibgeschützt `1.0`). Zusätzlich verließ `applyVolumes()` die Funktion bei `context === null` vor dem nativen Zweig, setzte `nativePlayer.muted` bei `0 %` nicht und `input`-Events der Slider speicherten nicht sofort.
    - *Auf echtem iPhone prüfen:* Live-Regelung der Musiklautstärke während Wiedergabe und Musikvorschau (inkl. `0 %` = vollständige Stille), getrennte Lautstärkeregelung von Musik/Effekten/Dialogen, Lautstärkeerhalt bei Songwechsel sowie nach App-Wechsel / Sperrbildschirm (`visibilitychange` / `interrupted`) und im Flugmodus nach SW-Update auf `v24`.
 2. **Keine Testausführung in GitHub Actions:** `.github/workflows/publish-pages.yml` baut und deployt aktuell nur die statische Site (`scripts/build_public_site.py`), führt aber weder `node --test tests/*.test.cjs` noch PR-Validierungen aus.
-3. **Wartbarkeit von `index.html`:** Die Hauptdatei ist 253.160 Bytes (≈ 247 KB) groß und enthält stark verdichtete Einzeiler-Funktionen. Künftige RPG-Phasen sollten weiterhin konsequent als getrennte, testbare Module unter `game/` umgesetzt werden, um Diffs klein und regressionssicher zu halten.
+3. **Wartbarkeit von `index.html`:** Die Hauptdatei ist 254.412 Bytes (≈ 248 KB) groß und enthält stark verdichtete Einzeiler-Funktionen. Künftige RPG-Phasen sollten weiterhin konsequent als getrennte, testbare Module unter `game/` umgesetzt werden, um Diffs klein und regressionssicher zu halten.
 4. **Dokumentations-Drift:**
    - [ROADMAP.md](ROADMAP.md) existiert noch, spiegelt aber nur den historischen Stand `1.2.0` wider und wird nicht mehr fortgeschrieben; maßgeblich sind diese Datei und [RPG_ROADMAP.md](RPG_ROADMAP.md).
-   - Am 30.12.2026 wurden README, AGENTS, RPG_ROADMAP, LEARNING_PACKAGE_SCHEMA, CLOUD_SYNC_SETUP und diese Datei auf den Stand 2.35.0 synchronisiert.
+   - Am 30.12.2026 wurden README, AGENTS, RPG_ROADMAP, LEARNING_PACKAGE_SCHEMA, CLOUD_SYNC_SETUP und diese Datei auf den Stand 2.35.1 synchronisiert.
 5. **Kleinere Code-Auffälligkeiten (unkritisch, bei passender Gelegenheit bereinigbar):**
    - Doppelter `case 'home':` im Click-Handler von `index.html` (Zeile 164).
    - Unbenutzter Zweig `if (k === 'infinite-hall')` in `game/pixel-renderer.js` (Zeile 26), da `storyBackgrounds['library-infinite-hall']` das Landmark `'hall'` nutzt.
@@ -160,7 +160,7 @@ Ergänzend zu [AGENTS.md](AGENTS.md) und [RPG_ROADMAP.md](RPG_ROADMAP.md) gelten
 ## 6. Empfohlene nächste Schritte
 
 1. **Verifikation & Hygiene (klein, risikoarm):**
-   - Echten Geräte- und Offline-Test auf iPhone/Safari für v2.35.0 durchführen und Ergebnis hier dokumentieren.
+   - Echten Geräte- und Offline-Test auf iPhone/Safari für v2.35.1 durchführen (insbesondere automatischer Cloud-Sync bei Fokuswechsel/Hintergrund auf iOS) und Ergebnis hier dokumentieren.
    - Optional: Automatisierten Node-Testlauf (`node --test tests/*.test.cjs`) in GitHub Actions (auch für Pull Requests) ergänzen und `.gitignore` anlegen.
    - Lizenzangaben für *Fantasy Orchestral Theme* und *Baby Bear* ergänzen (bisher ist nur *Getting a Haircut* mit CC BY 4.0 belegt).
    - RLS des Standard-Supabase-Projekts (`DEFAULT_CONFIG`) regelmäßig prüfen.
@@ -198,5 +198,5 @@ Ergänzend zu [AGENTS.md](AGENTS.md) und [RPG_ROADMAP.md](RPG_ROADMAP.md) gelten
 | 2026-12-19 | 2.30.0–2.31.0 | – (aus CHANGELOG nachgetragen) | Sichtbare Waffe & Schild auf „Mein Hero“, Parallax-Hintergründe mit Jahreszeiten, Biome Smaragdtal & Glutturm |
 | 2026-12-19 | 2.32.0–2.32.1 | – (aus CHANGELOG nachgetragen) | 3D-Trophäen-Inspektion, Pixel-Art-SVGs, iOS-/Fokus-Feinschliff |
 | 2026-12-19 | 2.33.0–2.34.2 | – (aus CHANGELOG nachgetragen) | Hero-Assets für Axt/Bogen/Bumerang, combo-gesteuerte Bewegungsstufen, Musik standardmäßig an (`random`), nur noch 3 kuratierte MP3s + `LEGACY_MUSIC_ALIASES`, SW-Cache `v65` |
-| 2026-12-25 | 2.35.0 | – (aus CHANGELOG nachgetragen) | RPG-Layout „Mondschein-Archiv & Kupfer“, verschlankte Hero-Startseite, Pixel-Bottom-Navigation, SW-Cache `v68` |
-| 2026-12-30 | 2.35.0 | Antigravity | Doku-Sync (`docs/sync-2026-12-31`): alle 7 Doku-Dateien auf 2.35.0 abgeglichen, `grimoireEntries` im Story-Schema ergänzt, 148/148 Tests |
+| 2026-12-25 | 2.35.0–2.35.1 | – (aus CHANGELOG nachgetragen) | RPG-Layout „Mondschein-Archiv & Kupfer“, verschlankte Hero-Startseite, Pixel-Bottom-Navigation, SW-Cache `v68`; 2.35.1: automatischer Cloud-Sync bei App-Start/Fokuswechsel/`online`/Änderungen, SW-Cache `v69` |
+| 2026-12-31 | 2.35.1 | Antigravity | VM-Konsolidierung (`chore/integrate-v2.35.1-and-docs`): `v2.35.1` + Phase-8-Doku + Doku-Sync, `grimoireEntries` im Story-Schema, `.gitignore`, AGENTS für VM-Betrieb, 150/150 Tests |

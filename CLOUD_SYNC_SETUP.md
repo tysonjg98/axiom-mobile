@@ -92,6 +92,7 @@ create policy "axiom_saves_delete_own"
 
 ## 3. Offline-Verhalten & Konfliktregeln
 
+- **Automatischer Abgleich (seit v2.35.1):** Angemeldete Geräte synchronisieren beim App-Start, bei Rückkehr in den Vordergrund (`visibilitychange`/`focus`/`pageshow`), nach Wiederherstellung der Verbindung (`online`), alle 60 s im aktiven Tab, beim Wechsel in den Hintergrund sowie 1,5 s nach lokalen Änderungen. Konflikte werden weiterhin nie stillschweigend überschrieben; die App zeigt dann einen Hinweisbanner.
 - **Offline-First:** Jede Änderung wird zuerst lokal in `localStorage["axiom-mobile-v1"]` gespeichert und in einer lokalen Sync-Warteschlange vorgemerkt. Ohne Netz zeigt die App `Offline · vorgemerkt`; sobald wieder Internet besteht, synchronisiert sie automatisch im Hintergrund.
 - **Erster Login auf einem Gerät mit vorhandenem Spielstand:**
   - Ist die Cloud noch leer, wird dein lokaler Stand direkt hochgeladen.
