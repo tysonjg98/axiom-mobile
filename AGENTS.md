@@ -36,6 +36,8 @@ Axiom ist eine offlinefähige, mobile-first Lern-PWA für Mathematik. Lerninhalt
 - Änderungen laufen in der VM jeweils auf einem eigenen Branch (z. B. `feat/…`, `fix/…`, `docs/…`, `chore/…`) mit Tests und werden per Merge bzw. Pull Request nach `main` übernommen; keine direkten Commits auf `main`.
 - Ein lokaler Google-Drive-Mount ist nicht nötig und wird in der VM nicht angenommen. Der Drive-Snapshot wird extern von einem Windows-Mirror nach dem Merge auf `main` gezogen; Sync-Skripte (`_tools/`, `*.ps1`) und Drive-Pfade gehören nicht ins Repository.
 - Die `.gitignore` schließt Build-Ausgaben, Secrets, lokale Backups und temporäre Entwürfe aus; keine Secrets oder Backups committen.
+- Falls lokal vorhanden, zum Start eines neuen Chats `python3 tools/session_brief.py` ausführen (oder `HANDOFF.md` lesen), um Stand, aktive Pfade und nächste Schritte zu übernehmen.
+- Vor einem empfohlenen Chat-Wechsel (oder Abschluss eines Arbeitspakets) `HANDOFF.md` kurz aktualisieren, falls sie lokal existiert.
 
 ## Tests und Änderungen
 
